@@ -598,6 +598,29 @@
   .bill-actions { display:flex; gap:8px; margin:0 0 16px; }
   .bill-actions .btn { height:44px; margin:0; font-size:16px; }
   .bill-actions .pay { flex:2; } .bill-actions .add-items { flex:1; padding:0 12px; }
+  /* D23: a tile's top rule turns red when low, grey when out; D24 out-of-stock tag; F39 sold today */
+  .tile.low { border-top-color:var(--red); } .tile.out { border-top-color:var(--sep); }
+  .sold-today { font-size:13px; color:var(--label2); }
+  /* D26: each day's sales as a thin ink bar, scaled to the best day */
+  .day-bar { display:block; height:3px; margin:4px 0 0 auto; width:calc(var(--w) * 100%); background:var(--label); }
+  /* D27: today's takings as one bar split by payment method */
+  .split-bar { display:flex; height:10px; gap:2px; margin:0 0 4px; }
+  .split-bar i, .swatch { background:var(--label); } .split-bar .gcash, .swatch.gcash { background:var(--red); } .split-bar .card, .swatch.card { background:var(--label2); }
+  .swatch { display:inline-block; width:10px; height:10px; margin-right:8px; }
+  /* D31: on phones the dashboard tables drop a column */
+  @media (max-width:500px) { .wide-only { display:none; } }
+  /* D34: the whole limiting ingredient row is red */
+  .detail .limiting td { color:var(--red-text); }
+  /* D33: nothing running low reads None in grey */
+  .stat-val.none { color:var(--label2); }
+  /* F34: a shopping list row opens Add stock; D32: ingredient icons */
+  .shop-row { all:unset; box-sizing:border-box; width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; }
+  .shop-row:focus-visible { outline:2px solid var(--red); outline-offset:2px; }
+  .shop-row .buy-qty { text-align:right; }
+  .shop-name { display:flex; align-items:center; gap:10px; }
+  .shop-name .ic { width:22px; height:22px; color:var(--label2); }
+  /* F35, F33: the list's cost and Share */
+  .shop-total { font-weight:600; align-items:center; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } .more::details-content { transition:none; } }
 </style>
 </head>
@@ -1105,11 +1128,17 @@ async function load() {
     if (role === 'owner') {
       const start = new Date(); start.setHours(0, 0, 0, 0);
       const t = start.toISOString(), today = start.toLocaleDateString('en-CA'); // YYYY-MM-DD, local
-      const [bills, payments, closing, saved] = await Promise.all([
-        api(`bills?select=*&closed_at=gte.${t}`), api(`payments?select=*&created_at=gte.${t}`), api(`day_closings?select=*&day=eq.${today}`),
+      const y = new Date(start); y.setDate(y.getDate() - 1); const yday = y.toLocaleDateString('en-CA');
+      const crabs = ingredients.filter(i => i.batch_tracked).map(i => encodeURIComponent(i.id)).join(',');
+      const [bills, payments, closing, saved, voids, month, buys, deaths] = await Promise.all([
+        api(`bills?select=*&closed_at=gte.${t}`), api(`payments?select=*&created_at=gte.${t}`), api(`day_closings?select=*&day=gte.${yday}`),
         api(`forecasts?select=ingredient_id,staff&day=eq.${tomorrowISO()}`).catch(() => []),
+        api(`voids?select=recipe_id,qty,price&created_at=gte.${t}`).catch(() => []),
+        api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month: `${today.slice(0, 7)}-01` }) }).catch(() => null),
+        crabs ? api(`purchases?select=id,ingredient_id,qty,created_at&ingredient_id=in.(${crabs})&order=created_at.desc&limit=200`).catch(() => []) : [],
+        crabs ? api(`stock_adjustments?select=purchase_id,change&reason=eq.dead&ingredient_id=in.(${crabs})`).catch(() => []) : [],
       ]);
-      takings = { bills, payments, closing: closing[0] || null };
+      takings = { bills, payments, closing: closing.find(c => c.day === today) || null, yesterday: closing.find(c => c.day === yday) || null, voids, month, buys, deaths };
       for (const s of saved) if (s.staff !== null) guesses[s.ingredient_id] = Number(s.staff);
     }
     data = { recipes, items, ingredients, orders, takings, guesses };
@@ -1136,13 +1165,16 @@ let meals = [];
 
 function renderMeals() {
   meals = computeServings(onMenu(), data.items, data.ingredients);
+  const sold = {}; // F39: sold today
+  for (const o of data.orders) if (dayKey(o.created_at) === dayKey(Date.now())) for (const i of o.order_items) sold[i.recipe_id] = (sold[i.recipe_id] || 0) + i.qty;
   const tile = r => `
     <button type="button" class="tile ${level(r.servings)}${isSoldOut(r) ? ' soldout' : ''}" data-i="${meals.indexOf(r)}" aria-haspopup="dialog">
-      <h3>${esc(r.name)}</h3>${isSoldOut(r) ? '<span class="soldout-tag">Sold out today</span>'
+      <h3>${esc(r.name)}</h3>${isSoldOut(r) ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 ? '<span class="soldout-tag">Out of stock</span>'
         : r.lines.length > 1 ? `<span class="limit" title="Runs out first">${icon('limit')}${esc(r.limiting.join(', '))}</span>` : ''}<span class="count">${portions(r.servings)}</span>
+      <span class="sold-today">${sold[r.id] || 0} sold today</span>
     </button>`;
   document.getElementById('meals').innerHTML = MENU_SECTIONS.map(([cat, title]) => {
-    const rows = meals.filter(r => r.category === cat);
+    const rows = meals.filter(r => r.category === cat).sort((a, b) => a.servings - b.servings); // D25: fewest portions first
     return rows.length ? `<h2>${icon(cat)}${title}</h2><div class="grid">${rows.map(tile).join('')}</div>` : '';
   }).join('');
 }
@@ -1153,10 +1185,11 @@ function todaySentence(today) {
   const sold = {};
   for (const o of data.orders) if (dayKey(o.created_at) === dayKey(Date.now())) for (const i of o.order_items) sold[i.recipe_id] = (sold[i.recipe_id] || 0) + i.qty;
   const [bestId, bestQty] = Object.entries(sold).sort((a, b) => b[1] - a[1])[0];
-  const s = takingsSummary(), low = coverNow().filter(i => i.reorder && i.buy > 0).length;
+  const s = takingsSummary(), low = coverNow().filter(i => i.reorder && i.buy > 0).length, open = openBills(data.orders, data.recipes);
   return `Today you've sold <strong>${peso(today.sales)}</strong> across ${today.orders} ${today.orders === 1 ? 'order' : 'orders'}. `
     + `The best seller is <strong>${esc(data.recipes.find(r => r.id === bestId)?.name || bestId)}</strong> (${bestQty}). `
     + (s.bills ? `${s.bills} ${s.bills === 1 ? 'bill is' : 'bills are'} paid, ${peso(s.total)} in all. ` : 'No bills are paid yet. ')
+    + (open.length ? `${open.length} ${open.length === 1 ? 'table is' : 'tables are'} open, owing <strong>${peso(open.reduce((t, b) => t + b.total, 0))}</strong>. ` : 'No tables are open. ')
     + (low ? `${low} ${low === 1 ? 'item is' : 'items are'} running low.` : 'Stock is fine.');
 }
 // Today's sales, ingredient cost and profit, plus the last 7 days. Counts every order placed, paid or not.
@@ -1167,15 +1200,25 @@ function renderProfit() {
   const cls = n => n > 0 ? 'gain' : n < 0 ? 'loss' : '';
   const weekAgo = dayKey(Date.now() - 6 * 864e5), recent = days.filter(d => new Date(d.day) >= new Date(weekAgo));
   const low = coverNow().filter(i => i.reorder && i.buy > 0).length, c = data.takings.closing;
+  // F28: sales on the same weekday last week, up to this time of day
+  const wk = Date.now() - 7 * 864e5;
+  const lastWeek = dailyTotals(data.orders.filter(o => dayKey(o.created_at) === dayKey(wk) && new Date(o.created_at) <= wk), data.recipes, data.items, data.ingredients, dayKey)[0]?.sales || 0;
+  // F31: yesterday's closing, or a warning when a day with sales was never closed
+  const y = data.takings.yesterday, ySold = days.some(d => d.day === dayKey(Date.now() - 864e5));
+  // F30: month to date, from the same report as Reports
+  const m = data.takings.month, net = m && Number(m.collected) - Number(m.ingredient_cost) - Number(m.loss_value) - Number(m.expense_total);
   document.getElementById('profit').innerHTML = `
     <h2>${icon('dashboard')}Summary</h2>
     <p class="sentence">${todaySentence(today)}</p>
     <div class="stats">
-      <div class="stat hero"><span class="stat-label">Sales</span><span class="stat-val" id="sales-now">${peso(today.sales)}</span><span class="stat-sub">${today.orders} ${today.orders === 1 ? 'order' : 'orders'}</span></div>
+      <div class="stat hero"><span class="stat-label">Sales</span><span class="stat-val" id="sales-now">${peso(today.sales)}</span><span class="stat-sub">${today.orders} ${today.orders === 1 ? 'order' : 'orders'}<br>${peso(lastWeek)} by now last ${new Date(wk).toLocaleDateString([], { weekday: 'long' })}</span></div>
       <div class="stat"><span class="stat-label">Money left after ingredients${q('profit')}</span><span class="stat-val ${cls(today.profit)}" data-k="profit">${peso(today.profit)}</span><span class="stat-sub">${today.sales ? `keeps ${Math.round(today.profit / today.sales * 100)}% of sales` : '—'}</span></div>
-      <div class="stat"><span class="stat-label">Running low</span><span class="stat-val ${low ? 'loss' : ''}" data-k="low" data-anim="pulse" data-v="${low}">${low} ${low === 1 ? 'item' : 'items'}</span><span class="stat-sub">${low ? 'see the list below' : 'nothing to buy'}</span></div>
+      <div class="stat"><span class="stat-label">Running low</span><span class="stat-val ${low ? 'loss' : 'none'}" data-k="low" data-anim="pulse" data-v="${low}">${low ? `${low} ${low === 1 ? 'item' : 'items'}` : 'None'}</span><span class="stat-sub">${low ? 'see the list below' : 'nothing to buy'}</span></div>
     </div>
-    ${c ? `<p class="closed-note${justClosed ? ' reveal' : ''}"><span style="--i:0">Closed at ${new Date(c.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}:</span> <span style="--i:1">counted ${peso(c.counted_cash)}</span> <span style="--i:2">vs expected ${peso(c.expected_cash)}</span> <span style="--i:3">— <span class="diff ${Number(c.difference) === 0 ? 'gain' : c.difference < 0 ? 'loss' : ''}">${Number(c.difference) === 0 ? 'balanced' : `${c.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(c.difference))}`}</span>.</span></p>
+    ${m ? `<p class="closed-note">This month so far: sales ${peso(m.collected)} · net profit <span class="${cls(net)}">${peso(net)}</span> after expenses.</p>` : ''}
+    ${y ? `<p class="closed-note">Yesterday's closing: ${closingDiff(y)}.</p>` : ySold ? '<p class="closed-note loss">Yesterday had sales but was never closed.</p>' : ''}
+    ${oldCrabsHtml()}
+    ${c ? `<p class="closed-note${justClosed ? ' reveal' : ''}"><span style="--i:0">Closed at ${new Date(c.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}:</span> <span style="--i:1">counted ${peso(c.counted_cash)}</span> <span style="--i:2">vs expected ${peso(c.expected_cash)}</span> <span style="--i:3">— ${closingDiff(c)}.</span></p>
     <button type="button" class="link-btn" id="share-closing">Share the closing</button>` : ''}
     <button type="button" class="btn wide${c ? ' quiet' : ''}" id="open-close-day">${icon('cash')}${c ? 'Close the day again' : 'Close the day'}</button>`;
   renderProfit.today = today;
@@ -1185,16 +1228,31 @@ function renderProfit() {
   document.getElementById('profit-more').innerHTML = `
     ${lowStockHtml()}
     ${forecastHtml()}
-    <details class="more"><summary>See more · takings, last 7 days, best dishes</summary>
+    <details class="more"${moreOpen ? ' open' : ''}><summary>See more · ${peso(takingsSummary().total)} taken today · last 7 days, best dishes</summary>
     ${takingsHtml()}
     ${recent.length ? `<h2>${icon('reports')}Last 7 days</h2>
     <div class="detail"><table>
-      <thead><tr><th>Day</th><th>Sales</th><th>Cost</th><th>Gross profit</th></tr></thead>
-      <tbody>${recent.map(d => `<tr><td>${dayLabel(d.day)}</td><td>${peso(d.sales)}</td><td>${peso(d.cost)}</td><td class="makes ${cls(d.profit)}">${peso(d.profit)}</td></tr>`).join('')}</tbody>
+      <thead><tr><th>Day</th><th>Sales</th><th class="wide-only">Cost</th><th>Gross profit</th></tr></thead>
+      <tbody>${recent.map(d => `<tr><td>${dayLabel(d.day)}</td><td>${peso(d.sales)}<i class="day-bar" style="--w:${(d.sales / Math.max(...recent.map(x => x.sales), 1)).toFixed(3)}"></i></td><td class="wide-only">${peso(d.cost)}</td><td class="makes ${cls(d.profit)}">${peso(d.profit)}</td></tr>`).join('')}</tbody>
     </table></div>` : ''}
     ${dishesHtml()}</details>`;
 }
 
+// balanced in green, short in red, over in ink
+const closingDiff = c => { const d = Number(c.difference);
+  return `<span class="diff ${d === 0 ? 'gain' : d < 0 ? 'loss' : ''}">${d === 0 ? 'balanced' : `${d < 0 ? 'short' : 'over'} ${peso(Math.abs(d))}`}</span>`; };
+// F38: crab held 2 or more days, still on hand (oldest batches are used first)
+function oldCrabsHtml() {
+  const t = data.takings, dead = {};
+  for (const d of t.deaths || []) if (d.purchase_id) dead[d.purchase_id] = (dead[d.purchase_id] || 0) - Number(d.change);
+  return data.ingredients.filter(i => i.batch_tracked).map(i => {
+    const n = batchesOnHand(i.stock, (t.buys || []).filter(p => p.ingredient_id === i.id), dead).batches.filter(b => ageDays(b.created_at) >= 2).reduce((s, b) => s + b.left, 0);
+    return n ? `<p class="closed-note loss"><strong>${fmt(n)} ${i.unit}</strong> of ${esc(i.name.toLowerCase())} ${n === 1 ? 'is' : 'are'} 2 or more days old. Use or sell ${n === 1 ? 'it' : 'them'} first.</p>` : '';
+  }).join('');
+}
+// F42: "See more" stays open across the 60-second refresh
+let moreOpen = false;
+document.getElementById('profit-more').addEventListener('toggle', e => { if (e.target.matches('details.more')) moreOpen = e.target.open; }, true);
 // Today's sales roll up from the last value shown (from 0 on first load) over 600 ms.
 let shownSales = 0;
 function countUp(el, to) {
@@ -1212,15 +1270,18 @@ function countUp(el, to) {
 function takingsSummary() {
   const t = data.takings, by = m => t.payments.filter(p => p.method === m).reduce((s, p) => s + Number(p.amount), 0);
   const sum = k => t.bills.reduce((s, b) => s + Number(b[k]), 0);
+  const price = id => Number(data.recipes.find(r => r.id === id)?.price || 0);
   return { cash: by('cash'), gcash: by('gcash'), card: by('card'), bills: t.bills.length, total: sum('total'),
-           discount: sum('discount') + sum('vat_removed'), service: sum('service_charge') };
+           discount: sum('discount') + sum('vat_removed'), service: sum('service_charge'),
+           voids: (t.voids || []).reduce((n, v) => n + v.qty, 0), voided: (t.voids || []).reduce((n, v) => n + v.qty * Number(v.price ?? price(v.recipe_id)), 0) };
 }
 function takingsHtml() {
   const s = takingsSummary();
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
-  return `<h2>${icon('cash')}Today's takings</h2><div class="breakdown">
-      ${row('Cash', peso(s.cash))}${row('GCash', peso(s.gcash))}${row('Card', peso(s.card))}
-      ${s.discount ? row('Senior/PWD discounts given', `−${peso(s.discount)}`) : ''}${s.service ? row(`Service charge collected${q('service')}`, peso(s.service)) : ''}
+  const paid = s.cash + s.gcash + s.card, key = m => `<i class="swatch ${m}" aria-hidden="true"></i>`;
+  return `<h2>${icon('cash')}Today's takings</h2>${paid ? `<div class="split-bar" aria-hidden="true">${['cash', 'gcash', 'card'].map(m => s[m] ? `<i class="${m}" style="flex:${s[m]}"></i>` : '').join('')}</div>` : ''}<div class="breakdown">
+      ${row(`${key('cash')}Cash`, peso(s.cash))}${row(`${key('gcash')}GCash`, peso(s.gcash))}${row(`${key('card')}Card`, peso(s.card))}
+      ${s.discount ? row('Senior/PWD discounts given', `−${peso(s.discount)}`) : ''}${s.voids ? row(`Voided · ${s.voids} ${s.voids === 1 ? 'dish' : 'dishes'}`, peso(s.voided)) : ''}${s.service ? row(`Service charge collected${q('service')}`, peso(s.service)) : ''}
       ${row(`Total · ${s.bills} ${s.bills === 1 ? 'bill' : 'bills'} paid`, peso(s.total), 'grand')}</div>`;
 }
 // Running low: forecast days of cover under the reorder point (lead time + 1 safety day).
@@ -1228,9 +1289,24 @@ function lowStockHtml() {
   const cover = coverNow(), low = cover.filter(i => i.reorder && i.buy > 0);
   if (!low.length) return cover.length ? '' : `<h2>${icon('inventory')}Running low</h2><p class="footnote" style="margin-top:0">Fills in once there are orders.</p>`;
   const days = c => c >= 60 ? '60+ days' : `${c < 10 ? c.toFixed(1) : Math.round(c)} day${c === 1 ? '' : 's'}`;
-  return `<h2>${icon('inventory')}Running low · shopping list</h2><ul class="list shopping">${low.map(i => `<li><span>${esc(i.name)}<span class="line-sub" style="display:block">${fmt(i.stock)} ${i.unit} · ~${days(i.cover)} left</span></span>
-    <span class="buy-qty loss">Buy ${fmt(i.buy)} ${i.unit}</span></li>`).join('')}</ul>`;
+  const total = low.reduce((s, i) => s + i.buy * i.cost, 0); // F35: at the average price paid
+  return `<h2>${icon('inventory')}Running low · shopping list</h2><ul class="list shopping">${low.map(i => `<li><button type="button" class="shop-row" data-buy="${esc(i.id)}" data-qty="${i.buy}" aria-label="Add stock: ${esc(i.name)}, buy ${fmt(i.buy)} ${i.unit}">
+    <span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">${fmt(i.stock)} ${i.unit} · <span class="${i.cover < 1 ? 'loss' : ''}">~${days(i.cover)} left</span></span></span></span>
+    <span class="buy-qty loss">Buy ${fmt(i.buy)} ${i.unit}${i.cost ? `<span class="line-sub" style="display:block">~${peso(i.buy * i.cost)}</span>` : ''}</span></button></li>`).join('')}
+    <li class="shop-total"><span>About ${peso(total)} at the average price paid</span><button type="button" class="link-btn" id="share-shopping">Share</button></li></ul>`;
 }
+// F33: the shopping list as plain text
+function shoppingText() {
+  const low = coverNow().filter(i => i.reorder && i.buy > 0);
+  return `Shopping list · ${new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}\n`
+    + low.map(i => `- ${i.name}: ${fmt(i.buy)} ${i.unit}${i.cost ? ` (~${peso(i.buy * i.cost)})` : ''}`).join('\n')
+    + `\nAbout ${peso(low.reduce((s, i) => s + i.buy * i.cost, 0))} in all`;
+}
+document.getElementById('profit-more').addEventListener('click', e => {
+  if (e.target.closest('#share-shopping')) return shareText(shoppingText());
+  const b = e.target.closest('.shop-row'); if (!b) return;
+  openBuy(b.dataset.buy); buyForm.qty.value = b.dataset.qty; updateBuyPreview(); // F34: the suggested amount, filled in
+});
 const tomorrowDate = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d; };
 const tomorrowISO = () => tomorrowDate().toLocaleDateString('en-CA');
 // Save tomorrow's model forecast so Reports can measure its error; same numbers every load, so saving again is harmless.
@@ -1257,9 +1333,16 @@ function forecastHtml() {
   const f = forecastBuy(data.orders, menuItems(), data.ingredients, tomorrow, 4, dayKey);
   if (!f.days) return `${guessHtml(day)}<h2>${icon('calendar')}Tomorrow (${day}) · forecast${q('forecast')}</h2><p class="footnote" style="margin-top:0">Not enough ${day} history yet.</p>`;
   const rows = f.ingredients.filter(i => i.batch_tracked);
+  // F37: expected portions of each dish, priced at what each one has sold for lately (per-kg dishes vary)
+  const paid = {};
+  for (const o of data.orders) for (const i of o.order_items) { const p = paid[i.recipe_id] ||= { qty: 0, amt: 0 }; p.qty += i.qty; p.amt += i.qty * Number(i.price ?? 0); }
+  const prep = f.dishes.map(d => ({ ...d, r: onMenu().find(r => r.id === d.recipe_id) })).filter(d => d.r && Math.round(d.qty) > 0).sort((a, b) => b.qty - a.qty);
+  const each = d => paid[d.recipe_id]?.amt ? paid[d.recipe_id].amt / paid[d.recipe_id].qty : Number(d.r.price);
+  const prepHtml = prep.length ? `<h2>${icon('platters')}Prep for tomorrow</h2><ul class="list shopping">${prep.map(d => `<li><span>${esc(d.r.name)}</span><span class="buy-qty">~${Math.round(d.qty)} ${Math.round(d.qty) === 1 ? 'portion' : 'portions'}</span></li>`).join('')}
+    <li class="shop-total"><span>Expected sales</span><span>~${peso(prep.reduce((s, d) => s + d.qty * each(d), 0))}</span></li></ul>` : '';
   return `${guessHtml(day)}<h2>${icon('calendar')}Tomorrow (${day}) · forecast${q('forecast')}</h2>
-    ${rows.length ? `<ul class="list shopping">${rows.map(i => `<li><span>${esc(i.name)}<span class="line-sub" style="display:block">Have ${fmt(i.stock)} ${i.unit}</span></span>
-      <span class="buy-qty">Expect ~${fmt(i.need)} ${i.unit}</span></li>`).join('')}</ul>` : ''}`;
+    ${rows.length ? `<ul class="list shopping">${rows.map(i => `<li><span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">Have ${fmt(i.stock)} ${i.unit}</span></span></span>
+      <span class="buy-qty">Expect ~${fmt(i.need)} ${i.unit}</span></li>`).join('')}</ul>` : ''}${prepHtml}`;
 }
 async function saveModelForecast() {
   const f = forecastBuy(data.orders, menuItems(), data.ingredients, tomorrowDate(), 4, dayKey);
@@ -1272,8 +1355,8 @@ function dishesHtml() {
   const stats = dishStats(data.orders, data.recipes, data.items, data.ingredients);
   if (!stats.length) return '';
   return `<h2>${icon('platters')}Dishes · last 30 days</h2><div class="detail"><table>
-    <thead><tr><th>Dish</th><th>Sold</th><th>Sales</th><th>Gross profit</th></tr></thead>
-    <tbody>${stats.slice(0, 12).map(d => `<tr><td>${esc(d.name)}</td><td>${d.qty}</td><td>${peso(d.sales)}</td>
+    <thead><tr><th>Dish</th><th>Sold</th><th class="wide-only">Sales</th><th>Gross profit</th></tr></thead>
+    <tbody>${stats.slice(0, 12).map(d => `<tr><td>${esc(d.name)}</td><td>${d.qty}</td><td class="wide-only">${peso(d.sales)}</td>
       <td class="makes ${d.profit > 0 ? 'gain' : d.profit < 0 ? 'loss' : ''}">${peso(d.profit)}<br><span class="u">${d.sales ? Math.round(d.profit / d.sales * 100) : 0}% margin</span></td></tr>`).join('')}</tbody>
   </table></div>`;
 }
@@ -1499,6 +1582,8 @@ function openBuy(id) {
   document.getElementById('batch-block').hidden = !invIng.batch_tracked;
   if (invIng.batch_tracked) loadBatches(invIng);
 }
+// calendar days since delivery (bought Monday → "3 days old" on Thursday)
+const ageDays = d => { const a = new Date(d), t = new Date(); return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5)); };
 async function loadBatches(ing) {
   const el = document.getElementById('batch-list');
   el.innerHTML = '<li>Loading…</li>';
@@ -1511,9 +1596,7 @@ async function loadBatches(ing) {
     const dead = {};
     for (const d of deaths) if (d.purchase_id) dead[d.purchase_id] = (dead[d.purchase_id] || 0) - Number(d.change);
     const { batches, older } = batchesOnHand(ing.stock, buys, dead);
-    // calendar days since delivery (bought Monday → "3 days old" on Thursday)
-    const days = d => { const a = new Date(d), t = new Date(); return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5)); };
-    const rows = batches.reverse().map(b => ({ id: b.id, label: new Date(b.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }), left: b.left, of: Number(b.qty) - (dead[b.id] || 0), age: days(b.created_at) }));
+    const rows = batches.reverse().map(b => ({ id: b.id, label: new Date(b.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }), left: b.left, of: Number(b.qty) - (dead[b.id] || 0), age: ageDays(b.created_at) }));
     if (older > 0) rows.unshift({ id: '', label: 'Before batches were recorded', left: older, age: null });
     el.innerHTML = rows.map((b, k) => `<li class="batch" data-batch="${b.id}">
       <span>${esc(b.label)}${k === 0 ? '<span class="first">Use first</span>' : ''}<span class="line-sub" style="display:block">${fmt(b.left)} ${ing.unit} left${b.of ? ` of ${fmt(b.of)}` : ''}${b.age !== null ? ` · <span class="${b.age >= 2 ? 'old' : ''}">${b.age === 0 ? 'today' : `${b.age} day${b.age === 1 ? '' : 's'} old`}</span>` : ''}</span></span>

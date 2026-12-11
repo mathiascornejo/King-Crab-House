@@ -283,21 +283,21 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F25 | 4 | 5 | 4 | 3 | 4.00 | Not built: average under 5 | Same printing problem as F15, after payment instead of before. Pick one. Flag: duplicates F15. |
 | F26 | 4 | 8 | 5 | 4 | 5.25 | To build | close_table already returns bill_id and orders store it; helps find a bill in a dispute. |
 | F27 | 3 | 10 | 4 | 3 | 5.00 | To build | Easy math, but only right if the restaurant is VAT-registered; not needed day to day. |
-| F28 | 5 | 9 | 6 | 6 | 6.50 | To build | Shows the pace against last week; data.orders already holds 30 days. |
-| F29 | 5 | 10 | 4 | 5 | 6.00 | To build | Open tables and amount owed are already in memory; the sentence gets longer. |
-| F30 | 6 | 7 | 5 | 6 | 6.00 | To build | Month-to-date net profit on the home screen is useful; needs monthly_report on each refresh. |
-| F31 | 6 | 8 | 5 | 6 | 6.25 | To build | Catches a forgotten closing the next morning; one more day_closings query. |
-| F32 | 5 | 9 | 5 | 5 | 6.00 | To build | The voids table is owner-readable; a daily count is an easy loss signal. |
-| F33 | 7 | 9 | 5 | 7 | 7.00 | To build | The owner sends the list to the market or supplier daily; share sheet plus clipboard is a few lines. |
-| F34 | 6 | 9 | 5 | 6 | 6.50 | To build | Fast path from the list to Add stock; openBuy exists. The suggested amount still gets corrected. |
-| F35 | 5 | 10 | 6 | 6 | 6.75 | To build | Tells the owner how much cash to bring; cost and buy amount are already in memory. |
+| F28 | 5 | 9 | 6 | 6 | 6.50 | Built | Shows the pace against last week; data.orders already holds 30 days. |
+| F29 | 5 | 10 | 4 | 5 | 6.00 | Built | Open tables and amount owed are already in memory; the sentence gets longer. |
+| F30 | 6 | 7 | 5 | 6 | 6.00 | Built | Month-to-date net profit on the home screen is useful; needs monthly_report on each refresh. |
+| F31 | 6 | 8 | 5 | 6 | 6.25 | Built | Catches a forgotten closing the next morning; one more day_closings query. |
+| F32 | 5 | 9 | 5 | 5 | 6.00 | Built | The voids table is owner-readable; a daily count is an easy loss signal. |
+| F33 | 7 | 9 | 5 | 7 | 7.00 | Built | The owner sends the list to the market or supplier daily; share sheet plus clipboard is a few lines. |
+| F34 | 6 | 9 | 5 | 6 | 6.50 | Built | Fast path from the list to Add stock; openBuy exists. The suggested amount still gets corrected. |
+| F35 | 5 | 10 | 6 | 6 | 6.75 | Built | Tells the owner how much cash to bring; cost and buy amount are already in memory. |
 | F36 | 2 | 10 | 5 | 2 | 4.75 | Not built: average under 5 | The stat already says 'see the list below'; a scroll link saves almost nothing. |
-| F37 | 5 | 8 | 4 | 5 | 5.50 | To build | forecastBuy already gives dishes; useful for prep, but adds another list to a busy dashboard. |
-| F38 | 7 | 7 | 5 | 7 | 6.50 | To build | Dead crab is the main loss; batchesOnHand and the batch queries exist but aren't on the dashboard. |
-| F39 | 4 | 9 | 4 | 4 | 5.25 | To build | Tiles are about stock; sold-today crowds them and the sentence already names the best seller. |
+| F37 | 5 | 8 | 4 | 5 | 5.50 | Built | forecastBuy already gives dishes; useful for prep, but adds another list to a busy dashboard. |
+| F38 | 7 | 7 | 5 | 7 | 6.50 | Built | Dead crab is the main loss; batchesOnHand and the batch queries exist but aren't on the dashboard. |
+| F39 | 4 | 9 | 4 | 4 | 5.25 | Built | Tiles are about stock; sold-today crowds them and the sentence already names the best seller. |
 | F40 | 5 | 6 | 4 | 5 | 5.00 | Skipped: overlaps F37, which scored higher (5.50) | The per-dish forecast exists inside forecastBuy, but tiles get busier and it repeats F37. Flag: overlaps F37. |
 | F41 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | History is one long list by day; jumping there is a minor convenience. |
-| F42 | 6 | 10 | 6 | 7 | 7.25 | To build | Real bug: renderProfit rebuilds the See more block without 'open'. One attribute fixes it. |
+| F42 | 6 | 10 | 6 | 7 | 7.25 | Built | Real bug: renderProfit rebuilds the See more block without 'open'. One attribute fixes it. |
 | F43 | 7 | 9 | 6 | 7 | 7.25 | Built | Closing with tables still open gives a wrong drawer result; openBills is already in memory. |
 | F44 | 5 | 8 | 5 | 5 | 5.75 | Built | Tapping outside the pop-up wipes an 11-row count; localStorage keeps it. |
 | F45 | 7 | 8 | 5 | 7 | 6.75 | Built | Today the float must come out before counting; a remembered float box removes daily mental math. |
@@ -378,20 +378,20 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D20 | 1 | 10 | 6 | 3 | 5.00 | To build | Consistent brand mark; one span. |
 | D21 | 2 | 7 | 6 | 3 | 4.50 | Not built: average under 5 | Only 8 results show, each with an icon and hint; headings add little. |
 | D22 | 3 | 10 | 6 | 4 | 5.75 | To build | The read-back already bolds quantities; bills and History would scan faster. |
-| D23 | 3 | 10 | 6 | 4 | 5.75 | To build | Low counts are already red, and a red rule clashes with the red hover rule. |
-| D24 | 3 | 10 | 6 | 4 | 5.75 | To build | Grey '0 portions' is fairly clear; a tag matches the sold-out tiles. |
-| D25 | 3 | 10 | 5 | 3 | 5.25 | To build | Tiles that move break muscle memory; low ones are already red. |
-| D26 | 3 | 9 | 7 | 4 | 5.75 | To build | A quick picture of the week in the Swiss style; small render change. |
-| D27 | 2 | 9 | 6 | 3 | 5.00 | To build | Three rows already show the split; a bar adds little. |
+| D23 | 3 | 10 | 6 | 4 | 5.75 | Built | Low counts are already red, and a red rule clashes with the red hover rule. |
+| D24 | 3 | 10 | 6 | 4 | 5.75 | Built | Grey '0 portions' is fairly clear; a tag matches the sold-out tiles. |
+| D25 | 3 | 10 | 5 | 3 | 5.25 | Built | Tiles that move break muscle memory; low ones are already red. |
+| D26 | 3 | 9 | 7 | 4 | 5.75 | Built | A quick picture of the week in the Swiss style; small render change. |
+| D27 | 2 | 9 | 6 | 3 | 5.00 | Built | Three rows already show the split; a bar adds little. |
 | D28 | 2 | 10 | 7 | 5 | 6.00 | Built | Shows the day is done while keeping redo possible; the quiet button style exists. |
 | D29 | 3 | 10 | 6 | 5 | 6.00 | Built | Over is a mistake too, and green reads as good. Two class changes. |
 | D30 | 1 | 9 | 5 | 2 | 4.25 | Not built: average under 5 | Showing the forecast beside the box biases the estimate that the forecast-vs-estimate report measures. |
-| D31 | 3 | 9 | 6 | 5 | 5.75 | To build | Sideways-scrolling tables are awkward on phones; drop Cost and Sales on narrow screens. |
-| D32 | 2 | 10 | 6 | 3 | 5.25 | To build | The icons exist; they help scanning a little. |
-| D33 | 2 | 10 | 6 | 3 | 5.25 | To build | '0 items' with 'nothing to buy' is already clear. |
-| D34 | 2 | 10 | 5 | 3 | 5.00 | To build | Badge, bar and number already mark the limiting line; more red adds alarm. |
-| D35 | 4 | 10 | 6 | 5 | 6.25 | To build | Seeing the total taken without opening See more is handy; text in the summary. |
-| D36 | 3 | 10 | 6 | 4 | 5.75 | To build | Highlights the most urgent buy, but the whole list is already a buy list. |
+| D31 | 3 | 9 | 6 | 5 | 5.75 | Built | Sideways-scrolling tables are awkward on phones; drop Cost and Sales on narrow screens. |
+| D32 | 2 | 10 | 6 | 3 | 5.25 | Built | The icons exist; they help scanning a little. |
+| D33 | 2 | 10 | 6 | 3 | 5.25 | Built | '0 items' with 'nothing to buy' is already clear. |
+| D34 | 2 | 10 | 5 | 3 | 5.00 | Built | Badge, bar and number already mark the limiting line; more red adds alarm. |
+| D35 | 4 | 10 | 6 | 5 | 6.25 | Built | Seeing the total taken without opening See more is handy; text in the summary. |
+| D36 | 3 | 10 | 6 | 4 | 5.75 | Built | Highlights the most urgent buy, but the whole list is already a buy list. |
 | D37 | 6 | 10 | 7 | 6 | 7.25 | Built | Staff can warn guests before the last portions go; one condition in renderOrder. Flag: overlaps F7. |
 | D38 | 4 | 10 | 7 | 5 | 6.50 | To build | Faster scanning of what can be ordered; CSS on a row class. |
 | D39 | 2 | 10 | 6 | 3 | 5.25 | To build | The count is already bold above 0; only the size would change. |
