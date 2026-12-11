@@ -256,7 +256,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 
 | ID | Function | Feasibility | Appearance | Value | Average | Status | Scorer's reason |
 |---|---|---|---|---|---|---|---|
-| F1 | 8 | 9 | 6 | 8 | 7.75 | To build | Stops waiters resending dishes; openBills already builds the lines and staff can read open orders. |
+| F1 | 8 | 9 | 6 | 8 | 7.75 | Built | Stops waiters resending dishes; openBills already builds the lines and staff can read open orders. |
 | F2 | 6 | 8 | 5 | 6 | 6.25 | To build | A reload or the phone killing the tab loses the order; the 60-second refresh already keeps it. |
 | F3 | 4 | 8 | 4 | 4 | 5.00 | To build | Handy for refills, but the menu has four sodas; adding them by hand is two taps. |
 | F4 | 3 | 9 | 4 | 3 | 4.75 | Not built: average under 5 | Orders are short and the minus button already has Undo. Rarely needed. |
@@ -269,7 +269,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F11 | 6 | 10 | 6 | 6 | 7.00 | To build | Guests ask the total before paying; one line from billTotals with no seniors. |
 | F12 | 3 | 9 | 5 | 3 | 5.00 | To build | Undo already restores a voided dish; a second tap slows the common case. |
 | F13 | 5 | 6 | 4 | 5 | 5.00 | To build | Helps spot void patterns, but staff do most voids and the idea asks only the owner. |
-| F14 | 6 | 10 | 5 | 6 | 6.75 | To build | Common path from Billing to add dishes; reuses go() and pickTable() that Search already uses. |
+| F14 | 6 | 10 | 5 | 6 | 6.75 | Built | Common path from Billing to add dishes; reuses go() and pickTable() that Search already uses. |
 | F15 | 5 | 5 | 4 | 4 | 4.50 | Not built: average under 5 | Bill-out slips are normal here, but printing from phones needs a printer the app knows nothing about. Flag: overlaps F25. |
 | F16 | 5 | 9 | 5 | 5 | 6.00 | To build | One number in setInterval; staff phones see other orders sooner. A full reload every 20 s is heavier but fine. |
 | F17 | 5 | 9 | 6 | 5 | 6.25 | To build | Open-table count on Billing helps staff at a glance; the reorder count matters less. |
@@ -392,7 +392,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D34 | 2 | 10 | 5 | 3 | 5.00 | To build | Badge, bar and number already mark the limiting line; more red adds alarm. |
 | D35 | 4 | 10 | 6 | 5 | 6.25 | To build | Seeing the total taken without opening See more is handy; text in the summary. |
 | D36 | 3 | 10 | 6 | 4 | 5.75 | To build | Highlights the most urgent buy, but the whole list is already a buy list. |
-| D37 | 6 | 10 | 7 | 6 | 7.25 | To build | Staff can warn guests before the last portions go; one condition in renderOrder. Flag: overlaps F7. |
+| D37 | 6 | 10 | 7 | 6 | 7.25 | Built | Staff can warn guests before the last portions go; one condition in renderOrder. Flag: overlaps F7. |
 | D38 | 4 | 10 | 7 | 5 | 6.50 | To build | Faster scanning of what can be ordered; CSS on a row class. |
 | D39 | 2 | 10 | 6 | 3 | 5.25 | To build | The count is already bold above 0; only the size would change. |
 | D40 | 2 | 9 | 4 | 3 | 4.50 | Not built: average under 5 | The read-back already shows line totals; an extra line clutters every menu row. |

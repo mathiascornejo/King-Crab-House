@@ -577,6 +577,16 @@
     .sheet-head button:focus-visible { outline:none; }
   }
   @keyframes sheet-up { from { transform:translateY(100%); } }
+
+  /* --- ideas build (ids from ideas.md) --- */
+  /* F1: what a busy table already has */
+  .table-bill { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--sep); font-size:15px; }
+  /* D37: last few portions */
+  .only-left { color:var(--red-text); font-weight:600; }
+  /* F14: Add items beside Take payment */
+  .bill-actions { display:flex; gap:8px; margin:0 0 16px; }
+  .bill-actions .btn { height:44px; margin:0; font-size:16px; }
+  .bill-actions .pay { flex:2; } .bill-actions .add-items { flex:1; padding:0 12px; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } .more::details-content { transition:none; } }
 </style>
 </head>
@@ -641,7 +651,8 @@
   <section id="order" hidden>
     <h2 data-nofold><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Table</h2>
     <div class="floor"><div id="floor"></div>
-      <div class="floor-legend"><span><i></i>Free</span><span><i class="busy"></i>Has an open bill (minutes since first order; the ring fills over 90 min, red after 60)</span></div></div>
+      <div class="floor-legend"><span><i></i>Free</span><span><i class="busy"></i>Has an open bill (minutes since first order; the ring fills over 90 min, red after 60)</span></div>
+      <p class="table-bill" id="table-bill" aria-live="polite" hidden></p></div>
     <div id="menu"></div>
     <div class="checkout">
       <div class="checkout-inner">
@@ -1699,7 +1710,7 @@ function renderOrder() {
     const n = cart[r.id] || 0;
     const perKg = r.pricing === 'per_kg', soldOut = isSoldOut(r);
     const note = (notes[r.id] || '').trim();
-    return `<li><span class="line-name">${esc(r.name)}<span class="line-sub">${peso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
+    return `<li><span class="line-name">${esc(r.name)}<span class="line-sub">${peso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
       <span class="editor">
         <button type="button" class="step" data-id="${r.id}" data-dir="-1" aria-label="Remove one ${esc(r.name)}" ${n ? '' : 'disabled'}>−</button>
         <span class="qty ${n ? '' : 'zero'}" data-k="qty:${r.id}" aria-label="${n} in order">${n}</span>
@@ -1713,7 +1724,13 @@ function renderOrder() {
     const rows = left.filter(r => r.category === cat);
     return rows.length ? `<h2>${icon(cat)}${title}</h2><ul class="list menu">${rows.map(item).join('')}</ul>` : '';
   }).join('');
-  renderCartSummary();
+  renderCartSummary(); renderTableBill();
+}
+// a picked table that already has an open bill: what's on it, so nobody sends the same dish twice
+function renderTableBill() {
+  const el = document.getElementById('table-bill'), b = table && openBills(data.orders, data.recipes).find(x => x.table_no === table);
+  el.hidden = !b;
+  if (b) el.innerHTML = `Already on table ${table}'s bill: ${b.lines.map(l => `<strong>${l.qty}×</strong> ${esc(l.name)}`).join(', ')} · <strong>${peso(b.total)}</strong> so far`;
 }
 // per-kg items are priced by the weight entered; fixed items by count
 const lineTotal = r => r.pricing === 'per_kg' ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
@@ -1882,7 +1899,7 @@ function renderBills() {
         <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}">${peso(l.qty * l.price)}</span>
         <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
       <footer><span>Total</span><strong data-k="bill:${b.table_no}">${peso(b.total)}</strong></footer>
-      <button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button>
+      <div class="bill-actions"><button type="button" class="btn quiet add-items" data-table="${b.table_no}">Add items</button><button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button></div>
     </article>`).join('') || emptyHtml('All tables are settled', 'New orders show up here by table.', '<a class="btn" href="#order">Start an order</a>');
   const all = bills.reduce((s, b) => s + b.total, 0);
   document.getElementById('bills-total').innerHTML = bills.length ? `<span>${bills.length} open ${bills.length === 1 ? 'table' : 'tables'}</span><strong data-k="bills-total">${peso(all)}</strong>` : '';
@@ -1890,6 +1907,8 @@ function renderBills() {
 billsEl.addEventListener('click', async e => {
   const pay = e.target.closest('.pay');
   if (pay) return morph(pay.closest('.bill'), payDlg, () => openPay(Number(pay.dataset.table)));
+  const add = e.target.closest('.add-items');
+  if (add) { go('#order'); return pickTable(Number(add.dataset.table)); }
   const v = e.target.closest('.void');
   if (!v) return;
   // one tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
