@@ -257,10 +257,10 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | ID | Function | Feasibility | Appearance | Value | Average | Status | Scorer's reason |
 |---|---|---|---|---|---|---|---|
 | F1 | 8 | 9 | 6 | 8 | 7.75 | Built | Stops waiters resending dishes; openBills already builds the lines and staff can read open orders. |
-| F2 | 6 | 8 | 5 | 6 | 6.25 | To build | A reload or the phone killing the tab loses the order; the 60-second refresh already keeps it. |
-| F3 | 4 | 8 | 4 | 4 | 5.00 | To build | Handy for refills, but the menu has four sodas; adding them by hand is two taps. |
+| F2 | 6 | 8 | 5 | 6 | 6.25 | Built | A reload or the phone killing the tab loses the order; the 60-second refresh already keeps it. |
+| F3 | 4 | 8 | 4 | 4 | 5.00 | Built | Handy for refills, but the menu has four sodas; adding them by hand is two taps. |
 | F4 | 3 | 9 | 4 | 3 | 4.75 | Not built: average under 5 | Orders are short and the minus button already has Undo. Rarely needed. |
-| F5 | 5 | 9 | 5 | 5 | 6.00 | To build | Saves a scroll on every phone order; the checkout bar still shows which table is picked. |
+| F5 | 5 | 9 | 5 | 5 | 6.00 | Built | Saves a scroll on every phone order; the checkout bar still shows which table is picked. |
 | F6 | 4 | 9 | 6 | 4 | 5.75 | Skipped: overlaps D53, which scored higher (6.25) | The checkout bar total already updates as the weight is typed; an inline price is a small comfort. Flag: overlaps D53. |
 | F7 | 4 | 8 | 5 | 4 | 5.25 | Skipped: overlaps D37, which scored higher (7.25) | 'N more available' already shows on each row; a warning after sending is rarely acted on. Flag: overlaps D37. |
 | F8 | 7 | 6 | 4 | 7 | 6.00 | To build | Guests moving tables is common and now needs voids and re-orders; one update of table_no does it. |
@@ -354,7 +354,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F96 | 4 | 10 | 5 | 4 | 5.75 | To build | Common sign-in help on phones; tiny change. |
 | F97 | 5 | 7 | 5 | 5 | 5.50 | Skipped: overlaps F80, which scored higher (6.00) | A one-file backup guards against losing the database; overlaps the CSV export. Flag: overlaps F80. |
 | F98 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Print CSS is easy, but the owner rarely needs paper reports. |
-| F99 | 3 | 9 | 5 | 3 | 5.00 | To build | Quick notes already cover the common cases; recent notes add a few chips. |
+| F99 | 3 | 9 | 5 | 3 | 5.00 | Built | Quick notes already cover the common cases; recent notes add a few chips. |
 | F100 | 4 | 9 | 5 | 4 | 5.50 | To build | Quick cash buttons already cut typing errors; a warning helps now and then. |
 | D1 | 5 | 10 | 7 | 7 | 7.25 | To build | Amber #C98500 on peach is about 2.8:1, too faint for Open and Low tags; one colour variable. |
 | D2 | 1 | 10 | 6 | 3 | 5.00 | To build | A warmer backdrop matches the palette; few will notice. |
@@ -393,22 +393,22 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D35 | 4 | 10 | 6 | 5 | 6.25 | Built | Seeing the total taken without opening See more is handy; text in the summary. |
 | D36 | 3 | 10 | 6 | 4 | 5.75 | Built | Highlights the most urgent buy, but the whole list is already a buy list. |
 | D37 | 6 | 10 | 7 | 6 | 7.25 | Built | Staff can warn guests before the last portions go; one condition in renderOrder. Flag: overlaps F7. |
-| D38 | 4 | 10 | 7 | 5 | 6.50 | To build | Faster scanning of what can be ordered; CSS on a row class. |
-| D39 | 2 | 10 | 6 | 3 | 5.25 | To build | The count is already bold above 0; only the size would change. |
+| D38 | 4 | 10 | 7 | 5 | 6.50 | Built | Faster scanning of what can be ordered; CSS on a row class. |
+| D39 | 2 | 10 | 6 | 3 | 5.25 | Built | The count is already bold above 0; only the size would change. |
 | D40 | 2 | 9 | 4 | 3 | 4.50 | Not built: average under 5 | The read-back already shows line totals; an extra line clutters every menu row. |
-| D41 | 4 | 10 | 6 | 4 | 6.00 | To build | Finish already warns and scrolls to the floor plan; an earlier prompt helps a bit. |
-| D42 | 5 | 9 | 7 | 6 | 6.75 | To build | The 15px numbers shrink to about 10px on a phone-width floor plan; easy CSS. |
-| D43 | 4 | 10 | 7 | 6 | 6.75 | To build | The legend is a long sentence; the house rule puts help in '?' notes. |
-| D44 | 2 | 9 | 5 | 4 | 5.00 | To build | Clearer for long stays, but wider text inside a small table circle. |
+| D41 | 4 | 10 | 6 | 4 | 6.00 | Built | Finish already warns and scrolls to the floor plan; an earlier prompt helps a bit. |
+| D42 | 5 | 9 | 7 | 6 | 6.75 | Built | The 15px numbers shrink to about 10px on a phone-width floor plan; easy CSS. |
+| D43 | 4 | 10 | 7 | 6 | 6.75 | Built | The legend is a long sentence; the house rule puts help in '?' notes. |
+| D44 | 2 | 9 | 5 | 4 | 5.00 | Built | Clearer for long stays, but wider text inside a small table circle. |
 | D45 | 3 | 6 | 6 | 4 | 4.75 | Not built: average under 5 | Header height varies, so pinned offsets are fiddly. Flag: conflicts with D14. |
-| D46 | 3 | 10 | 6 | 4 | 5.75 | To build | Names easier to read during service; CSS only. |
+| D46 | 3 | 10 | 6 | 4 | 5.75 | Built | Names easier to read during service; CSS only. |
 | D47 | 3 | 6 | 6 | 4 | 4.75 | Not built: average under 5 | Ordering is mostly on phones; layout work for little use. |
 | D48 | 5 | 10 | 6 | 5 | 6.50 | To build | Allergy and 'no onions' notes should stand out; red is the attention colour. |
-| D49 | 2 | 9 | 6 | 3 | 5.00 | To build | Avoids doubled notes; the pressed chip style exists. |
+| D49 | 2 | 9 | 6 | 3 | 5.00 | Built | Avoids doubled notes; the pressed chip style exists. |
 | D50 | 2 | 9 | 5 | 3 | 4.75 | Not built: average under 5 | The checkout bar already counts items; titles get noisier. |
-| D51 | 3 | 10 | 6 | 4 | 5.75 | To build | The total is the key number in the bar; CSS only. |
+| D51 | 3 | 10 | 6 | 4 | 5.75 | Built | The total is the key number in the bar; CSS only. |
 | D52 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | The title already says 'Table N' and the sentence bolds the table. |
-| D53 | 4 | 10 | 6 | 5 | 6.25 | To build | The 'kg' placeholder vanishes once typed; a visible unit prevents grams-versus-kg mistakes. Flag: overlaps F6. |
+| D53 | 4 | 10 | 6 | 5 | 6.25 | Built | The 'kg' placeholder vanishes once typed; a visible unit prevents grams-versus-kg mistakes. Flag: overlaps F6. |
 | D54 | 1 | 10 | 4 | 2 | 4.25 | Not built: average under 5 | A button that does nothing yet is confusing, and the label clashes with F14's Add items. Flag: conflicts with F14. |
 | D55 | 3 | 10 | 6 | 4 | 5.75 | To build | The open-tables total matters more than where it sits; a small move. |
 | D56 | 4 | 9 | 6 | 5 | 6.00 | To build | Matches the floor plan's minutes; helps spot slow tables. |

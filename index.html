@@ -611,6 +611,20 @@
   @media (max-width:500px) { .wide-only { display:none; } }
   /* D34: the whole limiting ingredient row is red */
   .detail .limiting td { color:var(--red-text); }
+  /* D38: sold-out and out-of-stock dishes dimmed */
+  .menu li.dim { opacity:.5; }
+  /* D39: the count reads larger and bold once something is in the order */
+  .menu .qty:not(.zero) { font-size:20px; font-weight:800; }
+  /* D46: dish names 17px semi-bold */
+  .menu .line-name { font-size:17px; font-weight:600; } .menu .line-sub { font-weight:400; }
+  /* D51: the order total in the checkout bar is larger */
+  .checkout-summary .cart-total { font-size:22px; }
+  /* D53: a wider weight box with kg after it */
+  .item-extra .weight { flex:0 1 200px; } .item-extra .unit { margin-left:8px; }
+  /* F3: Another round */
+  .table-bill #another-round { display:block; margin-top:10px; height:44px; padding:0 16px; }
+  /* D42: larger table numbers on phones (the plan is drawn smaller there) */
+  @media (max-width:500px) { .tbl text { font-size:22px; } .tbl text.mins { font-size:13px; } .tbl text:has(+ .mins) { transform:translateY(-3px); } .tbl text.mins { transform:translateY(3px); } }
   /* D33: nothing running low reads None in grey */
   .stat-val.none { color:var(--label2); }
   /* F34: a shopping list row opens Add stock; D32: ingredient icons */
@@ -685,7 +699,7 @@
   <section id="order" hidden>
     <h2 data-nofold><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Table</h2>
     <div class="floor"><div id="floor"></div>
-      <div class="floor-legend"><span><i></i>Free</span><span><i class="busy"></i>Has an open bill (minutes since first order; the ring fills over 90 min, red after 60)</span></div>
+      <div class="floor-legend"><span><i></i>Free</span><span><i class="busy"></i>Open bill<button type="button" class="q" popovertarget="help-ring" aria-label="What does this mean?">?</button></span></div>
       <p class="table-bill" id="table-bill" aria-live="polite" hidden></p></div>
     <div id="menu"></div>
     <div class="checkout">
@@ -889,6 +903,7 @@
 <div popover class="help" id="help-cover"><strong>Days of cover</strong>Each square is a day from tomorrow, filled while the stock lasts at the usual pace. If a row ends on an underlined day, order now: deliveries take about 2 days.</div>
 <div popover class="help" id="help-breakeven"><strong>Break-even sales</strong>How much you need to sell this month to pay for all the month's expenses and stock losses. Anything above it is profit.</div>
 <div popover class="help" id="help-avgprice"><strong>Average price paid</strong>What you've paid per kg, litre or piece, averaged over the stock you have now. Old and new deliveries are mixed.</div>
+<div popover class="help" id="help-ring"><strong>Open bill</strong>The number under the table is the time since its first order. The ring fills over 90 minutes and turns red after 60.</div>
 <div popover class="help" id="help-float"><strong>Starting float</strong>The change you put in the drawer before opening. Count everything in the drawer; the float is taken off before it's compared with the cash expected.</div>
 <div popover class="help" id="help-lowlevel"><strong>Low-stock level</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
 <div class="login" id="login" hidden>
@@ -1767,6 +1782,11 @@ editForm.addEventListener('submit', async e => {
 // --- ordering ---
 const cart = {}, notes = {}, weights = {}; // recipe_id -> qty / note text / total kg for per-kg items
 let table = null;
+// F2: the order being built stays on this device until it is sent, so a reload or a dropped connection doesn't lose it
+const DRAFT = 'order-draft';
+{ const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+  if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); table = d.table; } }
+const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights }));
 
 // Floor plan: kitchen along the top, entrance at the bottom, 8 tables in two rows.
 // Odd tables are round 2-seaters, even tables are square 4-seaters.
@@ -1777,7 +1797,8 @@ function drawFloor() {
   const mins = n => Math.max(0, Math.round((Date.now() - new Date(open[n].since)) / 60000));
   const attrs = n => ({ class: `tbl${open[n] ? ' busy' : ''}`, tabindex: (table ?? 1) === n ? 0 : -1, 'aria-checked': table === n, 'aria-label': `Table ${n}${open[n] ? `, open bill, ${mins(n)} minutes` : ', free'}` });
   const ring = ({ n, x, y }) => open[n] ? `<circle class="ring${mins(n) >= 60 ? ' late' : ''}" cx="${x}" cy="${y}" r="46" pathLength="100" stroke-dasharray="${Math.min(mins(n), 90) / 90 * 100} 100" transform="rotate(-90 ${x} ${y})"/>` : '';
-  const label = ({ n, x, y }) => `<text x="${x}" y="${open[n] ? y - 5 : y}">${n}</text>${open[n] ? `<text class="mins" x="${x}" y="${y + 10}">${mins(n)}m</text>` : ''}`;
+  const hm = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  const label = ({ n, x, y }) => `<text x="${x}" y="${open[n] ? y - 5 : y}">${n}</text>${open[n] ? `<text class="mins" x="${x}" y="${y + 10}">${hm(mins(n))}</text>` : ''}`;
   // after the first draw, change the tables in place: rebuilding would snap their colour instead of fading it
   const svg = document.querySelector('#floor svg');
   if (svg) {
@@ -1810,7 +1831,13 @@ function pickTable(n) {
   document.querySelector(`.tbl[data-n="${n}"]`).focus();
 }
 const floor = document.getElementById('floor');
-floor.addEventListener('click', e => { const g = e.target.closest('.tbl'); if (g) pickTable(Number(g.dataset.n)); });
+floor.addEventListener('click', e => {
+  const g = e.target.closest('.tbl'); if (!g) return;
+  pickTable(Number(g.dataset.n));
+  if (!phone()) return;
+  const bill = document.getElementById('table-bill'), to = bill.hidden ? document.getElementById('menu') : bill;
+  scrollTo({ top: to.getBoundingClientRect().top + scrollY - document.querySelector('.bar').offsetHeight - 12, behavior: reduceMotion() ? 'auto' : 'smooth' });
+});
 floor.addEventListener('keydown', e => {
   const g = e.target.closest('.tbl'); if (!g) return;
   const n = Number(g.dataset.n), move = { ArrowRight: 1, ArrowDown: 4, ArrowLeft: -1, ArrowUp: -4 }[e.key];
@@ -1850,14 +1877,14 @@ function renderOrder() {
     const n = cart[r.id] || 0;
     const perKg = r.pricing === 'per_kg', soldOut = isSoldOut(r);
     const note = (notes[r.id] || '').trim();
-    return `<li><span class="line-name">${esc(r.name)}<span class="line-sub">${peso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
+    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${peso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
       <span class="editor">
         <button type="button" class="step" data-id="${r.id}" data-dir="-1" aria-label="Remove one ${esc(r.name)}" ${n ? '' : 'disabled'}>−</button>
         <span class="qty ${n ? '' : 'zero'}" data-k="qty:${r.id}" aria-label="${n} in order">${n}</span>
         <button type="button" class="step" data-id="${r.id}" data-dir="1" aria-label="Add one ${esc(r.name)}" ${r.servings && !soldOut ? '' : 'disabled'}>+</button>
         <button type="button" class="step note-btn${note ? ' has-note' : ''}" data-note-for="${r.id}" aria-haspopup="dialog" aria-label="${note ? 'Edit' : 'Add'} note for ${esc(r.name)}" ${n ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 4h14v12H9l-4 4V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </span>${n && perKg ? `<span class="item-extra" data-k="extra:${r.id}" data-anim="enter">
-        <input class="field weight" data-weight="${r.id}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Total weight (kg)" aria-label="Total weight in kg for ${esc(r.name)}" value="${weights[r.id] ?? ''}">
+        <input class="field weight" data-weight="${r.id}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Total weight" aria-label="Total weight in kg for ${esc(r.name)}" value="${weights[r.id] ?? ''}"><span class="unit">kg</span>
       </span>` : ''}</li>`;
   };
   document.getElementById('menu').innerHTML = MENU_SECTIONS.map(([cat, title]) => {
@@ -1870,15 +1897,27 @@ function renderOrder() {
 function renderTableBill() {
   const el = document.getElementById('table-bill'), b = table && openBills(data.orders, data.recipes).find(x => x.table_no === table);
   el.hidden = !b;
-  if (b) el.innerHTML = `Already on table ${table}'s bill: ${b.lines.map(l => `<strong>${l.qty}×</strong> ${esc(l.name)}`).join(', ')} · <strong>${peso(b.total)}</strong> so far`;
+  if (b) el.innerHTML = `Already on table ${table}'s bill: ${b.lines.map(l => `<strong>${l.qty}×</strong> ${esc(l.name)}`).join(', ')} · <strong>${peso(b.total)}</strong> so far`
+    + (roundOf(b).length ? `<button type="button" class="btn quiet" id="another-round">Another round</button>` : '');
 }
+// F3: one more of each drink already on the bill, skipping any sold out or out of stock
+const roundOf = b => b.lines.map(l => data.recipes.find(r => r.id === l.recipe_id)).filter(r => r?.category === 'drinks' && !r.archived_at && !isSoldOut(r));
+document.getElementById('table-bill').addEventListener('click', e => {
+  if (!e.target.closest('#another-round')) return;
+  const b = openBills(data.orders, data.recipes).find(x => x.table_no === table), left = Object.fromEntries(meals.map(m => [m.id, m.servings]));
+  const added = roundOf(b).filter(r => (left[r.id] || 0) > (cart[r.id] || 0));
+  for (const r of added) cart[r.id] = (cart[r.id] || 0) + 1;
+  renderOrder();
+  showToast(added.length ? `Added ${added.map(r => r.name).join(', ')}` : 'Not enough stock for another round', !added.length);
+});
 // per-kg items are priced by the weight entered; fixed items by count
 const lineTotal = r => r.pricing === 'per_kg' ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
 function renderCartSummary() {
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
-  document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : 'No table · ')
-    + (count ? `${count} ${count === 1 ? 'item' : 'items'} · <strong>${peso(data.recipes.reduce((s, r) => s + lineTotal(r), 0))}</strong>` : 'no items yet');
+  document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : '<span class="loss">Pick a table</span> · ')
+    + (count ? `${count} ${count === 1 ? 'item' : 'items'} · <strong class="cart-total">${peso(data.recipes.reduce((s, r) => s + lineTotal(r), 0))}</strong>` : 'no items yet');
   document.getElementById('finish').disabled = !count;
+  saveDraft();
 }
 
 function renderHistory() {
@@ -1966,18 +2005,31 @@ document.getElementById('menu').addEventListener('click', e => {
   const recipe = data.recipes.find(r => r.id === noteFor);
   document.getElementById('note-title').textContent = recipe.name;
   noteForm.note.value = notes[noteFor] || '';
-  document.getElementById('quick-notes').innerHTML = quickNotesFor(recipe).map(q => `<button type="button" class="chip">${q}</button>`).join('');
+  const quick = quickNotesFor(recipe), recent = recentNotes().filter(n => !quick.some(q => q.toLowerCase() === n.toLowerCase()));
+  document.getElementById('quick-notes').innerHTML = [...quick, ...recent].map(q => `<button type="button" class="chip" aria-pressed="false">${esc(q)}</button>`).join('');
+  pressChips();
   noteDlg.showModal(); noteForm.note.focus();
 });
+const noteParts = () => noteForm.note.value.split(',').map(x => x.trim()).filter(Boolean);
+function pressChips() {
+  const parts = noteParts().map(x => x.toLowerCase());
+  for (const c of document.querySelectorAll('#quick-notes .chip')) c.setAttribute('aria-pressed', parts.includes(c.textContent.toLowerCase()));
+}
+noteForm.note.addEventListener('input', pressChips);
 document.getElementById('quick-notes').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
-  const t = noteForm.note, cur = t.value.trim();
-  t.value = (cur ? `${cur}, ${c.textContent.toLowerCase()}` : c.textContent).slice(0, 120);
-  t.focus();
+  const t = noteForm.note, parts = noteParts(), k = parts.findIndex(x => x.toLowerCase() === c.textContent.toLowerCase());
+  if (k >= 0) parts.splice(k, 1); else parts.push(c.textContent.toLowerCase());
+  const v = parts.join(', ');
+  t.value = (v.charAt(0).toUpperCase() + v.slice(1)).slice(0, 120);
+  pressChips(); t.focus();
 });
+// F99: the last 5 notes typed on this device come back as quick notes
+const recentNotes = () => JSON.parse(localStorage.getItem('recent-notes') || '[]');
 noteForm.addEventListener('submit', e => {
   e.preventDefault();
   const v = noteForm.note.value.trim();
+  if (v) localStorage.setItem('recent-notes', JSON.stringify([v, ...recentNotes().filter(n => n.toLowerCase() !== v.toLowerCase())].slice(0, 5)));
   if (v) notes[noteFor] = v; else delete notes[noteFor];
   noteDlg.close(); renderOrder();
   document.querySelector(`[data-note-for="${noteFor}"]`)?.focus();
