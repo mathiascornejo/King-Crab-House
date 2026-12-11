@@ -69,6 +69,11 @@ function billTotals(gross, guests, seniors, serviceRate) {
   return { gross, vatRemoved, discount, serviceCharge, total: round2(gross - vatRemoved - discount + serviceCharge) };
 }
 
+// The 12% VAT inside a bill's menu prices; the Senior/PWD share is VAT-exempt, so it carries none.
+function vatIncluded(gross, guests, seniors) {
+  return round2((gross - gross * seniors / guests) * 12 / 112);
+}
+
 // Split an amount into n parts that add up exactly to the centavo (earlier parts get the extra centavos).
 function splitEven(total, n) {
   const cents = Math.round(total * 100), base = Math.floor(cents / n);
@@ -221,4 +226,4 @@ function salesByHour(orders, recipes) {
   }
   return grid;
 }
-if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };
+if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, billTotals, vatIncluded, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };

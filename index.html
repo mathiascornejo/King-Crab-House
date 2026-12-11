@@ -625,6 +625,36 @@
   .table-bill #another-round { display:block; margin-top:10px; height:44px; padding:0 16px; }
   /* D42: larger table numbers on phones (the plan is drawn smaller there) */
   @media (max-width:500px) { .tbl text { font-size:22px; } .tbl text.mins { font-size:13px; } .tbl text:has(+ .mins) { transform:translateY(-3px); } .tbl text.mins { transform:translateY(3px); } }
+  /* F11: the bill with service, under the total; D58: 28px total; D57 unit price; D56 minutes tag */
+  .bill footer strong { font-size:28px; }
+  .with-service { margin:-6px 0 12px; text-align:right; font-size:14px; color:var(--label2); }
+  .bill .each { display:block; font-size:13px; color:var(--label2); }
+  .mins-tag { font-size:12px; font-weight:700; padding:2px 6px; margin-left:6px; vertical-align:2px; background:color-mix(in srgb, var(--orange) 22%, var(--card)); color:var(--label); }
+  .mins-tag.late { background:var(--red); color:var(--on-accent); }
+  /* D48: kitchen notes in red ink on bill cards and the read-back */
+  .bill .note, #readback-body .note { color:var(--red-text); font-style:normal; }
+  .bill .note { display:block; }
+  /* D55: open tables total at the top */
+  #billing .bills-total { margin:0 0 16px; }
+  /* F17: counts on the Billing and Inventory tabs */
+  .tab-count { min-width:18px; height:18px; padding:0 5px; display:inline-grid; place-items:center; font-size:11px; font-weight:700; background:var(--label); color:var(--on-accent); }
+  .tab-count[hidden] { display:none; }
+  /* F20 guest buttons, F18 method buttons */
+  .guest-row { flex-wrap:wrap; gap:8px; }
+  .guest-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .guest-chips .chip { min-width:40px; min-height:40px; }
+  .guest-chips input { width:64px; }
+  @media (max-width:500px) { .guest-chips { display:grid; grid-template-columns:repeat(8, 1fr); width:100%; } .guest-chips .chip { min-width:0; padding:6px 0; } .guest-chips input { grid-column:1 / span 3; width:auto; } }
+  .methods { display:flex; gap:6px; }
+  .methods .chip { min-height:40px; }
+  /* D59: the Total in large type; D62: paid in full in green */
+  #pay-breakdown .grand span:last-child { font-size:34px; letter-spacing:-.03em; }
+  #pay-check .gain { font-weight:600; } #pay-check .ic { margin-right:6px; }
+  /* D64: each person's block starts with a ruled line */
+  #pay-parts.split .part { border-top:1px solid var(--label); padding-top:12px; }
+  #pay-parts.split .part > label { font-weight:700; }
+  #split-open { margin:0 0 4px; }
+  .sheet-head button:disabled { opacity:.4; cursor:default; }
   /* D33: nothing running low reads None in grey */
   .stat-val.none { color:var(--label2); }
   /* F34: a shopping list row opens Add stock; D32: ingredient icons */
@@ -665,6 +695,7 @@
   <symbol id="i-jar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 8h10v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM6 4h12v4H6zM10 13h4"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></symbol>
 </svg>
 <header class="bar">
@@ -722,8 +753,8 @@
 
   <section id="billing" hidden>
     <h2 data-nofold><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Open bills</h2>
-    <div class="bills" id="bills"></div>
     <div class="bills-total" id="bills-total"></div>
+    <div class="bills" id="bills"></div>
   </section>
 
   <section id="reports" hidden>
@@ -821,15 +852,20 @@
     <div class="sheet-body">
       <h2>Guests</h2>
       <ul class="list">
-        <li><label for="pay-guests">Guests at the table</label><span class="editor"><input id="pay-guests" name="guests" type="number" min="1" max="50" step="1" inputmode="numeric" value="1"></span></li>
+        <li class="guest-row"><span id="guests-q">Guests at the table</span><span class="guest-chips" role="group" aria-labelledby="guests-q"><button type="button" class="chip" data-guests="1" aria-pressed="true">1</button><button type="button" class="chip" data-guests="2" aria-pressed="false">2</button><button type="button" class="chip" data-guests="3" aria-pressed="false">3</button><button type="button" class="chip" data-guests="4" aria-pressed="false">4</button><button type="button" class="chip" data-guests="5" aria-pressed="false">5</button><button type="button" class="chip" data-guests="6" aria-pressed="false">6</button><button type="button" class="chip" data-guests="7" aria-pressed="false">7</button><button type="button" class="chip" data-guests="8" aria-pressed="false">8</button><input id="pay-guests-more" type="number" min="9" max="50" step="1" inputmode="numeric" placeholder="9+" aria-label="Guests, for more than 8"></span><input type="hidden" name="guests" value="1"></li>
         <li><span id="seniors-q">Any senior citizen or PWD?</span><span class="editor" role="group" aria-labelledby="seniors-q">
           <button type="button" class="chip" data-seniors="no" aria-pressed="true">No</button><button type="button" class="chip" data-seniors="yes" aria-pressed="false">Yes</button></span></li>
         <li id="seniors-row" hidden><label for="pay-seniors">How many of them?</label><span class="editor"><input id="pay-seniors" name="seniors" type="number" min="0" step="1" inputmode="numeric" value="0"></span></li>
       </ul>
       <h2>Bill</h2>
+      <ul class="list">
+        <li><span id="svc-q">Service charge 10%</span><span class="editor" role="group" aria-labelledby="svc-q">
+          <button type="button" class="chip" data-svc="on" aria-pressed="true">On</button><button type="button" class="chip" data-svc="off" aria-pressed="false">Off</button></span></li>
+      </ul>
       <div class="breakdown" id="pay-breakdown"></div>
       <h2>Payment</h2>
-      <ul class="list">
+      <button type="button" class="btn quiet" id="split-open">Split the bill</button>
+      <ul class="list" id="split-row" hidden>
         <li><label for="pay-split">Split between</label><span class="editor"><input id="pay-split" name="split" type="number" min="1" max="20" step="1" inputmode="numeric" value="1"><span class="unit">people</span></span></li>
       </ul>
       <div id="pay-pie"></div>
@@ -917,7 +953,7 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js"></script>
+<script src="calc.js?v=2"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -1127,7 +1163,9 @@ for (const d of document.querySelectorAll('dialog.sheet:not(.palette)')) {
 const status = document.getElementById('status');
 let data, lastReport = null;
 
+let loadedAt = 0;
 async function load() {
+  loadedAt = Date.now();
   try {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
     const [recipes, items, ingredients, orders] = await Promise.all([
@@ -1158,12 +1196,22 @@ async function load() {
     }
     data = { recipes, items, ingredients, orders, takings, guesses };
     renderStock(); renderMeals(); renderOrder(); renderHistory(); renderRecipes(); renderBills(); renderProfit(); drawFloor();
+    tabCount('#billing', openBills(orders, recipes).length);
+    tabCount('#inventory', coverNow().filter(i => i.reorder && i.buy > 0).length);
     if (role === 'owner') { loadStockHistory(); saveModelForecast(); renderReportData(); }
     status.textContent = `Updated ${new Date().toLocaleTimeString()}`;
     if (staggerNext) { staggerNext = false; stagger(); }
   } catch (e) { status.hidden = false; status.textContent = 'No connection. Check the Wi-Fi, then reload the page.'; console.error(e); }
 }
 
+// F17: open tables on the Billing tab, items to reorder on the Inventory tab
+function tabCount(hash, n) {
+  const a = document.querySelector(`.segmented a[href="${hash}"]`);
+  let c = a.querySelector('.tab-count');
+  if (!c) { c = document.createElement('span'); c.className = 'tab-count'; a.append(c); }
+  c.textContent = n || ''; c.hidden = !n;
+  a.setAttribute('aria-label', `${a.textContent.replace(/\d+$/, '').trim()}${n ? `, ${n}` : ''}`);
+}
 // items deleted in Portions stay in data.recipes so past orders and bills still show their names
 const onMenu = () => data.recipes.filter(r => !r.archived_at);
 // recipe lines of dishes still on the menu, so forecasts ignore deleted dishes' past sales
@@ -1790,6 +1838,8 @@ const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart
 
 // Floor plan: kitchen along the top, entrance at the bottom, 8 tables in two rows.
 // Odd tables are round 2-seaters, even tables are square 4-seaters.
+// D44: an hour or more reads 1h 35m
+const hm = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
 const TABLES = [1, 2, 3, 4, 5, 6, 7, 8].map((n, i) => ({ n, x: 85 + (i % 4) * 117, y: i < 4 ? 128 : 238, round: n % 2 === 1 }));
 function drawFloor() {
   // tables with an open bill are tinted, with minutes since their first order
@@ -1797,7 +1847,6 @@ function drawFloor() {
   const mins = n => Math.max(0, Math.round((Date.now() - new Date(open[n].since)) / 60000));
   const attrs = n => ({ class: `tbl${open[n] ? ' busy' : ''}`, tabindex: (table ?? 1) === n ? 0 : -1, 'aria-checked': table === n, 'aria-label': `Table ${n}${open[n] ? `, open bill, ${mins(n)} minutes` : ', free'}` });
   const ring = ({ n, x, y }) => open[n] ? `<circle class="ring${mins(n) >= 60 ? ' late' : ''}" cx="${x}" cy="${y}" r="46" pathLength="100" stroke-dasharray="${Math.min(mins(n), 90) / 90 * 100} 100" transform="rotate(-90 ${x} ${y})"/>` : '';
-  const hm = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
   const label = ({ n, x, y }) => `<text x="${x}" y="${open[n] ? y - 5 : y}">${n}</text>${open[n] ? `<text class="mins" x="${x}" y="${y + 10}">${hm(mins(n))}</text>` : ''}`;
   // after the first draw, change the tables in place: rebuilding would snap their colour instead of fading it
   const svg = document.querySelector('#floor svg');
@@ -1930,7 +1979,7 @@ function renderHistory() {
   const total = o => o.order_items.reduce((s, i) => s + i.qty * Number(i.price ?? prices[i.recipe_id] ?? 0), 0);
   document.getElementById('history-list').innerHTML = [...groups].map(([k, orders]) =>
     `<h2>${icon('history')}<span>${dayLabel(k)}</span><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span></h2>
-      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"><span class="what"><strong>Table ${o.table_no}</strong><br>${o.order_items.map(i => `${i.qty}× ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
+      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"><span class="what"><strong>Table ${o.table_no}</strong><br>${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
         <span class="when">${time(o.created_at)}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}</span></li>`).join('')}</ul>`).join('')
     || emptyHtml('No orders yet', 'Orders from the last 30 days show up here.', '<a class="btn" href="#order">Start an order</a>');
 }
@@ -2085,12 +2134,15 @@ const billsEl = document.getElementById('bills');
 function renderBills() {
   const bills = openBills(data.orders, data.recipes);
   const time = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const mins = b => Math.max(0, Math.round((Date.now() - new Date(b.since)) / 60000));
+  const fixed = id => data.recipes.find(r => r.id === id)?.pricing !== 'per_kg';
   billsEl.innerHTML = bills.map(b => `<article class="bill" data-table="${b.table_no}" data-swipe-label="Take payment">
-      <header><h3>Table ${b.table_no}</h3><span class="since">${b.orders} ${b.orders === 1 ? 'order' : 'orders'} · since ${time(b.since)}</span></header>
-      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name">${l.qty}× ${esc(l.name)}${l.notes ? `<br><span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
+      <header><h3>Table ${b.table_no} <span class="mins-tag${mins(b) >= 60 ? ' late' : ''}">${hm(mins(b))}</span></h3><span class="since">${b.orders} ${b.orders === 1 ? 'order' : 'orders'} · since ${time(b.since)}</span></header>
+      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name"><strong>${l.qty}×</strong> ${esc(l.name)}${l.qty > 1 && fixed(l.recipe_id) ? `<span class="each">${peso(l.price)} each</span>` : ''}${l.notes ? `<span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
         <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}">${peso(l.qty * l.price)}</span>
         <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
       <footer><span>Total</span><strong data-k="bill:${b.table_no}">${peso(b.total)}</strong></footer>
+      <p class="with-service">${peso(billTotals(b.total, 1, 0, SERVICE_RATE).total)} with service</p>
       <div class="bill-actions"><button type="button" class="btn quiet add-items" data-table="${b.table_no}">Add items</button><button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button></div>
     </article>`).join('') || emptyHtml('All tables are settled', 'New orders show up here by table.', '<a class="btn" href="#order">Start an order</a>');
   const all = bills.reduce((s, b) => s + b.total, 0);
@@ -2103,7 +2155,8 @@ billsEl.addEventListener('click', async e => {
   if (add) { go('#order'); return pickTable(Number(add.dataset.table)); }
   const v = e.target.closest('.void');
   if (!v) return;
-  // one tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
+  if (!v.classList.contains('confirm')) { v.classList.add('confirm'); v.textContent = 'Tap again to void'; return; } // F12
+  // the second tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
   const table_no = Number(v.dataset.table), recipe_id = v.dataset.recipe, name = data.recipes.find(r => r.id === recipe_id)?.name || 'item';
   v.disabled = true;
   try {
@@ -2128,28 +2181,31 @@ function openPay(tableNo) {
   payBill = openBills(data.orders, data.recipes).find(b => b.table_no === tableNo);
   if (!payBill) return;
   document.getElementById('pay-title').textContent = `Table ${tableNo}`;
-  payForm.reset(); setSeniors(false);
+  payForm.reset(); payForm.guests.value = 1; setSeniors(false); setSvc(true);
+  document.getElementById('split-row').hidden = true; document.getElementById('split-open').hidden = false;
   updatePay(true);
   payDlg.showModal();
-  payForm.guests.focus(); payForm.guests.select();
+  payForm.querySelector('[data-guests="1"]').focus();
 }
 function updatePay(resplit) {
   const guests = Math.max(1, Math.floor(Number(payForm.guests.value) || 1));
   const seniors = Math.min(guests, Math.max(0, Math.floor(Number(payForm.seniors.value) || 0)));
-  payTotals = billTotals(payBill.total, guests, seniors, SERVICE_RATE);
+  payTotals = billTotals(payBill.total, guests, seniors, svcRate());
+  for (const c of payForm.querySelectorAll('[data-guests]')) c.setAttribute('aria-pressed', Number(c.dataset.guests) === guests);
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
   document.getElementById('pay-breakdown').innerHTML =
     row('Subtotal (VAT included)', peso(payTotals.gross))
-    + (payTotals.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(payTotals.vatRemoved)}`) : '')
-    + (payTotals.discount ? row('20% Senior/PWD discount', `−${peso(payTotals.discount)}`) : '')
+    + (payTotals.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(payTotals.vatRemoved)}`, 'sub-line') : '')
+    + (payTotals.discount ? row('20% Senior/PWD discount', `−${peso(payTotals.discount)}`, 'sub-line') : '')
     + (payTotals.serviceCharge ? row(`Service charge 10%${q('service')}`, peso(payTotals.serviceCharge)) : '')
     + row('Total', peso(payTotals.total), 'grand');
   if (resplit) {
     const n = Math.min(20, Math.max(1, Math.floor(Number(payForm.split.value) || 1)));
+    document.getElementById('pay-parts').classList.toggle('split', n > 1); // D64
     document.getElementById('pay-parts').innerHTML = splitEven(payTotals.total, n).map((amt, k) => `<li class="part" data-k="${k}">
       <label>${n > 1 ? `Person ${k + 1}` : 'Amount'}</label>
       <span class="editor"><span class="peso">₱</span><input name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${amt.toFixed(2)}" aria-label="Amount ${n > 1 ? `for person ${k + 1}` : ''}"></span>
-      <select class="field" name="method" aria-label="Payment method">${METHODS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+      <input type="hidden" name="method" value="cash"><span class="methods" role="group" aria-label="Payment method">${METHODS.map(([v, t]) => `<button type="button" class="chip" data-method="${v}" aria-pressed="${v === 'cash'}">${t}</button>`).join('')}</span>
       <span class="editor cash-only"><span class="peso">₱</span><input name="received" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Received" aria-label="Cash received"></span>
       <span class="quick" role="group" aria-label="Cash handed over"></span>
       <span class="change"></span></li>`).join('');
@@ -2163,7 +2219,7 @@ function updatePayParts() {
     parts.map((li, k) => ({ value: Number(li.querySelector('[name="amount"]').value) || 0, color: DONUT_COLORS[k % 4] })),
     peso(payTotals.total).replace(/\.00$/, ''), `${parts.length} people`, `Bill split between ${parts.length} people`)}
     <ul class="key">${parts.map((li, k) => `<li><i style="background:${DONUT_COLORS[k % 4]}"></i><span>Person ${k + 1}</span><strong>${peso(Number(li.querySelector('[name="amount"]').value) || 0)}</strong></li>`).join('')}</ul></div>` : '';
-  let sum = 0;
+  let sum = 0, short = false;
   for (const li of document.querySelectorAll('#pay-parts .part')) {
     const amt = Number(li.querySelector('[name="amount"]').value) || 0, method = li.querySelector('[name="method"]').value;
     const recv = li.querySelector('[name="received"]').value, cash = method === 'cash';
@@ -2173,18 +2229,25 @@ function updatePayParts() {
     const ups = [...new Set([100, 500, 1000].map(s => Math.ceil(amt / s) * s))].filter(v => v > amt).slice(0, 3);
     li.querySelector('.quick').innerHTML = amt > 0 ? [[amt, 'Exact'], ...ups.map(v => [v, peso(v).replace(/\.00$/, '')])]
       .map(([v, t]) => `<button type="button" class="chip" data-recv="${v.toFixed(2)}" aria-pressed="${recv !== '' && Number(recv) === Number(v.toFixed(2))}">${t}</button>`).join('') : '';
+    if (cash && recv !== '' && Number(recv) < amt) short = true;
+    // F100: a big change is often a typed extra zero
     li.querySelector('.change').innerHTML = cash && recv !== ''
-      ? (Number(recv) >= amt ? `Change: <strong>${peso(Number(recv) - amt)}</strong>` : '<span class="loss">Received is less than the amount</span>') : '';
+      ? (Number(recv) >= amt ? `Change: <strong>${peso(Number(recv) - amt)}</strong>${Number(recv) - amt > 1000 ? ' · <span class="loss">Check the cash received</span>' : ''}` : '<span class="loss">Received is less than the amount</span>') : '';
   }
   const diff = Math.round((payTotals.total - sum) * 100) / 100;
-  document.getElementById('pay-check').innerHTML = Math.abs(diff) < 0.01 ? `Paying ${peso(payTotals.total)} in full.`
+  document.getElementById('pay-check').innerHTML = Math.abs(diff) < 0.01 ? `<span class="gain">${icon('check')}Paying ${peso(payTotals.total)} in full.</span>`
     : `<span class="loss">Payments add up to ${peso(sum)} — ${diff > 0 ? `${peso(diff)} short` : `${peso(-diff)} over`}.</span>`;
+  // F24: Close bill stays greyed out until the payments add up and the cash covers each cash amount
+  for (const b of payForm.querySelectorAll('[type="submit"]')) b.disabled = Math.abs(diff) >= 0.01 || short;
 }
+// F19: service charge on by default; off for takeout or when waived
+const svcRate = () => payForm.querySelector('[data-svc="on"]').getAttribute('aria-pressed') === 'true' ? SERVICE_RATE : 0;
+function setSvc(on) { for (const b of payForm.querySelectorAll('[data-svc]')) b.setAttribute('aria-pressed', (b.dataset.svc === 'on') === on); }
 payForm.addEventListener('input', e => {
+  if (e.target.id === 'pay-guests-more') payForm.guests.value = Math.max(1, Math.floor(Number(e.target.value) || 1));
   // changing who's at the table or the split re-divides the amounts; editing an amount just re-checks the total
-  if (['guests', 'seniors', 'split'].includes(e.target.name)) updatePay(true); else updatePayParts();
+  if (e.target.id === 'pay-guests-more' || ['guests', 'seniors', 'split'].includes(e.target.name)) updatePay(true); else updatePayParts();
 });
-payForm.addEventListener('change', e => { if (e.target.name === 'method') updatePayParts(); });
 // "Any senior or PWD?" No hides the count and sets it to 0; Yes shows it, starting at 1
 function setSeniors(on) {
   for (const b of payForm.querySelectorAll('[data-seniors]')) b.setAttribute('aria-pressed', (b.dataset.seniors === 'yes') === on);
@@ -2196,6 +2259,20 @@ payForm.addEventListener('click', e => {
   if (s) { setSeniors(s.dataset.seniors === 'yes'); updatePay(true); if (s.dataset.seniors === 'yes') payForm.seniors.select(); return; }
   const c = e.target.closest('[data-recv]');
   if (c) { c.closest('.part').querySelector('[name="received"]').value = c.dataset.recv; updatePayParts(); }
+  const g = e.target.closest('[data-guests]'); // F20
+  if (g) { payForm.guests.value = g.dataset.guests; document.getElementById('pay-guests-more').value = ''; updatePay(true); }
+  const sv = e.target.closest('[data-svc]');
+  if (sv) { setSvc(sv.dataset.svc === 'on'); updatePay(true); }
+  const m = e.target.closest('[data-method]'); // F18
+  if (m) {
+    const li = m.closest('.part'); li.querySelector('[name="method"]').value = m.dataset.method;
+    for (const b of li.querySelectorAll('[data-method]')) b.setAttribute('aria-pressed', b === m);
+    updatePayParts();
+  }
+  if (e.target.closest('#split-open')) { // D61
+    e.target.closest('#split-open').hidden = true; document.getElementById('split-row').hidden = false;
+    payForm.split.value = 2; updatePay(true); payForm.split.select();
+  }
 });
 payDlg.querySelector('.cancel').addEventListener('click', () => payDlg.close());
 payDlg.addEventListener('click', e => { if (e.target === payDlg) payDlg.close(); });
@@ -2214,9 +2291,9 @@ payForm.addEventListener('submit', async e => {
   const btn = payForm.querySelector('[type="submit"]');
   btn.disabled = true;
   try {
-    await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: SERVICE_RATE, payments }) });
+    const r = await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: svcRate(), payments }) });
     payDlg.close();
-    showReceipt(payBill, payTotals, payments, seniors);
+    showReceipt(payBill, payTotals, payments, seniors, guests, r?.bill_id);
     done(`Paid · table ${payBill.table_no}`);
   } catch (err) { showToast(/add up/.test(err.message) ? 'The bill changed — check the total and try again' : 'Could not close that bill', true); }
   finally { btn.disabled = false; }
@@ -2226,12 +2303,12 @@ payForm.addEventListener('submit', async e => {
 // summary shown after a bill is closed, with the change to hand back up front
 const receiptDlg = document.getElementById('receipt');
 receiptDlg.querySelector('.cancel').addEventListener('click', () => receiptDlg.close());
-function showReceipt(bill, t, payments, seniors) {
+function showReceipt(bill, t, payments, seniors, guests, billId) {
   const NAMES = Object.fromEntries(METHODS);
   const change = payments.reduce((s, p) => s + (p.method === 'cash' ? Number(p.received) - Number(p.amount) : 0), 0);
   const anyCash = payments.some(p => p.method === 'cash');
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
-  document.getElementById('receipt-title').textContent = `Table ${bill.table_no} · paid`;
+  document.getElementById('receipt-title').textContent = `Table ${bill.table_no} · paid${billId ? ` · bill no. ${billId}` : ''}`;
   document.getElementById('receipt-body').innerHTML = `
     <div class="change-due${change > 0 ? '' : ' none'}" role="status">
       <span class="label">${change > 0 ? 'Change to give' : anyCash ? 'Exact cash — no change' : 'Paid by ' + [...new Set(payments.map(p => NAMES[p.method]))].join(' + ')}</span>
@@ -2247,8 +2324,9 @@ function showReceipt(bill, t, payments, seniors) {
       ${row('Subtotal (VAT included)', peso(t.gross))}
       ${t.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(t.vatRemoved)}`) : ''}
       ${t.discount ? row('20% Senior/PWD discount', `−${peso(t.discount)}`) : ''}
-      ${row('Service charge 10%', peso(t.serviceCharge))}
+      ${t.serviceCharge ? row('Service charge 10%', peso(t.serviceCharge)) : ''}
       ${row('Total', peso(t.total), 'grand')}
+      ${row('12% VAT included', peso(vatIncluded(t.gross, guests, seniors)), 'sub-line')}
     </div>`;
   receiptDlg.showModal();
   receiptDlg.querySelector('.cancel').focus();
@@ -2792,7 +2870,12 @@ document.getElementById('open-palette').addEventListener('click', openPalette);
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); } });
 
 // pick up changes made on other devices, but don't wipe a number someone is typing
-setInterval(() => { if (role && !['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) load(); }, 60000);
+// F16: every 20 s while Order or Billing is open, every 60 s elsewhere
+setInterval(() => {
+  const quick = ['order', 'billing'].includes(document.querySelector('main > section:not([hidden])')?.id);
+  if (Date.now() - loadedAt < (quick ? 20000 : 60000) - 1000) return;
+  if (role && !['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) load();
+}, 20000);
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Run: node calc.test.js
 const assert = require('assert');
-const { computeServings, recipeCost, openBills, dailyTotals, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
+const { computeServings, recipeCost, openBills, dailyTotals, billTotals, vatIncluded, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
 
 const ingredients = [
   { id: 'crab', name: 'Crab', unit: 'pcs', stock: 7 },
@@ -50,6 +50,9 @@ assert.deepStrictEqual(billTotals(1120, 4, 1, 0), { gross: 1120, vatRemoved: 30,
 assert.strictEqual(billTotals(1120, 4, 1, 0.1).total, 1144);           // + 10% of 1,040
 assert.deepStrictEqual(billTotals(650, 1, 0, 0), { gross: 650, vatRemoved: 0, discount: 0, serviceCharge: 0, total: 650 });
 assert.strictEqual(billTotals(1000, 3, 1, 0).total, 904.77);           // share 333.33: VAT 35.71, discount 59.52
+assert.strictEqual(vatIncluded(1120, 1, 0), 120);                      // 1,120 = 1,000 + 12% VAT
+assert.strictEqual(vatIncluded(1120, 4, 1), 90);                       // the senior's 280 share carries none
+assert.strictEqual(vatIncluded(650, 1, 0), 69.64);
 
 // split adds up exactly
 assert.deepStrictEqual(splitEven(100, 3), [33.34, 33.33, 33.33]);

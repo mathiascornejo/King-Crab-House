@@ -266,23 +266,23 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F8 | 7 | 6 | 4 | 7 | 6.00 | To build | Guests moving tables is common and now needs voids and re-orders; one update of table_no does it. |
 | F9 | 5 | 5 | 4 | 4 | 4.50 | Not built: average under 5 | Print CSS is easy, but phones printing to a kitchen printer is unreliable and no printer is known. Flag: overlaps F10. |
 | F10 | 6 | 4 | 4 | 5 | 4.75 | Not built: average under 5 | The kitchen gets nothing from the app today, but this needs a device there, a column, a function and a tab. |
-| F11 | 6 | 10 | 6 | 6 | 7.00 | To build | Guests ask the total before paying; one line from billTotals with no seniors. |
-| F12 | 3 | 9 | 5 | 3 | 5.00 | To build | Undo already restores a voided dish; a second tap slows the common case. |
+| F11 | 6 | 10 | 6 | 6 | 7.00 | Built | Guests ask the total before paying; one line from billTotals with no seniors. |
+| F12 | 3 | 9 | 5 | 3 | 5.00 | Built | Undo already restores a voided dish; a second tap slows the common case. |
 | F13 | 5 | 6 | 4 | 5 | 5.00 | To build | Helps spot void patterns, but staff do most voids and the idea asks only the owner. |
 | F14 | 6 | 10 | 5 | 6 | 6.75 | Built | Common path from Billing to add dishes; reuses go() and pickTable() that Search already uses. |
 | F15 | 5 | 5 | 4 | 4 | 4.50 | Not built: average under 5 | Bill-out slips are normal here, but printing from phones needs a printer the app knows nothing about. Flag: overlaps F25. |
-| F16 | 5 | 9 | 5 | 5 | 6.00 | To build | One number in setInterval; staff phones see other orders sooner. A full reload every 20 s is heavier but fine. |
-| F17 | 5 | 9 | 6 | 5 | 6.25 | To build | Open-table count on Billing helps staff at a glance; the reorder count matters less. |
-| F18 | 5 | 8 | 6 | 6 | 6.25 | To build | Every payment needs a method; chip buttons exist and beat a dropdown on phones. |
-| F19 | 5 | 9 | 5 | 6 | 6.25 | To build | Takeout and waived charges happen; close_table already accepts 0. The receipt's fixed 10% line must change too. |
-| F20 | 4 | 9 | 6 | 5 | 6.00 | To build | Avoids the phone keyboard on every bill; the chip pattern exists. |
+| F16 | 5 | 9 | 5 | 5 | 6.00 | Built | One number in setInterval; staff phones see other orders sooner. A full reload every 20 s is heavier but fine. |
+| F17 | 5 | 9 | 6 | 5 | 6.25 | Built | Open-table count on Billing helps staff at a glance; the reorder count matters less. |
+| F18 | 5 | 8 | 6 | 6 | 6.25 | Built | Every payment needs a method; chip buttons exist and beat a dropdown on phones. |
+| F19 | 5 | 9 | 5 | 6 | 6.25 | Built | Takeout and waived charges happen; close_table already accepts 0. The receipt's fixed 10% line must change too. |
+| F20 | 4 | 9 | 6 | 5 | 6.00 | Built | Avoids the phone keyboard on every bill; the chip pattern exists. |
 | F21 | 4 | 4 | 4 | 4 | 4.00 | Not built: average under 5 | Even split and typed amounts already work; per-dish ticking is a lot of screen for an occasional need. |
 | F22 | 5 | 5 | 4 | 5 | 4.75 | Not built: average under 5 | Helps match GCash to the app, but changes close_table, the core money function, and adds a box to fill. |
 | F23 | 5 | 4 | 4 | 5 | 4.50 | Not built: average under 5 | Records help discount claims, but adds a table, a function, ID numbers to protect and typing at the till. |
-| F24 | 3 | 9 | 5 | 3 | 5.00 | To build | The pay-check line and the save checks already catch this; a greyed button hides the reason. |
+| F24 | 3 | 9 | 5 | 3 | 5.00 | Built | The pay-check line and the save checks already catch this; a greyed button hides the reason. |
 | F25 | 4 | 5 | 4 | 3 | 4.00 | Not built: average under 5 | Same printing problem as F15, after payment instead of before. Pick one. Flag: duplicates F15. |
 | F26 | 4 | 8 | 5 | 4 | 5.25 | To build | close_table already returns bill_id and orders store it; helps find a bill in a dispute. |
-| F27 | 3 | 10 | 4 | 3 | 5.00 | To build | Easy math, but only right if the restaurant is VAT-registered; not needed day to day. |
+| F27 | 3 | 10 | 4 | 3 | 5.00 | Built on the Bill summary (the app has no printed bill) | Easy math, but only right if the restaurant is VAT-registered; not needed day to day. |
 | F28 | 5 | 9 | 6 | 6 | 6.50 | Built | Shows the pace against last week; data.orders already holds 30 days. |
 | F29 | 5 | 10 | 4 | 5 | 6.00 | Built | Open tables and amount owed are already in memory; the sentence gets longer. |
 | F30 | 6 | 7 | 5 | 6 | 6.00 | Built | Month-to-date net profit on the home screen is useful; needs monthly_report on each refresh. |
@@ -355,7 +355,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F97 | 5 | 7 | 5 | 5 | 5.50 | Skipped: overlaps F80, which scored higher (6.00) | A one-file backup guards against losing the database; overlaps the CSV export. Flag: overlaps F80. |
 | F98 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Print CSS is easy, but the owner rarely needs paper reports. |
 | F99 | 3 | 9 | 5 | 3 | 5.00 | Built | Quick notes already cover the common cases; recent notes add a few chips. |
-| F100 | 4 | 9 | 5 | 4 | 5.50 | To build | Quick cash buttons already cut typing errors; a warning helps now and then. |
+| F100 | 4 | 9 | 5 | 4 | 5.50 | Built | Quick cash buttons already cut typing errors; a warning helps now and then. |
 | D1 | 5 | 10 | 7 | 7 | 7.25 | To build | Amber #C98500 on peach is about 2.8:1, too faint for Open and Low tags; one colour variable. |
 | D2 | 1 | 10 | 6 | 3 | 5.00 | To build | A warmer backdrop matches the palette; few will notice. |
 | D3 | 3 | 8 | 7 | 6 | 6.00 | To build | '.00' is noise on menu and unit prices; needs a second formatter at several call sites. |
@@ -377,7 +377,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D19 | 1 | 10 | 6 | 3 | 5.00 | To build | Helps follow rows on a computer; CSS only. |
 | D20 | 1 | 10 | 6 | 3 | 5.00 | To build | Consistent brand mark; one span. |
 | D21 | 2 | 7 | 6 | 3 | 4.50 | Not built: average under 5 | Only 8 results show, each with an icon and hint; headings add little. |
-| D22 | 3 | 10 | 6 | 4 | 5.75 | To build | The read-back already bolds quantities; bills and History would scan faster. |
+| D22 | 3 | 10 | 6 | 4 | 5.75 | Built | The read-back already bolds quantities; bills and History would scan faster. |
 | D23 | 3 | 10 | 6 | 4 | 5.75 | Built | Low counts are already red, and a red rule clashes with the red hover rule. |
 | D24 | 3 | 10 | 6 | 4 | 5.75 | Built | Grey '0 portions' is fairly clear; a tag matches the sold-out tiles. |
 | D25 | 3 | 10 | 5 | 3 | 5.25 | Built | Tiles that move break muscle memory; low ones are already red. |
@@ -403,23 +403,23 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D45 | 3 | 6 | 6 | 4 | 4.75 | Not built: average under 5 | Header height varies, so pinned offsets are fiddly. Flag: conflicts with D14. |
 | D46 | 3 | 10 | 6 | 4 | 5.75 | Built | Names easier to read during service; CSS only. |
 | D47 | 3 | 6 | 6 | 4 | 4.75 | Not built: average under 5 | Ordering is mostly on phones; layout work for little use. |
-| D48 | 5 | 10 | 6 | 5 | 6.50 | To build | Allergy and 'no onions' notes should stand out; red is the attention colour. |
+| D48 | 5 | 10 | 6 | 5 | 6.50 | Built | Allergy and 'no onions' notes should stand out; red is the attention colour. |
 | D49 | 2 | 9 | 6 | 3 | 5.00 | Built | Avoids doubled notes; the pressed chip style exists. |
 | D50 | 2 | 9 | 5 | 3 | 4.75 | Not built: average under 5 | The checkout bar already counts items; titles get noisier. |
 | D51 | 3 | 10 | 6 | 4 | 5.75 | Built | The total is the key number in the bar; CSS only. |
 | D52 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | The title already says 'Table N' and the sentence bolds the table. |
 | D53 | 4 | 10 | 6 | 5 | 6.25 | Built | The 'kg' placeholder vanishes once typed; a visible unit prevents grams-versus-kg mistakes. Flag: overlaps F6. |
 | D54 | 1 | 10 | 4 | 2 | 4.25 | Not built: average under 5 | A button that does nothing yet is confusing, and the label clashes with F14's Add items. Flag: conflicts with F14. |
-| D55 | 3 | 10 | 6 | 4 | 5.75 | To build | The open-tables total matters more than where it sits; a small move. |
-| D56 | 4 | 9 | 6 | 5 | 6.00 | To build | Matches the floor plan's minutes; helps spot slow tables. |
-| D57 | 3 | 9 | 5 | 4 | 5.25 | To build | Helps explain totals to guests; adds a line per item. |
-| D58 | 2 | 10 | 6 | 3 | 5.25 | To build | 22px is already prominent. |
-| D59 | 4 | 10 | 7 | 5 | 6.50 | To build | The amount to collect should be the biggest number in the pop-up; CSS only. |
+| D55 | 3 | 10 | 6 | 4 | 5.75 | Built | The open-tables total matters more than where it sits; a small move. |
+| D56 | 4 | 9 | 6 | 5 | 6.00 | Built | Matches the floor plan's minutes; helps spot slow tables. |
+| D57 | 3 | 9 | 5 | 4 | 5.25 | Built | Helps explain totals to guests; adds a line per item. |
+| D58 | 2 | 10 | 6 | 3 | 5.25 | Built | 22px is already prominent. |
+| D59 | 4 | 10 | 7 | 5 | 6.50 | Built | The amount to collect should be the biggest number in the pop-up; CSS only. |
 | D60 | 4 | 10 | 6 | 5 | 6.25 | Skipped: overlaps D59, which scored higher (6.50) | Change already appears at 17px as cash is typed; only the size changes. Flag: competes with D59. |
-| D61 | 4 | 9 | 7 | 5 | 6.25 | To build | Most bills aren't split; hiding it shortens the pop-up. |
-| D62 | 2 | 9 | 6 | 4 | 5.25 | To build | A clear ready-to-close signal; small. |
-| D63 | 2 | 10 | 6 | 3 | 5.25 | To build | The indented line style exists; consistency only. |
-| D64 | 2 | 10 | 6 | 3 | 5.25 | To build | Helps on split bills; minor. |
+| D61 | 4 | 9 | 7 | 5 | 6.25 | Built | Most bills aren't split; hiding it shortens the pop-up. |
+| D62 | 2 | 9 | 6 | 4 | 5.25 | Built | A clear ready-to-close signal; small. |
+| D63 | 2 | 10 | 6 | 3 | 5.25 | Built | The indented line style exists; consistency only. |
+| D64 | 2 | 10 | 6 | 3 | 5.25 | Built | Helps on split bills; minor. |
 | D65 | 2 | 10 | 6 | 3 | 5.25 | To build | The table is already bold; a square adds style, little clarity. |
 | D66 | 3 | 10 | 6 | 4 | 5.75 | To build | The ring and Low tag already flag it. |
 | D67 | 3 | 10 | 6 | 5 | 6.00 | To build | The ring is unexplained; a '?' note fits the house rule. |
