@@ -303,24 +303,24 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F45 | 7 | 8 | 5 | 7 | 6.75 | Built | Today the float must come out before counting; a remembered float box removes daily mental math. |
 | F46 | 5 | 9 | 5 | 5 | 6.00 | Built | Easy share of the closing; useful if someone else checks the books. |
 | F47 | 7 | 5 | 5 | 7 | 6.00 | To build | Drawer payouts for ice or gas make closings look short; needs a column, a close_day change and UI. |
-| F48 | 6 | 9 | 5 | 6 | 6.50 | To build | Daily repeat buys; the last purchase is already fetched for Recent purchases. |
-| F49 | 6 | 9 | 6 | 6 | 6.75 | To build | A typo poisons the average price and every dish cost; the preview already works out the unit price. |
-| F50 | 5 | 7 | 4 | 5 | 5.25 | To build | Market prices are quoted per kg; a switch saves math but adds a mode to the form. |
-| F51 | 4 | 10 | 5 | 4 | 5.75 | To build | Stock and average price are in memory; nice to know, rarely acted on. |
-| F52 | 4 | 10 | 5 | 4 | 5.75 | To build | The shopping list already lists low items; reordering breaks finding things alphabetically. |
-| F53 | 7 | 6 | 5 | 7 | 6.25 | To build | Weekly counts take one pop-up per item now; batch saving needs care because lower counts log as waste. |
-| F54 | 4 | 8 | 4 | 4 | 5.00 | To build | Purchases are already loaded; mildly useful, adds text to every row. |
-| F55 | 5 | 9 | 5 | 5 | 6.00 | To build | Typing the amount thrown out beats working out the new count; same edit_inventory call. |
-| F56 | 4 | 9 | 4 | 4 | 5.25 | To build | The estimated flag exists in the database but isn't fetched; one select change, modest benefit. |
+| F48 | 6 | 9 | 5 | 6 | 6.50 | Built | Daily repeat buys; the last purchase is already fetched for Recent purchases. |
+| F49 | 6 | 9 | 6 | 6 | 6.75 | Built | A typo poisons the average price and every dish cost; the preview already works out the unit price. |
+| F50 | 5 | 7 | 4 | 5 | 5.25 | Built | Market prices are quoted per kg; a switch saves math but adds a mode to the form. |
+| F51 | 4 | 10 | 5 | 4 | 5.75 | Built | Stock and average price are in memory; nice to know, rarely acted on. |
+| F52 | 4 | 10 | 5 | 4 | 5.75 | Built | The shopping list already lists low items; reordering breaks finding things alphabetically. |
+| F53 | 7 | 6 | 5 | 7 | 6.25 | Built | Weekly counts take one pop-up per item now; batch saving needs care because lower counts log as waste. |
+| F54 | 4 | 8 | 4 | 4 | 5.00 | Built | Purchases are already loaded; mildly useful, adds text to every row. |
+| F55 | 5 | 9 | 5 | 5 | 6.00 | Built | Typing the amount thrown out beats working out the new count; same edit_inventory call. |
+| F56 | 4 | 9 | 4 | 4 | 5.25 | Built | The estimated flag exists in the database but isn't fetched; one select change, modest benefit. |
 | F57 | 3 | 9 | 4 | 3 | 4.75 | Not built: average under 5 | Portions already shows which dishes use what; little help while buying. |
-| F58 | 3 | 10 | 5 | 3 | 5.25 | To build | Peso losses already show in Reports; adding it to the message is a small nudge. |
-| F59 | 5 | 9 | 6 | 5 | 6.25 | To build | Grouping up to 200 rows by day with totals makes the list readable; render change only. |
-| F60 | 4 | 9 | 6 | 4 | 5.75 | To build | A shorter list, but grouping by day helps more; 200 rows is not slow. |
-| F61 | 4 | 9 | 5 | 4 | 5.50 | To build | Easy sum, but Reports is where monthly spending belongs. |
+| F58 | 3 | 10 | 5 | 3 | 5.25 | Built | Peso losses already show in Reports; adding it to the message is a small nudge. |
+| F59 | 5 | 9 | 6 | 5 | 6.25 | Built | Grouping up to 200 rows by day with totals makes the list readable; render change only. |
+| F60 | 4 | 9 | 6 | 4 | 5.75 | Built | A shorter list, but grouping by day helps more; 200 rows is not slow. |
+| F61 | 4 | 9 | 5 | 4 | 5.50 | Built | Easy sum, but Reports is where monthly spending belongs. |
 | F62 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Typos in ingredient names are rare; needs an update grant and a box. |
 | F63 | 5 | 6 | 5 | 5 | 5.25 | To build | The code already marks this shortcut; useful if suppliers differ, needs a column and an edit box. |
-| F64 | 6 | 10 | 5 | 7 | 7.00 | To build | Food cost % is the standard pricing number; cost and price are right there. |
-| F65 | 5 | 9 | 4 | 5 | 5.75 | To build | Shows what drives a dish's cost; simple amount times cost per line. |
+| F64 | 6 | 10 | 5 | 7 | 7.00 | Built | Food cost % is the standard pricing number; cost and price are right there. |
+| F65 | 5 | 9 | 4 | 5 | 5.75 | Built | Shows what drives a dish's cost; simple amount times cost per line. |
 | F66 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | New dishes are rare; copying lines saves a few taps now and then. |
 | F67 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Rare need; needs update grants on name and category. |
 | F68 | 3 | 9 | 4 | 2 | 4.50 | Not built: average under 5 | The Dashboard's Dishes table already shows portions sold in the last 30 days. Flag: duplicates the Dashboard Dishes table; overlaps F81. |
@@ -421,20 +421,20 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D63 | 2 | 10 | 6 | 3 | 5.25 | Built | The indented line style exists; consistency only. |
 | D64 | 2 | 10 | 6 | 3 | 5.25 | Built | Helps on split bills; minor. |
 | D65 | 2 | 10 | 6 | 3 | 5.25 | To build | The table is already bold; a square adds style, little clarity. |
-| D66 | 3 | 10 | 6 | 4 | 5.75 | To build | The ring and Low tag already flag it. |
-| D67 | 3 | 10 | 6 | 5 | 6.00 | To build | The ring is unexplained; a '?' note fits the house rule. |
-| D68 | 4 | 8 | 5 | 4 | 5.25 | To build | A useful number, but tiny inside a 32px ring. |
-| D69 | 5 | 10 | 6 | 5 | 6.50 | To build | Unit price makes price jumps visible; Recent purchases already shows it. |
-| D70 | 3 | 10 | 7 | 4 | 6.00 | To build | Matches the Edit preview's arrows; easier to scan. |
-| D71 | 2 | 10 | 6 | 4 | 5.50 | To build | Follows the no-footnotes rule, but hides a consequence the owner should see before saving. |
-| D72 | 5 | 10 | 6 | 6 | 6.75 | To build | Matches the 3-day holding limit, so crab to sell today stands out; one class. |
-| D73 | 2 | 9 | 6 | 4 | 5.25 | To build | Headings help on a computer where the columns line up. |
-| D74 | 2 | 10 | 6 | 3 | 5.25 | To build | The ring already says 'Not used yet'. |
-| D75 | 1 | 10 | 6 | 4 | 5.25 | To build | Consistent with the stock rows; small. |
-| D76 | 3 | 10 | 6 | 5 | 6.00 | To build | Plain words beat 'Low-stock level'; a text change. |
-| D77 | 2 | 8 | 7 | 4 | 5.25 | To build | Tidier scanning on a computer; grid CSS. |
-| D78 | 2 | 9 | 6 | 4 | 5.25 | To build | A word is clearer than a tick but needs a wider slot. |
-| D79 | 4 | 10 | 6 | 5 | 6.25 | To build | A dish with no ingredients shows 0 portions and can't be ordered; flags setup gaps. |
+| D66 | 3 | 10 | 6 | 4 | 5.75 | Built | The ring and Low tag already flag it. |
+| D67 | 3 | 10 | 6 | 5 | 6.00 | Built (in the Stock title's existing ? note, so the title keeps one ?) | The ring is unexplained; a '?' note fits the house rule. |
+| D68 | 4 | 8 | 5 | 4 | 5.25 | Built | A useful number, but tiny inside a 32px ring. |
+| D69 | 5 | 10 | 6 | 5 | 6.50 | Built | Unit price makes price jumps visible; Recent purchases already shows it. |
+| D70 | 3 | 10 | 7 | 4 | 6.00 | Built | Matches the Edit preview's arrows; easier to scan. |
+| D71 | 2 | 10 | 6 | 4 | 5.50 | Built | Follows the no-footnotes rule, but hides a consequence the owner should see before saving. |
+| D72 | 5 | 10 | 6 | 6 | 6.75 | Built | Matches the 3-day holding limit, so crab to sell today stands out; one class. |
+| D73 | 2 | 9 | 6 | 4 | 5.25 | Built | Headings help on a computer where the columns line up. |
+| D74 | 2 | 10 | 6 | 3 | 5.25 | Built | The ring already says 'Not used yet'. |
+| D75 | 1 | 10 | 6 | 4 | 5.25 | Built | Consistent with the stock rows; small. |
+| D76 | 3 | 10 | 6 | 5 | 6.00 | Built | Plain words beat 'Low-stock level'; a text change. |
+| D77 | 2 | 8 | 7 | 4 | 5.25 | Built | Tidier scanning on a computer; grid CSS. |
+| D78 | 2 | 9 | 6 | 4 | 5.25 | Built | A word is clearer than a tick but needs a wider slot. |
+| D79 | 4 | 10 | 6 | 5 | 6.25 | Built | A dish with no ingredients shows 0 portions and can't be ordered; flags setup gaps. |
 | D80 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | Decorative. |
 | D81 | 2 | 10 | 6 | 3 | 5.25 | Skipped: overlaps F45, which scored higher (6.75) | Follows the no-footnotes rule, but F45's float box would remove the line entirely. Flag: superseded by F45. |
 | D82 | 5 | 9 | 7 | 6 | 6.75 | Built | The key comparison of the day reads at a glance. |

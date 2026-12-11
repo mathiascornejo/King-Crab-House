@@ -655,6 +655,50 @@
   #pay-parts.split .part > label { font-weight:700; }
   #split-open { margin:0 0 4px; }
   .sheet-head button:disabled { opacity:.4; cursor:default; }
+  /* F51, F61: a figure at the end of a section title */
+  h2 .h-note { margin-left:auto; font-size:15px; font-weight:600; color:var(--label2); font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:0; }
+  @media (max-width:500px) { #inventory h2:has(.h-note) { position:relative; margin-bottom:40px; } #inventory h2 .h-note { position:absolute; left:0; top:calc(100% + 6px); margin:0; } }
+  #count-open { margin-top:12px; }
+  /* F54 */
+  .inv-name .line-sub { display:block; font-size:13px; font-weight:400; color:var(--label2); }
+  /* F56 */
+  .est-tag { color:var(--label2); font-weight:600; font-size:12px; text-transform:uppercase; margin-left:6px; }
+  /* D66 */
+  .inv-meta .stock.low { color:var(--red-text); }
+  /* D68 */
+  .gauge text { font:700 9px var(--font); fill:var(--label); } .gauge.low text { fill:var(--red-text); }
+  .list .label-q { flex:1; display:flex; align-items:center; } .list .label-q label { flex:none; } /* D71: a label with its ? note */
+  .help .help-next { margin-top:10px; } /* D67: a second term in the same note */
+  /* D72: amber at 2 days, red at the 3-day holding limit */
+  .batch .old.over { color:var(--red-text); }
+  /* D73 */
+  #stock .inv-head { min-height:0; padding-top:10px; padding-bottom:2px; }
+  #stock .inv-head .inv-meta span { color:var(--label2); font-size:12px; font-weight:600; }
+  #stock .inv-head .inv-btn { visibility:hidden; height:0; }
+  @media (max-width:500px) { #stock .inv-head { display:none; } }
+  /* D74 */
+  #stock .inv-row.unused .inv-name { color:var(--label2); }
+  /* F59 */
+  #stock-history .day-head { font-weight:700; color:var(--label); border-top:1px solid var(--label); padding-top:12px; }
+  #stock-history .day-head:first-child { border-top:0; }
+  /* D75 */
+  #stock-history li > span:last-child { display:flex; align-items:center; gap:10px; }
+  #stock-history .inv-btn { width:32px; height:32px; flex:none; }
+  /* F65 */
+  .recipe label .line-sub { display:block; font-size:13px; font-weight:400; color:var(--label2); }
+  /* D77 */
+  .recipe .sub .col { display:inline-block; white-space:nowrap; } .recipe .sub .col:not(:last-child) { margin-right:.3em; } .recipe .sub .col:not(:last-child)::after { content:"\00a0·"; }
+  @media (min-width:501px) { .recipe .sub { display:grid; grid-template-columns:7.5em 9em 6.5em 7em; column-gap:14px; justify-items:end; }
+    .recipe .sub .col:not(:last-child) { margin-right:0; } .recipe .sub .col:not(:last-child)::after { content:none; } }
+  /* D79 */
+  .none-tag { color:var(--red-text); font-weight:700; font-size:12px; text-transform:uppercase; }
+  /* D78: a word instead of a lone tick */
+  .saved { width:44px; font-size:13px; font-weight:600; }
+  @media (max-width:500px) { /* a purchase on two lines: name, then amounts; pencil on the right */
+    #stock-history li:not(.day-head, .older-row) { display:grid; grid-template-columns:1fr auto; column-gap:10px; }
+    #stock-history li > span:last-child { display:contents; }
+    #stock-history .hist-name { grid-area:1 / 1; } #stock-history li > span:last-child > span { grid-area:2 / 1; color:var(--label2); }
+    #stock-history li .inv-btn { grid-area:1 / 2 / 3 / 3; align-self:center; } }
   /* D33: nothing running low reads None in grey */
   .stat-val.none { color:var(--label2); }
   /* F34: a shopping list row opens Add stock; D32: ingredient icons */
@@ -713,9 +757,10 @@
   </section>
 
   <section id="inventory" hidden>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Stock · average price paid<button type="button" class="q" popovertarget="help-avgprice" aria-label="What is average price paid?">?</button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Stock · average price paid<button type="button" class="q" popovertarget="help-avgprice" aria-label="What do average price paid and the ring mean?">?</button><span class="h-note" id="stock-value"></span></h2>
     <ul class="list" id="stock"></ul>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Purchase history</h2>
+    <button type="button" class="btn quiet" id="count-open" aria-haspopup="dialog">Count stock</button>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Purchase history<span class="h-note" id="month-spent"></span></h2>
     <div class="breakdown"><ul class="history-list" id="stock-history"></ul></div>
     <div id="add-ingredient-block" hidden>
     <h2><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add ingredient</h2>
@@ -796,10 +841,13 @@
         <li><label for="buy-qty">Amount bought</label><span class="editor">
           <input id="buy-qty" name="qty" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
           <span class="unit" id="buy-unit"></span></span></li>
-        <li><label for="buy-cost">Total paid</label><span class="editor"><span class="peso">₱</span>
+        <li><span id="buy-mode-q">Price entered as</span><span class="editor" role="group" aria-labelledby="buy-mode-q">
+          <button type="button" class="chip" data-mode="total" aria-pressed="true">Total paid</button><button type="button" class="chip" data-mode="unit" aria-pressed="false" id="buy-mode-unit">Per kg</button></span></li>
+        <li><label for="buy-cost" id="buy-cost-label">Total paid</label><span class="editor"><span class="peso">₱</span>
           <input id="buy-cost" name="cost" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00">
-          <span class="unit"></span></span></li>
+          <span class="unit" id="buy-cost-unit"></span></span></li>
       </ul>
+      <button type="button" class="btn quiet" id="buy-same" hidden>Same as last time</button>
       <p class="buy-preview" id="buy-preview" aria-live="polite"></p>
       <div id="batch-block" hidden>
         <h2>Batches on hand · oldest first</h2>
@@ -827,21 +875,33 @@
     </div>
   </form>
 </dialog>
+<dialog class="sheet" id="count-dlg" aria-labelledby="count-title">
+  <form id="count-form" novalidate>
+    <div class="sheet-head"><button type="button" class="cancel">Cancel</button><h3 id="count-title">Count stock</h3><button type="submit">Save</button></div>
+    <div class="sheet-body">
+      <h2>On the shelf now<button type="button" class="q" popovertarget="help-count" aria-label="What happens when a count goes down?">?</button></h2>
+      <ul class="list" id="count-list"></ul>
+      <p class="buy-preview" id="count-preview" aria-live="polite"></p>
+    </div>
+  </form>
+</dialog>
 <dialog class="sheet" id="edit" aria-labelledby="edit-title">
   <form id="edit-form" novalidate>
     <div class="sheet-head"><button type="button" class="cancel">Cancel</button><h3 id="edit-title">Edit</h3><button type="submit">Save</button></div>
     <div class="sheet-body">
       <h2>Edit</h2>
       <ul class="list">
-        <li><label for="edit-count">Count</label><span class="editor">
+        <li><span class="label-q"><label for="edit-count">Count</label><button type="button" class="q" popovertarget="help-count" aria-label="What happens when the count goes down?">?</button></span><span class="editor">
           <input id="edit-count" name="count" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-unit"></span></span></li>
+        <li><label for="edit-waste">Log waste</label><span class="editor">
+          <input id="edit-waste" name="waste" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+          <span class="unit" id="edit-waste-unit"></span></span></li>
         <li><label for="edit-price">Average price</label><span class="editor"><span class="peso">₱</span>
           <input id="edit-price" name="price" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-per"></span></span></li>
-        <li><span>Low-stock level<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What is the low-stock level?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
+        <li><span>Reorder below<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What does reorder below mean?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
       </ul>
-      <p class="footnote">A lower count is logged as waste.</p>
       <p class="buy-preview" id="edit-preview" aria-live="polite"></p>
     </div>
   </form>
@@ -938,10 +998,11 @@
 <div popover class="help" id="help-forecast"><strong>Forecast</strong>A guess at what tomorrow needs, from the same day of the week in the last few weeks. Recent weeks count more.</div>
 <div popover class="help" id="help-cover"><strong>Days of cover</strong>Each square is a day from tomorrow, filled while the stock lasts at the usual pace. If a row ends on an underlined day, order now: deliveries take about 2 days.</div>
 <div popover class="help" id="help-breakeven"><strong>Break-even sales</strong>How much you need to sell this month to pay for all the month's expenses and stock losses. Anything above it is profit.</div>
-<div popover class="help" id="help-avgprice"><strong>Average price paid</strong>What you've paid per kg, litre or piece, averaged over the stock you have now. Old and new deliveries are mixed.</div>
+<div popover class="help" id="help-avgprice"><strong>Average price paid</strong>What you've paid per kg, litre or piece, averaged over the stock you have now. Old and new deliveries are mixed.<strong class="help-next">Ring</strong>How long the stock lasts at the usual pace, out of what one delivery covers. The number inside is the days left. It turns red when it's time to reorder.</div>
 <div popover class="help" id="help-ring"><strong>Open bill</strong>The number under the table is the time since its first order. The ring fills over 90 minutes and turns red after 60.</div>
 <div popover class="help" id="help-float"><strong>Starting float</strong>The change you put in the drawer before opening. Count everything in the drawer; the float is taken off before it's compared with the cash expected.</div>
-<div popover class="help" id="help-lowlevel"><strong>Low-stock level</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
+<div popover class="help" id="help-count"><strong>Count</strong>Type what's on the shelf now. If it's lower than before, the difference is logged as waste.</div>
+<div popover class="help" id="help-lowlevel"><strong>Reorder below</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
 <div class="login" id="login" hidden>
   <form id="login-form">
     <h1>King Crab House</h1>
@@ -1169,12 +1230,12 @@ async function load() {
   try {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
     const [recipes, items, ingredients, orders] = await Promise.all([
-      api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost)&order=name'),
+      api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost,estimated)&order=name'),
       // last 30 days for History, plus any older bill that is still open
       api(`orders?select=id,table_no,created_at,paid_at,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
     // costs come from owner-only tables; for staff these embeds are simply empty
-    for (const i of ingredients) i.cost = Number(i.ingredient_costs?.cost ?? 0);
+    for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
     for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id)?.unit_cost ?? null;
     // owner-only: today's bills, payments and closing for the Dashboard takings panel
     let takings = { bills: [], payments: [], closing: null }, guesses = {};
@@ -1601,26 +1662,37 @@ addEventListener('hashchange', showTab);
 showTab();
 
 // Ring = forecast days of cover ÷ the days a restock buys; red when it's time to reorder.
+// D68: the days left sit inside the ring.
 function gauge(i, c) {
   const frac = c ? Math.min(1, c.cover / restockDays(i)) : 0;
   return `<svg class="gauge${c?.reorder ? ' low' : ''}" viewBox="0 0 32 32" role="img" aria-label="${c ? `About ${c.cover >= 60 ? '60+' : fmt(c.cover)} days of cover` : 'Not used yet'}">
-    <circle class="track" cx="16" cy="16" r="12"/><circle class="arc" cx="16" cy="16" r="12" pathLength="100" stroke-dasharray="${frac * 100} 100" transform="rotate(-90 16 16)" data-k="gauge:${i.id}" data-anim="gauge" data-v="${(frac * 100).toFixed(1)}"/></svg>`;
+    <circle class="track" cx="16" cy="16" r="12"/><circle class="arc" cx="16" cy="16" r="12" pathLength="100" stroke-dasharray="${frac * 100} 100" transform="rotate(-90 16 16)" data-k="gauge:${i.id}" data-anim="gauge" data-v="${(frac * 100).toFixed(1)}"/>${c ? `<text x="16" y="16.5" text-anchor="middle" dominant-baseline="middle">${c.cover >= 60 ? '60+' : Math.floor(c.cover)}</text>` : ''}</svg>`;
 }
 // A picture for each ingredient, guessed from its id and name; new ingredients fall back by unit.
 const ING_ICONS = [[/crab/, 'crab'], [/shrimp|hebi|prawn/, 'shrimp'], [/egg/, 'egg'], [/chicken_leg|pork|chorizo|beef|meat/, 'meat'],
   [/garlic|onion|ginger|luya|shallot/, 'bulb'], [/carrot|pechay|leek|cabbage|veg/, 'leaf'], [/canton|noodle|sotanghon|bihon/, 'noodles'],
   [/coke|sprite|royal|soda|juice|water/, 'drinks'], [/sauce|oil|vinegar/, 'bottle'], [/salt|sugar|powder|starch|vetsin|msg|pepper/, 'jar']];
 const ingIcon = i => (ING_ICONS.find(([re]) => re.test(`${i.id} ${i.name}`.toLowerCase())) || [, { pcs: 'inventory', mL: 'bottle' }[i.unit] || 'jar'])[1];
+const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+let lastBought = {}; // F54: ingredient id -> date of its newest purchase, filled by loadStockHistory
+const ago = d => { const n = ageDays(d); return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 function renderStock() {
   const cover = Object.fromEntries(coverNow().map(c => [c.id, c]));
-  document.getElementById('stock').innerHTML = data.ingredients.map(i => {
-    const [perLabel, f] = per(i.unit);
-    return `<li class="inv-row" data-id="${i.id}" data-swipe-label="Add stock">${gauge(i, cover[i.id])}
-      <span class="inv-name">${icon(ingIcon(i))}${esc(i.name)}</span>
-      <span class="inv-meta"><span class="stock" data-k="stock:${i.id}">${fmt(i.stock)} ${i.unit}${cover[i.id]?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
-        <span class="cost">${peso(Number(i.cost || 0) * f)}/${perLabel}</span></span>
+  const used = new Set(data.items.map(l => l.ingredient_id));
+  // F52: what needs reordering comes first; the rest keep name order (sort is stable)
+  const rows = [...data.ingredients].sort((a, b) => !!cover[b.id]?.reorder - !!cover[a.id]?.reorder);
+  // F51: everything on hand at the average price paid
+  document.getElementById('stock-value').textContent = `${peso(data.ingredients.reduce((s, i) => s + Math.max(Number(i.stock), 0) * i.cost, 0))} on hand`;
+  // D73: column headings, shown on a computer only
+  document.getElementById('stock').innerHTML = `<li class="inv-row inv-head" aria-hidden="true"><span class="inv-meta"><span class="stock">Stock</span><span class="cost">Average price</span></span><span class="inv-btn add"></span><span class="inv-btn edit"></span></li>`
+    + rows.map(i => {
+    const [perLabel, f] = per(i.unit), c = cover[i.id];
+    return `<li class="inv-row${used.has(i.id) ? '' : ' unused'}" data-id="${i.id}" data-swipe-label="Add stock">${gauge(i, c)}
+      <span class="inv-name">${icon(ingIcon(i))}<span>${esc(i.name)}${lastBought[i.id] ? `<span class="line-sub">bought ${ago(lastBought[i.id])}</span>` : ''}</span></span>
+      <span class="inv-meta"><span class="stock${c?.reorder ? ' low' : ''}" data-k="stock:${i.id}">${fmt(i.stock)} ${i.unit}${c?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
+        <span class="cost">${peso(Number(i.cost || 0) * f)}/${perLabel}${i.estimated ? '<span class="est-tag">estimate</span>' : ''}</span></span>
       <button type="button" class="inv-btn add" data-act="buy" aria-haspopup="dialog" aria-label="Add stock of ${esc(i.name)}">+</button>
-      <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit count and price of ${esc(i.name)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></li>`;
+      <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit count and price of ${esc(i.name)}">${PENCIL}</button></li>`;
   }).join('');
 }
 
@@ -1638,7 +1710,8 @@ function openBuy(id) {
   document.getElementById('buy-title').textContent = invIng.name;
   document.getElementById('buy-unit').textContent = invIng.unit;
   document.getElementById('buy-now').innerHTML = `In stock: <strong>${fmt(invIng.stock)} ${invIng.unit}</strong> · Average paid: ${peso(invIng.cost * f)}/${perLabel}`;
-  buyForm.reset(); updateBuyPreview();
+  buyForm.reset(); lastBuy = null; document.getElementById('buy-same').hidden = true;
+  document.getElementById('buy-mode-unit').textContent = `Per ${perLabel}`; setBuyMode(false); updateBuyPreview();
   buy.showModal();
   if (!phone()) buyForm.qty.focus(); // on a phone, focusing would pop the keyboard up over the pop-up
   loadPurchaseHistory(invIng);
@@ -1662,7 +1735,7 @@ async function loadBatches(ing) {
     const rows = batches.reverse().map(b => ({ id: b.id, label: new Date(b.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }), left: b.left, of: Number(b.qty) - (dead[b.id] || 0), age: ageDays(b.created_at) }));
     if (older > 0) rows.unshift({ id: '', label: 'Before batches were recorded', left: older, age: null });
     el.innerHTML = rows.map((b, k) => `<li class="batch" data-batch="${b.id}">
-      <span>${esc(b.label)}${k === 0 ? '<span class="first">Use first</span>' : ''}<span class="line-sub" style="display:block">${fmt(b.left)} ${ing.unit} left${b.of ? ` of ${fmt(b.of)}` : ''}${b.age !== null ? ` · <span class="${b.age >= 2 ? 'old' : ''}">${b.age === 0 ? 'today' : `${b.age} day${b.age === 1 ? '' : 's'} old`}</span>` : ''}</span></span>
+      <span>${esc(b.label)}${k === 0 ? '<span class="first">Use first</span>' : ''}<span class="line-sub" style="display:block">${fmt(b.left)} ${ing.unit} left${b.of ? ` of ${fmt(b.of)}` : ''}${b.age !== null ? ` · <span class="${b.age >= 3 ? 'old over' : b.age >= 2 ? 'old' : ''}">${b.age === 0 ? 'today' : `${b.age} day${b.age === 1 ? '' : 's'} old`}</span>` : ''}</span></span>
       <button type="button" class="link-btn danger" data-dead-open>Log dead</button></li>`).join('') || `<li>None in stock.</li>`;
   } catch { el.innerHTML = '<li>Could not load batches.</li>'; }
 }
@@ -1678,7 +1751,7 @@ document.getElementById('batch-list').addEventListener('click', async e => {
     try {
       const r = await api('rpc/log_dead', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, purchase_id: li.dataset.batch ? Number(li.dataset.batch) : null, qty }) });
       invIng.stock = Number(r.stock);
-      showToast(`Logged ${fmt(qty)} dead ${invIng.name.toLowerCase()}`);
+      showToast(`Logged ${fmt(qty)} dead ${invIng.name.toLowerCase()} · ${peso(qty * invIng.cost)} lost`);
       afterInventoryChange(); loadBatches(invIng);
       document.getElementById('buy-now').innerHTML = document.getElementById('buy-now').innerHTML.replace(/<strong>[^<]*<\/strong>/, `<strong>${fmt(invIng.stock)} ${invIng.unit}</strong>`);
     } catch { showToast('Could not log that', true); }
@@ -1690,6 +1763,7 @@ async function loadPurchaseHistory(ing) {
   try {
     const rows = await api(`purchases?select=qty,total_cost,created_at&ingredient_id=eq.${encodeURIComponent(ing.id)}&order=created_at.desc&limit=10`);
     if (invIng !== ing) return; // another ingredient was opened meanwhile
+    lastBuy = rows[0] || null; document.getElementById('buy-same').hidden = !lastBuy;
     el.innerHTML = rows.map(p => `<li><span>${new Date(p.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${fmt(p.qty)} ${ing.unit}</span>
       <span>${peso(p.total_cost)} · <strong>${peso(p.total_cost / p.qty * f)}/${perLabel}</strong></span></li>`).join('') || '<li>No purchases recorded yet.</li>';
   } catch { el.innerHTML = '<li>Could not load purchases.</li>'; }
@@ -1698,6 +1772,7 @@ async function loadPurchaseHistory(ing) {
 let stockHistory = [], editingPurchase = null;
 const purchaseDlg = document.getElementById('purchase-dlg'), purchaseForm = document.getElementById('purchase-form');
 document.getElementById('stock-history').addEventListener('click', e => {
+  if (e.target.closest('#show-older')) { showOlder = true; return renderStockHistory(); }
   const p = stockHistory[e.target.closest('[data-n]')?.dataset.n];
   if (!p) return;
   editingPurchase = p;
@@ -1714,12 +1789,12 @@ document.getElementById('purchase-delete').addEventListener('click', async e => 
   try {
     const r = await api('rpc/delete_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: p.id }) });
     const ing = data.ingredients.find(i => i.id === p.ingredient_id);
-    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost) });
+    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     purchaseDlg.close();
     showToast('Purchase deleted', false, async () => {
       try {
         const back = await api('rpc/add_purchase', { method: 'POST', body: JSON.stringify({ ingredient_id: p.ingredient_id, qty: Number(p.qty), total_cost: Number(p.total_cost) }) });
-        if (ing) Object.assign(ing, { stock: Number(back.stock), cost: Number(back.cost) });
+        if (ing) Object.assign(ing, { stock: Number(back.stock), cost: Number(back.cost), estimated: false });
         afterInventoryChange(); loadStockHistory();
       } catch { showToast('Couldn\'t bring it back. Add the purchase again from Inventory.', true); }
     });
@@ -1739,29 +1814,78 @@ purchaseForm.addEventListener('submit', async e => {
     const r = await api('rpc/edit_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: editingPurchase.id,
       qty: qty === fmt(editingPurchase.qty) ? Number(editingPurchase.qty) : qty, total_cost: total === fmt(editingPurchase.total_cost) ? Number(editingPurchase.total_cost) : total }) });
     const ing = data.ingredients.find(i => i.id === editingPurchase.ingredient_id);
-    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost) });
+    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     purchaseDlg.close();
     showToast('Purchase updated');
     afterInventoryChange(); loadStockHistory();
   } catch (err) { showToast(/less than 0/.test(err?.message) ? 'That would leave less than 0 in stock' : 'Could not save that purchase', true); }
   finally { btn.disabled = false; }
 });
+let showOlder = false;
 async function loadStockHistory() {
-  const el = document.getElementById('stock-history');
   try {
-    stockHistory = await api('purchases?select=id,ingredient_id,qty,total_cost,created_at&order=created_at.desc&limit=200');
-    el.innerHTML = stockHistory.map((p, n) => {
-      const ing = data.ingredients.find(i => i.id === p.ingredient_id);
-      return `<li><span class="hist-name">${ing ? icon(ingIcon(ing)) : ''}${new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })} · ${esc(ing?.name || p.ingredient_id)}</span>
-        <span>${fmt(p.qty)} ${ing?.unit || ''} · <strong>${peso(p.total_cost)}</strong>
-          <button type="button" class="link-btn" data-n="${n}" aria-haspopup="dialog">Edit</button></span></li>`;
-    }).join('') || '<li>No purchases recorded yet.</li>';
-  } catch { el.innerHTML = '<li>Could not load purchases.</li>'; }
+    const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+    const [rows, month] = await Promise.all([
+      api('purchases?select=id,ingredient_id,qty,total_cost,created_at&order=created_at.desc&limit=200'),
+      api(`purchases?select=total_cost&created_at=gte.${m0.toISOString()}`),
+    ]);
+    stockHistory = rows;
+    document.getElementById('month-spent').textContent = `${peso(month.reduce((s, p) => s + Number(p.total_cost), 0))} this month`;
+    // shortcut: only the newest 200 purchases are looked at, so an item not bought in that span shows no date; query per item if that bites
+    lastBought = {};
+    for (const p of rows) lastBought[p.ingredient_id] ??= p.created_at;
+    renderStock(); renderStockHistory();
+  } catch { document.getElementById('stock-history').innerHTML = '<li>Could not load purchases.</li>'; }
 }
+function renderStockHistory() {
+  const dayOf = p => new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  const totals = {};
+  for (const p of stockHistory) totals[dayOf(p)] = (totals[dayOf(p)] || 0) + Number(p.total_cost);
+  let day = '', older = 0;
+  document.getElementById('stock-history').innerHTML = stockHistory.map((p, n) => {
+    if (ageDays(p.created_at) >= 14 && (older++, !showOlder)) return '';
+    const ing = data.ingredients.find(i => i.id === p.ingredient_id), name = ing?.name || p.ingredient_id, d = dayOf(p);
+    const head = d === day ? '' : `<li class="day-head"><span>${d}</span><span>${peso(totals[d])}</span></li>`;
+    day = d;
+    const [perLabel, f] = ing ? per(ing.unit) : [];
+    return `${head}<li><span class="hist-name">${ing ? icon(ingIcon(ing)) : ''}${esc(name)}</span>
+      <span><span>${fmt(p.qty)} ${ing?.unit || ''} · <strong>${peso(p.total_cost)}</strong>${ing && Number(p.qty) > 0 ? ` · ${peso(p.total_cost / p.qty * f)}/${perLabel}` : ''}</span>
+        <button type="button" class="inv-btn edit" data-n="${n}" aria-haspopup="dialog" aria-label="Edit the ${esc(name)} purchase of ${d}">${PENCIL}</button></span></li>`;
+  }).join('') + (older && !showOlder ? '<li class="older-row"><button type="button" class="link-btn" id="show-older">Show older</button></li>' : '')
+    || '<li>No purchases recorded yet.</li>';
+}
+// F50: the price can be typed per kg, piece or litre; it's turned into the total paid before saving
+let buyUnit = false, lastBuy = null; // F48: lastBuy is the newest purchase of the open ingredient
+function setBuyMode(unit) {
+  buyUnit = unit;
+  for (const b of buyForm.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String((b.dataset.mode === 'unit') === unit));
+  const perLabel = per(invIng.unit)[0];
+  document.getElementById('buy-cost-label').textContent = unit ? `Price per ${perLabel}` : 'Total paid';
+  document.getElementById('buy-cost-unit').textContent = unit ? `/${perLabel}` : '';
+}
+const buyTotal = () => buyUnit ? Number(buyForm.cost.value) / per(invIng.unit)[1] * Number(buyForm.qty.value) : Number(buyForm.cost.value);
+buyForm.addEventListener('click', e => {
+  const m = e.target.closest('[data-mode]');
+  if (m && (m.dataset.mode === 'unit') !== buyUnit) {
+    // keep what was typed: switch the number between total and per-unit
+    const qty = Number(buyForm.qty.value), f = per(invIng.unit)[1];
+    // 4 decimals, so switching back and forth doesn't move the total by centavos
+    if (qty > 0 && buyForm.cost.value !== '') buyForm.cost.value = String(Math.round((buyUnit ? buyTotal() : Number(buyForm.cost.value) / qty * f) * 1e4) / 1e4);
+    setBuyMode(!buyUnit); updateBuyPreview();
+  } else if (e.target.closest('#buy-same') && lastBuy) {
+    setBuyMode(false); buyForm.qty.value = fmt(lastBuy.qty); buyForm.cost.value = fmt(lastBuy.total_cost); updateBuyPreview();
+  }
+});
 function updateBuyPreview() {
-  const qty = Number(buyForm.qty.value), total = Number(buyForm.cost.value), [perLabel, f] = per(invIng.unit);
-  document.getElementById('buy-preview').innerHTML = qty > 0 && buyForm.cost.value !== ''
-    ? `That's ${peso(total / qty * f)}/${perLabel}. Stock becomes <strong>${fmt(Number(invIng.stock) + qty)} ${invIng.unit}</strong>, average <strong>${peso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>.` : '';
+  const qty = Number(buyForm.qty.value), total = buyTotal(), [perLabel, f] = per(invIng.unit), el = document.getElementById('buy-preview');
+  if (!(qty > 0) || buyForm.cost.value === '') return void (el.innerHTML = '');
+  const unit = total / qty * f, avg = invIng.cost * f, off = avg > 0 ? (unit - avg) / avg : 0;
+  // F49: a price far from the average is usually a typo
+  el.innerHTML = (buyUnit ? `That's ${peso(total)} in total.` : `That's ${peso(unit)}/${perLabel}.`)
+    + (Math.abs(off) > .25 ? ` <span class="loss">${Math.round(Math.abs(off) * 100)}% ${off > 0 ? 'above' : 'below'} the average paid. Check the amounts.</span>` : '')
+    // D70: before → after, one line each
+    + `<br>Stock ${fmt(invIng.stock)} → <strong>${fmt(Number(invIng.stock) + qty)} ${invIng.unit}</strong>`
+    + `<br>Average ${peso(avg)} → <strong>${peso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>`;
 }
 
 function openEdit(id) {
@@ -1772,6 +1896,7 @@ function openEdit(id) {
   document.getElementById('edit-per').textContent = `/${perLabel}`;
   editForm.count.value = fmt(invIng.stock);
   editForm.price.value = fmt(invIng.cost * f);
+  editForm.waste.value = ''; document.getElementById('edit-waste-unit').textContent = invIng.unit;
   const c = coverNow().find(x => x.id === invIng.id);
   document.getElementById('edit-level').textContent = c ? `~${fmt(Math.ceil(c.reorderAt * 100) / 100)} ${invIng.unit}` : 'Not used yet';
   updateEditPreview();
@@ -1794,17 +1919,58 @@ for (const d of [buy, edit]) {
   d.addEventListener('click', e => { if (e.target === d) d.close(); }); // tap outside to close
 }
 buyForm.addEventListener('input', updateBuyPreview);
-editForm.addEventListener('input', updateEditPreview);
+editForm.addEventListener('input', e => {
+  // F55: the amount thrown out sets the new count; typing a count clears it
+  if (e.target.name === 'waste') editForm.count.value = editForm.waste.value === '' ? fmt(invIng.stock) : fmt(Math.max(0, Number(invIng.stock) - Number(editForm.waste.value)));
+  if (e.target.name === 'count') editForm.waste.value = '';
+  updateEditPreview();
+});
 const afterInventoryChange = () => { renderStock(); renderMeals(); renderOrder(); renderRecipes(); renderProfit(); };
+// F53: count every shelf in one pop-up; only changed boxes are saved, and a lower count is logged as waste like the pencil's
+const countDlg = document.getElementById('count-dlg'), countForm = document.getElementById('count-form');
+const countChanges = () => [...countForm.querySelectorAll('input[data-id]')]
+  .map(el => ({ el, ing: data.ingredients.find(i => i.id === el.dataset.id), v: Number(el.value) }))
+  .filter(c => c.ing && c.el.value !== '' && c.v !== fmt(c.ing.stock));
+function updateCountPreview() {
+  document.getElementById('count-preview').innerHTML = countChanges().map(c => `${esc(c.ing.name)} ${fmt(c.ing.stock)} → <strong>${fmt(c.v)} ${c.ing.unit}</strong>`).join('<br>') || 'No changes yet.';
+}
+document.getElementById('count-open').addEventListener('click', () => {
+  document.getElementById('count-list').innerHTML = data.ingredients.map(i => `<li><label for="c-${i.id}">${esc(i.name)}</label><span class="editor">
+    <input id="c-${i.id}" type="number" min="0" step="any" inputmode="decimal" data-id="${i.id}" value="${fmt(i.stock)}"><span class="unit">${i.unit}</span></span></li>`).join('');
+  updateCountPreview();
+  countDlg.showModal();
+});
+countForm.addEventListener('input', updateCountPreview);
+countDlg.querySelector('.cancel').addEventListener('click', () => countDlg.close());
+countDlg.addEventListener('click', e => { if (e.target === countDlg) countDlg.close(); });
+countForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const ch = countChanges(), btn = countForm.querySelector('[type="submit"]');
+  if (ch.some(c => !(c.v >= 0))) return showToast('Counts must be 0 or more', true);
+  if (!ch.length) return countDlg.close();
+  btn.disabled = true;
+  const failed = [];
+  for (const c of ch) {
+    try {
+      const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: c.ing.id, new_stock: c.v, new_cost: c.ing.cost, new_min: null }) });
+      Object.assign(c.ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
+    } catch { failed.push(c.ing.name); }
+  }
+  btn.disabled = false;
+  afterInventoryChange();
+  if (failed.length) { updateCountPreview(); return showToast(`Could not save ${failed.join(', ')}`, true); } // the rest are saved; the pop-up stays open with these
+  countDlg.close();
+  showToast(`Saved ${ch.length} count${ch.length === 1 ? '' : 's'}`);
+});
 
 buyForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const qty = Number(buyForm.qty.value), total = Number(buyForm.cost.value), btn = buyForm.querySelector('[type="submit"]');
+  const qty = Number(buyForm.qty.value), total = Math.round(buyTotal() * 100) / 100, btn = buyForm.querySelector('[type="submit"]');
   if (!(qty > 0) || !(total >= 0) || buyForm.cost.value === '') return showToast('Enter the amount bought and what you paid', true);
   btn.disabled = true;
   try {
     const r = await api('rpc/add_purchase', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, qty, total_cost: total }) });
-    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost) });
+    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     buy.close();
     showToast(`Added ${fmt(qty)} ${invIng.unit} of ${invIng.name}`);
     afterInventoryChange(); loadStockHistory();
@@ -1819,7 +1985,7 @@ editForm.addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, new_stock: count === fmt(invIng.stock) ? Number(invIng.stock) : count, new_cost: price / per(invIng.unit)[1], new_min: null }) });
-    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost) });
+    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     edit.close();
     showToast(`${invIng.name} updated`);
     afterInventoryChange();
@@ -2341,10 +2507,15 @@ const refreshAll = () => { renderMeals(); renderOrder(); renderRecipes(); };
 
 // markup = (price − cost) ÷ cost; per-kg prices aren't per portion, so no markup for those
 function recipeSub(r) {
-  const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price);
-  const markup = r.pricing !== 'per_kg' && cost > 0 && price > 0 ? ` · Markup <span class="${price >= cost ? 'gain' : 'loss'}">${Math.round((price - cost) / cost * 100)}%</span>` : '';
-  return `Cost <span class="cost-val">${peso(cost)}</span> · Price ${peso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}${markup}`;
+  const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price), each = r.pricing !== 'per_kg' && cost > 0 && price > 0;
+  // D77: each figure is a column, lined up across dishes on a computer
+  return `<span class="col">Cost <span class="cost-val">${peso(cost)}</span></span><span class="col">Price ${peso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}</span>`
+    + (each ? `<span class="col">Markup <span class="${price >= cost ? 'gain' : 'loss'}">${Math.round((price - cost) / cost * 100)}%</span></span>`
+      // F64: food cost as a share of the price; above 40% the dish is too cheap for what goes in it
+      + `<span class="col">Food cost <span class="${cost / price > .4 ? 'loss' : ''}">${Math.round(cost / price * 100)}%</span></span>` : '');
 }
+// F65: what one portion's share of an ingredient costs; F56: marked when that price was never confirmed by a purchase
+const lineCost = (qty, i) => `${peso(Number(qty) * i.cost)}${i.estimated ? ' · estimate' : ''}`;
 function renderRecipes() {
   const byId = Object.fromEntries(data.ingredients.map(i => [i.id, i]));
   const card = r => {
@@ -2352,7 +2523,7 @@ function renderRecipes() {
     const unused = data.ingredients.filter(i => !lines.some(l => l.ingredient_id === i.id));
     const cost = recipeCost(r.id, data.items, data.ingredients);
     return `<details class="recipe" data-id="${r.id}" data-k="recipe:${r.id}" data-anim="enter" ${openRecipes.has(r.id) ? 'open' : ''}>
-      <summary>${esc(r.name)}<span class="sub">${recipeSub(r)}</span></summary>
+      <summary>${esc(r.name)}${lines.length ? '' : '<span class="none-tag">No ingredients</span>'}<span class="sub">${recipeSub(r)}</span></summary>
       <ul class="list">
         <li><label for="p-${r.id}">Menu price</label>
           <span class="editor"><span class="peso">₱</span>
@@ -2362,7 +2533,7 @@ function renderRecipes() {
               <option value="per_kg" ${r.pricing === 'per_kg' ? 'selected' : ''}>per kg</option></select>
             <span class="saved" aria-live="polite"></span></span></li>
         ${lines.map(l => { const i = byId[l.ingredient_id]; return `
-        <li><label for="q-${r.id}-${i.id}">${esc(i.name)}</label>
+        <li><label for="q-${r.id}-${i.id}">${esc(i.name)}<span class="line-sub ing-cost" data-ing="${i.id}">${lineCost(l.qty, i)}</span></label>
           <span class="editor">
             <input id="q-${r.id}-${i.id}" class="qty-input" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" value="${fmt3(l.qty)}" data-ing="${i.id}">
             <span class="unit">${i.unit}</span><span class="saved" aria-live="polite"></span>
@@ -2394,6 +2565,10 @@ const updateCost = id => {
   document.querySelectorAll(`.recipe[data-id="${id}"] .cost-val`).forEach(el => el.textContent = peso(recipeCost(id, data.items, data.ingredients)));
   const sub = document.querySelector(`.recipe[data-id="${id}"] summary .sub`);
   if (sub) sub.innerHTML = recipeSub(data.recipes.find(r => r.id === id)); // markup moves with the cost
+  document.querySelectorAll(`.recipe[data-id="${id}"] .ing-cost`).forEach(el => {
+    const l = data.items.find(it => it.recipe_id === id && it.ingredient_id === el.dataset.ing), i = data.ingredients.find(x => x.id === el.dataset.ing);
+    if (l && i) el.textContent = lineCost(l.qty, i);
+  });
 };
 
 // fixed price vs. market price by weight
@@ -2404,7 +2579,7 @@ recipesEl.addEventListener('change', async e => {
   try {
     await api(`recipes?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ pricing: sel.value }), headers: { ...headers, Prefer: 'return=minimal' } });
     data.recipes.find(r => r.id === id).pricing = sel.value;
-    note.className = 'saved'; note.textContent = '✓'; setTimeout(() => note.textContent = '', 1500);
+    note.className = 'saved'; note.textContent = 'Saved'; setTimeout(() => note.textContent = '', 1500);
     renderOrder(); renderRecipes();
   } catch { note.className = 'saved err'; note.textContent = '!'; showToast('Could not save that', true); }
 });
@@ -2417,7 +2592,7 @@ recipesEl.addEventListener('change', async e => {
     await api(`recipes?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ price: value }), headers: { ...headers, Prefer: 'return=minimal' } });
     const r = data.recipes.find(r => r.id === id);
     r.price = value;
-    note.className = 'saved'; note.textContent = '✓'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
+    note.className = 'saved'; note.textContent = 'Saved'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
     input.closest('.recipe').querySelector('summary .sub').innerHTML = recipeSub(r);
     renderOrder();
   } catch { note.className = 'saved err'; note.textContent = '!'; note.title = 'Not saved'; showToast('Could not save that price', true); }
@@ -2450,7 +2625,7 @@ recipesEl.addEventListener('change', async e => {
   try {
     await api(lineUrl(r, i), { method: 'PATCH', body: JSON.stringify({ qty: value }), headers: { ...headers, Prefer: 'return=minimal' } });
     data.items.find(it => it.recipe_id === r && it.ingredient_id === i).qty = value;
-    note.className = 'saved'; note.textContent = '✓'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
+    note.className = 'saved'; note.textContent = 'Saved'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
     renderMeals(); renderOrder(); updateCost(r);
   } catch (err) { note.className = 'saved err'; note.textContent = '!'; note.title = 'Not saved'; showToast('Could not save that amount', true); }
 });
@@ -2816,7 +2991,7 @@ function swipe(container, selector, dir, action) {
   container.addEventListener('pointercancel', reset);
 }
 swipe(billsEl, '.bill', -1, el => openPay(Number(el.dataset.table)));
-swipe(document.getElementById('stock'), '.inv-row', 1, el => openBuy(el.dataset.id));
+swipe(document.getElementById('stock'), '.inv-row[data-id]', 1, el => openBuy(el.dataset.id));
 
 // --- command palette: ⌘K / Ctrl+K or the Search button ---
 const palette = document.getElementById('palette'), palQ = document.getElementById('palette-q'), palList = document.getElementById('palette-list');
