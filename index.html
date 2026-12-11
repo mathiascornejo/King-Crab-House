@@ -583,6 +583,17 @@
   .table-bill { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--sep); font-size:15px; }
   /* D37: last few portions */
   .only-left { color:var(--red-text); font-weight:600; }
+  /* D83: notes and coins under their own subheads */
+  .cash-head { margin:16px 0 6px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--label2); }
+  /* D84: the counted total stays in view while counting (the pop-up itself scrolls) */
+  #close-day .sheet-body { overflow:visible; }
+  .count-total { position:sticky; bottom:0; background:var(--bg); padding:4px 0 8px; margin-top:12px; }
+  .sheet-head { z-index:1; } /* list rows are position:relative and used to paint over the pinned header */
+  /* D82: expected and counted side by side */
+  .close-compare { display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; margin:10px 0 0; }
+  .close-compare > div { display:flex; flex-direction:column; }
+  .close-compare .big { font:800 28px/1.15 var(--font); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .close-compare .result { grid-column:1 / -1; margin:4px 0 0; font-weight:700; font-size:17px; }
   /* F14: Add items beside Take payment */
   .bill-actions { display:flex; gap:8px; margin:0 0 16px; }
   .bill-actions .btn { height:44px; margin:0; font-size:16px; }
@@ -811,12 +822,13 @@
       <h2>1 · Today's money</h2>
       <div class="breakdown" id="close-day-summary"></div>
       <h2>2 · Count the cash drawer</h2>
-      <p class="footnote" style="margin-top:0">Sales cash only, not your starting float.</p>
-      <ul class="list" id="cash-count"></ul>
-      <ul class="list">
-        <li><label for="close-counted"><strong>Cash counted</strong></label><span class="editor"><span class="peso">₱</span><input id="close-counted" name="counted" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" aria-describedby="close-day-diff"></span></li>
-      </ul>
-      <p class="buy-preview" id="close-day-diff" aria-live="polite"></p>
+      <div id="cash-count"></div>
+      <div class="count-total">
+        <ul class="list">
+          <li><label for="close-counted"><strong>Cash counted</strong></label><span class="editor"><span class="peso">₱</span><input id="close-counted" name="counted" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" aria-describedby="close-day-diff"></span></li>
+        </ul>
+        <div class="close-compare" id="close-day-diff" aria-live="polite"></div>
+      </div>
       <h2>3 · Save</h2>
       <button type="submit" class="btn wide">Save and close the day</button>
     </div>
@@ -854,6 +866,7 @@
 <div popover class="help" id="help-cover"><strong>Days of cover</strong>Each square is a day from tomorrow, filled while the stock lasts at the usual pace. If a row ends on an underlined day, order now: deliveries take about 2 days.</div>
 <div popover class="help" id="help-breakeven"><strong>Break-even sales</strong>How much you need to sell this month to pay for all the month's expenses and stock losses. Anything above it is profit.</div>
 <div popover class="help" id="help-avgprice"><strong>Average price paid</strong>What you've paid per kg, litre or piece, averaged over the stock you have now. Old and new deliveries are mixed.</div>
+<div popover class="help" id="help-float"><strong>Starting float</strong>The change you put in the drawer before opening. Count everything in the drawer; the float is taken off before it's compared with the cash expected.</div>
 <div popover class="help" id="help-lowlevel"><strong>Low-stock level</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
 <div class="login" id="login" hidden>
   <form id="login-form">
@@ -1162,8 +1175,10 @@ function renderProfit() {
       <div class="stat"><span class="stat-label">Money left after ingredients${q('profit')}</span><span class="stat-val ${cls(today.profit)}" data-k="profit">${peso(today.profit)}</span><span class="stat-sub">${today.sales ? `keeps ${Math.round(today.profit / today.sales * 100)}% of sales` : '—'}</span></div>
       <div class="stat"><span class="stat-label">Running low</span><span class="stat-val ${low ? 'loss' : ''}" data-k="low" data-anim="pulse" data-v="${low}">${low} ${low === 1 ? 'item' : 'items'}</span><span class="stat-sub">${low ? 'see the list below' : 'nothing to buy'}</span></div>
     </div>
-    ${c ? `<p class="closed-note${justClosed ? ' reveal' : ''}"><span style="--i:0">Closed at ${new Date(c.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}:</span> <span style="--i:1">counted ${peso(c.counted_cash)}</span> <span style="--i:2">vs expected ${peso(c.expected_cash)}</span> <span style="--i:3">— <span class="diff ${Number(c.difference) === 0 ? 'gain' : c.difference < 0 ? 'loss' : 'gain'}">${Number(c.difference) === 0 ? 'balanced' : `${c.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(c.difference))}`}</span>.</span></p>` : ''}
-    <button type="button" class="btn wide" id="open-close-day">${icon('cash')}${c ? 'Close the day again' : 'Close the day'}</button>`;
+    ${c ? `<p class="closed-note${justClosed ? ' reveal' : ''}"><span style="--i:0">Closed at ${new Date(c.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}:</span> <span style="--i:1">counted ${peso(c.counted_cash)}</span> <span style="--i:2">vs expected ${peso(c.expected_cash)}</span> <span style="--i:3">— <span class="diff ${Number(c.difference) === 0 ? 'gain' : c.difference < 0 ? 'loss' : ''}">${Number(c.difference) === 0 ? 'balanced' : `${c.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(c.difference))}`}</span>.</span></p>
+    <button type="button" class="link-btn" id="share-closing">Share the closing</button>` : ''}
+    <button type="button" class="btn wide${c ? ' quiet' : ''}" id="open-close-day">${icon('cash')}${c ? 'Close the day again' : 'Close the day'}</button>`;
+  renderProfit.today = today;
   countUp(document.getElementById('sales-now'), today.sales);
   justClosed = false;
   // below the crab/platters/drinks tiles
@@ -1263,7 +1278,18 @@ function dishesHtml() {
   </table></div>`;
 }
 const closeDlg = document.getElementById('close-day'), closeForm = document.getElementById('close-day-form');
-document.getElementById('profit').addEventListener('click', e => { if (e.target.closest('#open-close-day')) openCloseDay(); });
+document.getElementById('profit').addEventListener('click', e => {
+  if (e.target.closest('#open-close-day')) openCloseDay();
+  if (e.target.closest('#share-closing')) shareText(closingText());
+});
+// F46: the day's closing as plain text
+function closingText() {
+  const c = data.takings.closing, s = takingsSummary(), t = renderProfit.today, d = Number(c.difference);
+  return `King Crab House · ${new Date(c.created_at).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}
+Sales ${peso(t.sales)} (${t.orders} ${t.orders === 1 ? 'order' : 'orders'})
+Cash ${peso(s.cash)} · GCash ${peso(s.gcash)} · Card ${peso(s.card)}
+Counted ${peso(c.counted_cash)} vs expected ${peso(c.expected_cash)}: ${d === 0 ? 'balanced' : `${d < 0 ? 'short' : 'over'} ${peso(Math.abs(d))}`}`;
+}
 // Philippine money, drawn in its own colours (New Generation notes; ₱20 comes as both note and coin)
 const CASH = [
   { v: 1000, kind: 'bill', c: '#3d6db3', t: '#fff' }, { v: 500, kind: 'bill', c: '#e8b928', t: '#3a2a00' },
@@ -1273,20 +1299,37 @@ const CASH = [
   { v: 1, kind: 'coin', c: '#c4c6c8' }, { v: 0.25, kind: 'coin', c: '#d2a84a' },
 ];
 const cashName = d => `${d.v < 1 ? '25¢' : peso(d.v).replace(/\.00$/, '')} ${d.kind === 'bill' ? 'bills' : 'coins'}`;
+// F44: today's drawer count stays on this device until the day is saved
+const DRAWER = 'drawer-count';
+function saveDrawer() {
+  localStorage.setItem(DRAWER, JSON.stringify({ day: dayKey(Date.now()), n: CASH.map((_, k) => document.getElementById(`cash-${k}`).value), counted: closeForm.counted.value }));
+}
 function openCloseDay() {
-  const s = takingsSummary();
+  const s = takingsSummary(), open = openBills(data.orders, data.recipes), owed = open.reduce((t, b) => t + b.total, 0);
   document.getElementById('close-day-summary').innerHTML = `<div><span>Cash sales</span><span>${peso(s.cash)}</span></div>
     <div><span>GCash</span><span>${peso(s.gcash)}</span></div><div><span>Card</span><span>${peso(s.card)}</span></div>
-    <div class="grand"><span>Cash that should be in the drawer</span><span>${peso(s.cash)}</span></div>`;
-  document.getElementById('cash-count').innerHTML = CASH.map((d, k) => `<li class="denom">
+    <div class="grand"><span>Cash that should be in the drawer</span><span>${peso(s.cash)}</span></div>
+    ${open.length ? `<div class="loss"><span>${open.length === 1 ? `Table ${open[0].table_no} is` : `Tables ${open.map(b => b.table_no).join(', ')} are`} still open, not paid yet</span><span>${peso(owed)}</span></div>` : ''}`;
+  const row = (d, k) => `<li class="denom">
     ${d.kind === 'bill' ? `<span class="note-pic" style="background:${d.c};color:${d.t}" aria-hidden="true">${d.v}</span>`
       : `<span class="coin-pic" style="background:${d.c};${d.ring ? `box-shadow:inset 0 0 0 5px ${d.ring}` : ''}" aria-hidden="true">${d.v < 1 ? '25¢' : d.v}</span>`}
     <label for="cash-${k}">${cashName(d)}</label>
     <span class="editor"><button type="button" class="step" data-cash="${k}" data-dir="-1" aria-label="One fewer ${cashName(d)}">−</button>
-      <input id="cash-${k}" data-cash-n="${k}" type="number" min="0" step="1" inputmode="numeric" value="0">
+      <input id="cash-${k}" data-cash-n="${k}" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
       <button type="button" class="step" data-cash="${k}" data-dir="1" aria-label="One more ${cashName(d)}">+</button></span>
-    <span class="cash-sub" id="cash-sub-${k}">₱0</span></li>`).join('');
-  closeForm.reset(); updateCloseDiff();
+    <span class="cash-sub" id="cash-sub-${k}">₱0</span></li>`;
+  const kind = t => CASH.map((d, k) => d.kind === t ? row(d, k) : '').join('');
+  document.getElementById('cash-count').innerHTML = `<ul class="list"><li><label for="close-float">Starting float${q('float')}</label>
+    <span class="editor"><span class="peso">₱</span><input id="close-float" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="${esc(localStorage.getItem('float') || '')}"></span></li></ul>
+    <h3 class="cash-head">Notes</h3><ul class="list">${kind('bill')}</ul><h3 class="cash-head">Coins</h3><ul class="list">${kind('coin')}</ul>`;
+  closeForm.reset();
+  const kept = JSON.parse(localStorage.getItem(DRAWER) || 'null');
+  if (kept?.day === dayKey(Date.now())) {
+    CASH.forEach((_, k) => document.getElementById(`cash-${k}`).value = kept.n[k] || '');
+    if (kept.n.some(Boolean)) sumCash();
+    closeForm.counted.value = kept.counted;
+  }
+  updateCloseDiff();
   closeDlg.showModal(); document.getElementById('cash-0').focus();
 }
 // the drawer count fills "Cash counted"; typing a total there yourself still works
@@ -1306,22 +1349,31 @@ document.getElementById('cash-count').addEventListener('click', e => {
   input.value = Math.max(0, (Number(input.value) || 0) + Number(b.dataset.dir));
   sumCash();
 });
-document.getElementById('cash-count').addEventListener('input', sumCash);
+document.getElementById('cash-count').addEventListener('input', e => {
+  if (e.target.id !== 'close-float') return sumCash();
+  localStorage.setItem('float', e.target.value); updateCloseDiff();
+});
+const drawerFloat = () => Number(document.getElementById('close-float')?.value) || 0;
+// Expected and counted side by side; the float comes off the count first. Over shows in ink, green is kept for balanced.
 function updateCloseDiff() {
-  const expected = takingsSummary().cash, v = closeForm.counted.value, diff = Number(v) - expected;
-  document.getElementById('close-day-diff').innerHTML = v === '' ? 'Count the cash in the drawer (sales only, without your starting float).'
-    : Math.abs(diff) < 0.005 ? '<strong>Balanced.</strong>' : `<span class="${diff < 0 ? 'loss' : 'gain'}"><strong>${diff < 0 ? 'Short' : 'Over'} by ${peso(Math.abs(diff))}</strong></span>`;
+  const expected = takingsSummary().cash, v = closeForm.counted.value, flt = drawerFloat(), counted = Number(v) - flt, diff = counted - expected;
+  const result = v === '' ? '<p class="result">Count all the cash in the drawer.</p>'
+    : Math.abs(diff) < 0.005 ? '<p class="result gain">Balanced</p>' : `<p class="result${diff < 0 ? ' loss' : ''}">${diff < 0 ? 'Short' : 'Over'} by ${peso(Math.abs(diff))}</p>`;
+  document.getElementById('close-day-diff').innerHTML = `<div><span class="stat-label">Expected</span><span class="big">${peso(expected)}</span></div>
+    <div><span class="stat-label">Counted</span><span class="big">${v === '' ? '—' : peso(counted)}</span>${flt && v !== '' ? `<span class="stat-label">less ${peso(flt)} float</span>` : ''}</div>${result}`;
+  saveDrawer();
 }
 closeForm.counted.addEventListener('input', updateCloseDiff);
 closeDlg.querySelector('.cancel').addEventListener('click', () => closeDlg.close());
 closeDlg.addEventListener('click', e => { if (e.target === closeDlg) closeDlg.close(); });
 closeForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const counted = Number(closeForm.counted.value);
-  if (closeForm.counted.value === '' || !(counted >= 0)) return showToast('Enter the cash counted', true);
+  const counted = Number(closeForm.counted.value) - drawerFloat();
+  if (closeForm.counted.value === '' || !(Number(closeForm.counted.value) >= 0)) return showToast('Enter the cash counted', true);
+  if (counted < 0) return showToast('The count is less than the starting float', true);
   try {
     const r = await api('rpc/close_day', { method: 'POST', body: JSON.stringify({ counted_cash: counted }) });
-    closeDlg.close(); justClosed = true;
+    closeDlg.close(); justClosed = true; localStorage.removeItem(DRAWER);
     done(Number(r.difference) === 0 ? 'Day closed · cash balanced' : `Day closed · ${r.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(r.difference))}`);
     await load();
   } catch { showToast('Could not close the day', true); }
@@ -1692,6 +1744,11 @@ function done(msg) {
   doneEl.showPopover(); // top layer, so it shows over the receipt too
   navigator.vibrate?.(40);
   clearTimeout(done.t); done.t = setTimeout(() => doneEl.hidePopover(), 1600);
+}
+// F33, F46: phones get the share sheet; computers copy the text
+async function shareText(text) {
+  if (navigator.share && phone()) { try { await navigator.share({ text }); } catch {} return; }
+  try { await navigator.clipboard.writeText(text); showToast('Copied'); } catch { showToast('Could not copy', true); }
 }
 // undo: optional function; adds an Undo button and keeps the toast up 5 s
 function showToast(msg, err, undo) {

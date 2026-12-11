@@ -298,10 +298,10 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F40 | 5 | 6 | 4 | 5 | 5.00 | Skipped: overlaps F37, which scored higher (5.50) | The per-dish forecast exists inside forecastBuy, but tiles get busier and it repeats F37. Flag: overlaps F37. |
 | F41 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | History is one long list by day; jumping there is a minor convenience. |
 | F42 | 6 | 10 | 6 | 7 | 7.25 | To build | Real bug: renderProfit rebuilds the See more block without 'open'. One attribute fixes it. |
-| F43 | 7 | 9 | 6 | 7 | 7.25 | To build | Closing with tables still open gives a wrong drawer result; openBills is already in memory. |
-| F44 | 5 | 8 | 5 | 5 | 5.75 | To build | Tapping outside the pop-up wipes an 11-row count; localStorage keeps it. |
-| F45 | 7 | 8 | 5 | 7 | 6.75 | To build | Today the float must come out before counting; a remembered float box removes daily mental math. |
-| F46 | 5 | 9 | 5 | 5 | 6.00 | To build | Easy share of the closing; useful if someone else checks the books. |
+| F43 | 7 | 9 | 6 | 7 | 7.25 | Built | Closing with tables still open gives a wrong drawer result; openBills is already in memory. |
+| F44 | 5 | 8 | 5 | 5 | 5.75 | Built | Tapping outside the pop-up wipes an 11-row count; localStorage keeps it. |
+| F45 | 7 | 8 | 5 | 7 | 6.75 | Built | Today the float must come out before counting; a remembered float box removes daily mental math. |
+| F46 | 5 | 9 | 5 | 5 | 6.00 | Built | Easy share of the closing; useful if someone else checks the books. |
 | F47 | 7 | 5 | 5 | 7 | 6.00 | To build | Drawer payouts for ice or gas make closings look short; needs a column, a close_day change and UI. |
 | F48 | 6 | 9 | 5 | 6 | 6.50 | To build | Daily repeat buys; the last purchase is already fetched for Recent purchases. |
 | F49 | 6 | 9 | 6 | 6 | 6.75 | To build | A typo poisons the average price and every dish cost; the preview already works out the unit price. |
@@ -383,8 +383,8 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D25 | 3 | 10 | 5 | 3 | 5.25 | To build | Tiles that move break muscle memory; low ones are already red. |
 | D26 | 3 | 9 | 7 | 4 | 5.75 | To build | A quick picture of the week in the Swiss style; small render change. |
 | D27 | 2 | 9 | 6 | 3 | 5.00 | To build | Three rows already show the split; a bar adds little. |
-| D28 | 2 | 10 | 7 | 5 | 6.00 | To build | Shows the day is done while keeping redo possible; the quiet button style exists. |
-| D29 | 3 | 10 | 6 | 5 | 6.00 | To build | Over is a mistake too, and green reads as good. Two class changes. |
+| D28 | 2 | 10 | 7 | 5 | 6.00 | Built | Shows the day is done while keeping redo possible; the quiet button style exists. |
+| D29 | 3 | 10 | 6 | 5 | 6.00 | Built | Over is a mistake too, and green reads as good. Two class changes. |
 | D30 | 1 | 9 | 5 | 2 | 4.25 | Not built: average under 5 | Showing the forecast beside the box biases the estimate that the forecast-vs-estimate report measures. |
 | D31 | 3 | 9 | 6 | 5 | 5.75 | To build | Sideways-scrolling tables are awkward on phones; drop Cost and Sales on narrow screens. |
 | D32 | 2 | 10 | 6 | 3 | 5.25 | To build | The icons exist; they help scanning a little. |
@@ -437,10 +437,10 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D79 | 4 | 10 | 6 | 5 | 6.25 | To build | A dish with no ingredients shows 0 portions and can't be ordered; flags setup gaps. |
 | D80 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | Decorative. |
 | D81 | 2 | 10 | 6 | 3 | 5.25 | Skipped: overlaps F45, which scored higher (6.75) | Follows the no-footnotes rule, but F45's float box would remove the line entirely. Flag: superseded by F45. |
-| D82 | 5 | 9 | 7 | 6 | 6.75 | To build | The key comparison of the day reads at a glance. |
-| D83 | 2 | 10 | 6 | 3 | 5.25 | To build | The pictures already show notes versus coins. |
-| D84 | 5 | 8 | 7 | 6 | 6.50 | To build | Eleven rows push the total off screen; a pinned total keeps it in view. |
-| D85 | 4 | 10 | 6 | 5 | 6.25 | To build | Saves a delete in 11 boxes every night; an empty box already counts as 0. |
+| D82 | 5 | 9 | 7 | 6 | 6.75 | Built | The key comparison of the day reads at a glance. |
+| D83 | 2 | 10 | 6 | 3 | 5.25 | Built | The pictures already show notes versus coins. |
+| D84 | 5 | 8 | 7 | 6 | 6.50 | Built | Eleven rows push the total off screen; a pinned total keeps it in view. |
+| D85 | 4 | 10 | 6 | 5 | 6.25 | Built | Saves a delete in 11 boxes every night; an empty box already counts as 0. |
 | D86 | 4 | 10 | 7 | 6 | 6.75 | To build | Net profit is the number the owner looks for; it sits at the bottom now. |
 | D87 | 2 | 9 | 6 | 4 | 5.25 | To build | Clarifies the month, but folded sections are remembered by title text and would reset monthly. |
 | D88 | 3 | 10 | 7 | 5 | 6.25 | To build | Shows progress toward break-even at a glance. |
