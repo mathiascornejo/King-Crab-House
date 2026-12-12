@@ -699,6 +699,25 @@
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .history li[data-bill] { cursor:pointer; }
   .history .day-sum span + span::before { content:" · "; }
+  /* Reports */
+  #report-download { margin-top:0; } #repeat-expenses { margin-top:12px; }
+  @media (max-width:500px) { #month-presets { width:100%; } #month-presets .chip { flex:1; } #report-month, #report-download { flex:1 1 100%; width:100%; } } /* D93 */
+  #pnl-net .stat { padding:0 0 12px; } #pnl-net .stat-val { font-size:40px; } /* D86 */
+  #pnl.cmp > div { display:grid; grid-template-columns:1fr auto auto; align-items:baseline; } /* F79 */
+  #pnl .delta, #pnl .cols { font-size:12px; font-weight:500; color:var(--label2); text-align:right; padding-left:12px; white-space:nowrap; }
+  #pnl .pnl-cols .cols { text-transform:uppercase; }
+  #pnl.cmp > div > span:last-child { min-width:7.5em; }
+  .be-bar { display:block; height:4px; background:var(--fill); margin-top:8px; } .be-bar i { display:block; height:100%; background:var(--label); } /* D88 */
+  #reports .detail { overflow-x:auto; } #reports .detail tfoot td { font-weight:700; border-top:1px solid var(--label); }
+  #reports .detail.held { margin-top:16px; } /* F84 */
+  .svc-split label { display:flex; align-items:center; gap:8px; } .svc-split .field { width:64px; height:36px; text-align:center; } /* F88 */
+  .chart-note { margin:0 0 8px; font-size:14px; color:var(--label2); } /* F83 */
+  .days-chart { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; height:140px; margin-bottom:24px; border-bottom:1px solid var(--label); }
+  .days-chart span { position:relative; display:flex; flex-direction:column; justify-content:flex-end; }
+  .days-chart i { display:block; background:var(--label); } .days-chart i.best { background:var(--red); }
+  .days-chart b { position:absolute; top:100%; left:50%; transform:translateX(-50%); padding-top:4px; font-size:11px; font-weight:500; color:var(--label2); }
+  .heat th:first-child { position:sticky; left:0; z-index:1; background:var(--bg); } /* D89 */
+  .cal-days i.we:not(.f, .p) { background:rgba(58,20,0,.13); } .cal-head .cal-days span.we { background:var(--fill); } /* D91 */
   @media (max-width:500px) { .history .day-sum { display:flex; flex-direction:column; align-items:flex-end; line-height:1.3; } .history .day-sum span + span::before { content:none; } }
   .history .when .link-btn { font-size:13px; padding:0; margin-top:2px; min-height:0; } /* the whole row is the tap target */
   @media (max-width:500px) { /* a purchase on two lines: name, then amounts; pencil on the right */
@@ -811,12 +830,20 @@
 
   <section id="reports" hidden>
     <div class="report-head"><span id="month-presets" role="group" aria-label="Quick months" style="display:flex;gap:8px;flex-wrap:wrap"></span>
-      <label for="report-month" style="font-weight:600">Other month</label>
-      <input class="field" id="report-month" type="month" aria-label="Report month"></div>
+      <label for="report-month" style="font-weight:600">Pick a month</label>
+      <input class="field" id="report-month" type="month" aria-label="Report month">
+      <button type="button" class="btn quiet" id="report-download">Download</button></div>
     <div id="kpis"></div>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg>Profit &amp; loss</h2>
+    <h2 data-month-title="Profit &amp; loss"><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg>Profit &amp; loss</h2>
+    <div id="pnl-net"></div>
     <div class="breakdown" id="pnl"><div><span>Loading…</span></div></div>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Expenses</h2>
+    <h2 data-month-title="Takings"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Takings</h2>
+    <div id="takings"></div>
+    <h2 data-month-title="Sales by day"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Sales by day</h2>
+    <div id="sales-days"></div>
+    <h2 data-month-title="Dishes"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>Dishes</h2>
+    <div id="dishes"></div>
+    <h2 data-month-title="Expenses"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Expenses</h2>
     <form class="form" id="expense-add" novalidate>
       <input class="field" name="date" type="date" aria-label="Date">
       <select class="field" name="category" aria-label="Category">
@@ -826,9 +853,18 @@
       <input class="field grow" name="note" type="text" maxlength="120" placeholder="Note (optional)" aria-label="Note">
       <button class="btn" type="submit">Add</button>
     </form>
+    <button type="button" class="btn quiet" id="repeat-expenses">Repeat last month</button>
     <ul class="list" id="expense-list" style="margin-top:12px"></ul>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-waste"/></svg>Stock losses (waste report)</h2>
+    <h2 data-month-title="Cash closings"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash closings</h2>
+    <div id="closings"></div>
+    <h2 data-month-title="Voids"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Voids</h2>
+    <div id="voids"></div>
+    <h2 data-month-title="Senior/PWD discounts"><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Senior/PWD discounts</h2>
+    <div id="discounts"></div>
+    <h2 data-month-title="Stock losses (waste report)" data-fold="Stock losses"><svg class="ic" aria-hidden="true"><use href="#i-waste"/></svg>Stock losses (waste report)</h2>
     <div id="losses"></div>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Ingredient prices · last purchase vs 30 days before</h2>
+    <div id="price-changes"></div>
     <h2><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Busiest hours · last 30 days</h2>
     <div id="heatmap"></div>
   </section>
@@ -1121,7 +1157,7 @@ new MutationObserver(() => {
 // Folding: a section title hides what follows it, up to the next title (or a block holding titles of its own).
 // Titles marked data-nofold always stay open. Remembered on this device by tab + title, so a folded section stays folded after reloads and redraws.
 const folded = new Set(JSON.parse(localStorage.getItem('folded') || '[]'));
-const foldKey = h => `${h.closest('section')?.id}:${(h.querySelector('.ic')?.nextSibling || h).textContent.replace(/\(.*?\)/g, '').replace(/[\d₱,.]+/g, '').replace(/\s+/g, ' ').trim()}`;
+const foldKey = h => `${h.closest('section')?.id}:${h.dataset.fold || h.dataset.monthTitle || (h.querySelector('.ic')?.nextSibling || h).textContent.replace(/\(.*?\)/g, '').replace(/[\d₱,.]+/g, '').replace(/\s+/g, ' ').trim()}`;
 function setupFolds() {
   for (const h of document.querySelectorAll('main section h2:not([data-nofold])')) {
     let b = h.querySelector('.fold');
@@ -1133,7 +1169,9 @@ function setupFolds() {
       after ? after.after(b) : h.append(b);
     }
     const shut = folded.has(foldKey(h)), name = (h.querySelector('.ic')?.nextSibling || h).textContent.trim();
-    if (b.getAttribute('aria-expanded') !== String(!shut)) { b.setAttribute('aria-expanded', !shut); b.setAttribute('aria-label', `${shut ? 'Show' : 'Hide'} ${name}`); }
+    const label = `${shut ? 'Show' : 'Hide'} ${name}`; // the name can change (D87: Reports titles name the month)
+    if (b.getAttribute('aria-expanded') !== String(!shut)) b.setAttribute('aria-expanded', !shut);
+    if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
     for (let el = h.nextElementSibling; el && el.tagName !== 'H2' && !el.querySelector('h2'); el = el.nextElementSibling) el.classList.toggle('folded', shut);
   }
 }
@@ -2174,7 +2212,7 @@ document.getElementById('history-list').addEventListener('click', async e => {
 // a person's name for History and Reports, from the Staff list (owner only); "You" or "Staff" when it can't be had
 let staffNames = null;
 async function whoName(id) {
-  if (!id) return 'Unknown';
+  if (!id) return '—'; // older records don't say who
   if (id === userId) return 'You';
   staffNames ??= await staffApi({ action: 'list' }).then(r => Object.fromEntries(r.users.map(u => [u.id, u.name]))).catch(() => ({}));
   return staffNames[id] || 'Staff';
@@ -2780,18 +2818,36 @@ const EXPENSE_NAMES = { rent: 'Rent', wages: 'Wages', gas: 'Gas / LPG', electric
 const monthsAgo = k => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - k); return d.toLocaleDateString('en-CA').slice(0, 7); };
 const presetsEl = document.getElementById('month-presets');
 presetsEl.addEventListener('click', e => { const b = e.target.closest('[data-month]'); if (b) { monthEl.value = b.dataset.month; loadReport(); } });
+let monthData = null, lastExtras = null; // the month's bills etc., kept for Download and for drawing once the page data is in
 async function loadReport() {
   presetsEl.innerHTML = [['This month', 0], ['Last month', 1], ['2 months ago', 2]].map(([t, k]) =>
     `<button type="button" class="chip" data-month="${monthsAgo(k)}" aria-pressed="${monthEl.value === monthsAgo(k)}">${t}</button>`).join('');
   const month = `${monthEl.value || todayISO().slice(0, 7)}-01`, end = new Date(month); end.setMonth(end.getMonth() + 1);
   const next = end.toLocaleDateString('en-CA');
+  // timestamps are compared from local midnight; the month box is a calendar month here
+  const m0 = new Date(`${month}T00:00`), m1 = new Date(`${next}T00:00`), from = m0.toISOString(), to = m1.toISOString();
+  const pm = new Date(m0); pm.setMonth(pm.getMonth() - 1);
+  // D87: month-wide section titles name the month
+  const label = m0.toLocaleDateString([], { month: 'short', year: 'numeric' });
+  for (const h of document.querySelectorAll('#reports h2[data-month-title]')) h.querySelector('.ic').nextSibling.nodeValue = `${h.dataset.monthTitle} · ${label}`;
+  setupFolds();
   try {
-    const [r, exps] = await Promise.all([
+    const none = () => null;
+    const [r, exps, prev, bills, voids, closings, orders, buys] = await Promise.all([
       api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month }) }),
       api(`expenses?select=*&spent_on=gte.${month}&spent_on=lt.${next}&order=spent_on.desc`),
+      api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month: pm.toLocaleDateString('en-CA') }) }).catch(none),
+      api(`bills?select=id,table_no,guests,seniors,gross,vat_removed,discount,service_charge,total,closed_at,payments(method,amount)&closed_at=gte.${from}&closed_at=lt.${to}&order=closed_at`).catch(none),
+      api(`voids?select=*&created_at=gte.${from}&created_at=lt.${to}&order=created_at.desc`).catch(none),
+      api(`day_closings?select=day,expected_cash,counted_cash,difference&day=gte.${month}&day=lt.${next}&order=day.desc`).catch(none),
+      api(`orders?select=order_items(recipe_id,qty,price),order_item_costs(recipe_id,unit_cost)&created_at=gte.${from}&created_at=lt.${to}&limit=10000`).catch(none),
+      api(`purchases?select=ingredient_id,qty,total_cost,created_at&created_at=gte.${new Date(Date.now() - 90 * 864e5).toISOString()}&order=created_at.desc`).catch(none),
     ]);
-    lastReport = r;
+    lastReport = r; prevReport = prev;
+    monthData = { month, from, to, bills };
     renderReport(r, exps);
+    lastExtras = { month, m0, bills, voids, closings, orders, buys };
+    if (data) renderMonthExtras(lastExtras);
   } catch { document.getElementById('pnl').innerHTML = '<div><span>Could not load the report.</span></div>'; }
   if (data) renderHeatmap();
 }
@@ -2799,6 +2855,7 @@ async function loadReport() {
 function renderReportData() {
   if (!data || document.getElementById('reports').hidden) return;
   if (lastReport) renderKpis(lastReport);
+  if (lastExtras) renderMonthExtras(lastExtras);
   renderHeatmap();
 }
 // shortcut: one supplier lead time for every ingredient; add a per-ingredient lead time if suppliers differ
@@ -2812,7 +2869,7 @@ const coverNow = () => daysOfCover(data.ingredients, weekForecast(data.orders, m
 const pct = n => `${Math.round(n * 100)}%`;
 // Capstone KPIs: crab spoilage and loss per crab sold (selected month), days of cover (now)
 function renderKpis(r) {
-  const crab = r.batch?.[0], stat = (label, val, sub) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-val">${val}</span><span class="stat-sub">${sub}</span></div>`;
+  const crab = r.batch?.[0], stat = (label, val, sub, extra = '') => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-val">${val}</span><span class="stat-sub">${sub}</span>${extra}</div>`;
   const cover = coverNow(), due = cover.filter(i => i.reorder);
   // forecast vs guesswork: the batch-tracked ingredient (crab) first, then the rest
   const fe = forecastError(r.forecasts || []).sort((a, b) => (b.ingredient_id === crab?.ingredient_id) - (a.ingredient_id === crab?.ingredient_id) || b.model?.days - a.model?.days);
@@ -2827,13 +2884,19 @@ function renderKpis(r) {
         + stat(`Loss per ${esc(crab.ingredient.toLowerCase())} sold`, Number(crab.sold) ? peso(crab.dead_value / crab.sold) : '—', `${fmt(crab.sold)} sold`) : ''}
       ${stat('Reorder now', due.length, `under ${LEAD_DAYS + 1} days left`)}
       ${'collected' in r ? stat(`Break-even sales${q('breakeven')}`, !Number(r.expense_total) ? '—' : breakEven === null ? '—' : peso(breakEven),
-        !Number(r.expense_total) ? 'add expenses below' : breakEven === null ? 'no sales yet' : `${pct(Math.min(collected / breakEven, 9.99))} reached`) : ''}
+        !Number(r.expense_total) ? 'add expenses below' : breakEven === null ? 'no sales yet' : `${pct(Math.min(collected / breakEven, 9.99))} reached`,
+        // D88: a thin bar up to the share reached
+        Number(r.expense_total) && breakEven ? `<span class="be-bar" aria-hidden="true"><i style="width:${Math.min(100, collected / breakEven * 100).toFixed(1)}%"></i></span>` : '') : ''}
       ${fe[0] ? stat(`Forecast error · ${esc(fe[0].ingredient)}`, off(fe[0].model), `you ${off(fe[0].staff)} · target ±15%`) : ''}
     </div>
     ${fe.length ? `<h2>${icon('reports')}Forecast vs your estimate · this month</h2><ul class="list shopping">${fe.map(g => `<li><span>${esc(g.ingredient)}<span class="line-sub" style="display:block">Forecast ${lean(g.model) || 'not saved'}${g.staff ? ` · you ${lean(g.staff)}` : ' · no estimates yet'}</span></span>
       <span class="buy-qty${g.model && g.staff ? (g.model.avg <= g.staff.avg ? ' gain' : ' loss') : ''}">${off(g.model)} vs ${off(g.staff)}</span></li>`).join('')}</ul>` : ''}
-    ${cover.length ? `<h2>${icon('calendar')}Days of cover · now${q('cover')}</h2>${calendarStrip(cover.slice(0, 8))}` : ''}`;
+    ${cover.length ? `<h2>${icon('calendar')}Days of cover · now${q('cover')}</h2>${calendarStrip(coverAll ? cover : cover.slice(0, 8))}
+      ${cover.length > 8 && !coverAll ? `<button type="button" class="link-btn" id="cover-all">Show all ${cover.length}</button>` : ''}` : ''}`;
 }
+// F90: Days of cover lists the first 8 until Show all
+let coverAll = false;
+document.getElementById('kpis').addEventListener('click', e => { if (e.target.closest('#cover-all')) { coverAll = true; renderKpis(lastReport); } });
 // Days of cover as a two-week calendar: one square per day from tomorrow, filled while the stock lasts.
 // The first LEAD_DAYS + 1 days are underlined: a row that ends there needs ordering now.
 const CAL_DAYS = 14;
@@ -2841,12 +2904,12 @@ function calendarStrip(items) {
   const start = tomorrowDate(), day = k => { const d = new Date(start); d.setDate(d.getDate() + k); return d; };
   const days = c => c >= CAL_DAYS ? `${CAL_DAYS}+ days` : `${c < 10 ? fmt(Math.round(c * 10) / 10) : Math.round(c)} ${c === 1 ? 'day' : 'days'}`;
   const head = Array.from({ length: CAL_DAYS }, (_, k) => { const d = day(k);
-    return `<span class="${k <= LEAD_DAYS ? 'zone' : ''}">${d.toLocaleDateString([], { weekday: 'narrow' })}<b>${d.getDate()}</b></span>`; }).join('');
+    return `<span class="${k <= LEAD_DAYS ? 'zone' : ''}${d.getDay() % 6 ? '' : ' we'}">${d.toLocaleDateString([], { weekday: 'narrow' })}<b>${d.getDate()}</b></span>`; }).join('');
   const row = i => {
     const od = day(Math.floor(i.cover)), out = od.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
     const outShort = `${od.toLocaleDateString([], { weekday: 'short' })} ${od.getDate()}`;
-    const cells = Array.from({ length: CAL_DAYS }, (_, k) => { const f = Math.max(0, Math.min(1, i.cover - k));
-      return f >= 1 ? `<i class="f" style="--k:${k}"></i>` : f > 0 ? `<i class="p" style="--part:${f.toFixed(2)};--k:${k}"></i>` : '<i></i>'; }).join('');
+    const cells = Array.from({ length: CAL_DAYS }, (_, k) => { const f = Math.max(0, Math.min(1, i.cover - k)), we = day(k).getDay() % 6 ? '' : ' we';
+      return f >= 1 ? `<i class="f${we}" style="--k:${k}"></i>` : f > 0 ? `<i class="p${we}" style="--part:${f.toFixed(2)};--k:${k}"></i>` : `<i class="${we.trim()}"></i>`; }).join('');
     return `<div class="cal-row${i.reorder ? ' low' : ''}" role="listitem" aria-label="${esc(i.name)}: about ${days(i.cover)}${i.cover < CAL_DAYS ? `, runs out around ${out}` : ''}${i.reorder ? ', reorder now' : ''}">
       <span class="cal-name">${icon(ingIcon(i))}<span>${esc(i.name)}<small>${fmt(i.stock)} ${i.unit} · ~${fmt(i.perDay)}/day</small></span></span>
       <span class="cal-days" aria-hidden="true">${cells}</span>
@@ -2855,22 +2918,30 @@ function calendarStrip(items) {
   const fill = calFill; calFill = false;
   return `<div class="cal${fill ? ' fill' : ''}" role="list"><div class="cal-row cal-head" aria-hidden="true"><span></span><span class="cal-days">${head}</span><span></span></div>${items.map(row).join('')}</div>`;
 }
-let lastExps = [];
+let lastExps = [], prevReport = null;
+const netOf = r => Number(r.collected) - Number(r.ingredient_cost) - Number(r.loss_value) - Number(r.expense_total);
+const wholePeso = n => peso(n).replace(/\.\d\d$/, '');
 function renderReport(r, exps) {
   lastExps = exps;
   if (data) renderKpis(r);
-  const row =(label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
-  const net = Number(r.collected) - Number(r.ingredient_cost) - Number(r.loss_value) - Number(r.expense_total);
-  document.getElementById('pnl').innerHTML =
-    row(`Sales at menu prices · ${r.bills} ${r.bills === 1 ? 'bill' : 'bills'}`, peso(r.gross))
-    + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line') : '')
-    + row('Service charge', peso(r.service_charge), 'sub-line')
-    + row('Collected', peso(r.collected), 'grand')
-    + row('Ingredient cost of dishes sold', `−${peso(r.ingredient_cost)}`)
-    + row('Stock losses', `−${peso(r.loss_value)}`)
-    + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, `−${peso(v)}`, 'sub-line')).join('')
-    + row('Expenses', `−${peso(r.expense_total)}`)
-    + row('Net profit', `<span class="${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>`, 'net');
+  const p = prevReport, net = netOf(r);
+  // F79: each line's change from last month, in its own column; worked on the amount as shown, so costs going up show as −
+  const ch = (now, before) => !p ? '' : `<span class="delta">${Math.abs(now - before) < 0.005 ? 'same' : `${now > before ? '+' : '−'}${wholePeso(Math.abs(now - before))}`}</span>`;
+  const row = (label, val, cls = '', now, before) => `<div class="${cls}"><span>${label}</span>${p ? (now === undefined ? '<span></span>' : ch(Number(now), Number(before || 0))) : ''}<span>${val}</span></div>`;
+  // D86: net profit as the big number
+  document.getElementById('pnl-net').innerHTML = `<div class="stat hero"><span class="stat-label">Net profit</span><span class="stat-val ${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>${p ? `<span class="stat-sub">${ch(net, netOf(p)).replace(/<[^>]+>/g, '')} vs last month</span>` : ''}</div>`;
+  const pnl = document.getElementById('pnl');
+  pnl.classList.toggle('cmp', !!p);
+  pnl.innerHTML = (p ? row('', '<span class="cols">This month</span>', 'pnl-cols').replace('<span></span><span>', '<span class="cols">vs last month</span><span>') : '')
+    + row(`Sales at menu prices · ${r.bills} ${r.bills === 1 ? 'bill' : 'bills'}`, peso(r.gross), '', r.gross, p?.gross)
+    + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line', -r.discounts, -p?.discounts) : '')
+    + row('Service charge', peso(r.service_charge), 'sub-line', r.service_charge, p?.service_charge)
+    + row('Collected', peso(r.collected), 'grand', r.collected, p?.collected)
+    + row('Ingredient cost of dishes sold', `−${peso(r.ingredient_cost)}`, '', -r.ingredient_cost, -p?.ingredient_cost)
+    + row('Stock losses', `−${peso(r.loss_value)}`, '', -r.loss_value, -p?.loss_value)
+    + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, `−${peso(v)}`, 'sub-line', -v, -(p?.expenses?.[k] || 0))).join('')
+    + row('Expenses', `−${peso(r.expense_total)}`, '', -r.expense_total, -p?.expense_total)
+    + row('Net profit', `<span class="${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>`, 'net', net, p && netOf(p));
   document.getElementById('expense-list').innerHTML = exps.map(x => `<li data-expense="${x.id}"><span class="line-name">${EXPENSE_NAMES[x.category]}${x.note ? ` · ${esc(x.note)}` : ''}<span class="line-sub" style="display:block">${new Date(x.spent_on + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></span>
     <span class="buy-qty">${peso(x.amount)}</span><button type="button" class="void" data-del-expense aria-label="Delete this expense">−</button></li>`).join('')
     || '<li><span class="line-name" style="color:var(--label2)">No expenses this month yet.</span></li>';
@@ -2885,7 +2956,94 @@ function renderReport(r, exps) {
       <thead><tr><th>Ingredient</th><th>Lost</th><th>Value</th></tr></thead>
       <tbody>${r.losses.map(l => `<tr><td>${esc(l.ingredient)}${l.dead ? ' <span class="u">(dead)</span>' : ''}</td><td>${fmt(l.qty)} <span class="u">${l.unit}</span></td><td class="makes loss">${peso(l.value)}</td></tr>`).join('')}</tbody>
     </table></div>` : '<p class="footnote" style="margin-top:0">No stock losses recorded this month.</p>';
+  // F84: batch-tracked items (crab) lost, by days held before they died or were thrown out
+  const AGES = [['0', 'Same day'], ['1', '1 day'], ['2', '2 days'], ['3', '3 days'], ['4', '4+ days'], ['unknown', 'Not recorded']];
+  document.getElementById('losses').innerHTML += (r.batch || []).filter(b => Number(b.dead) > 0).map(b => {
+    const cols = AGES.filter(([k]) => k !== 'unknown' || b.dead_by_age?.unknown);
+    return `<div class="detail held"><table><thead><tr><th>${esc(b.ingredient)} lost by days held</th>${cols.map(([, t]) => `<th>${t}</th>`).join('')}</tr></thead>
+      <tbody><tr><td>${b.unit}</td>${cols.map(([k]) => `<td>${fmt(b.dead_by_age?.[k] || 0)}</td>`).join('')}</tr></tbody></table></div>`;
+  }).join('');
 }
+// the month's own lists: takings, sales by day, dishes, cash closings, voids, Senior/PWD discounts, ingredient prices
+const dataTable = (head, rows, foot = '') => `<div class="detail"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ''}</table></div>`;
+const tr = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+const empty = t => `<p class="footnote" style="margin-top:0">${t}</p>`;
+const shortDay = d => new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' });
+async function renderMonthExtras({ month, m0, bills, voids, closings, orders, buys }) {
+  const fail = '<p class="footnote" style="margin-top:0">Could not load this.</p>', row = (l, v) => `<div><span>${l}</span><span>${v}</span></div>`;
+  // F77, F78, F88: takings by payment method, average bill and per guest, service charge and each staff member's share
+  if (!bills) document.getElementById('takings').innerHTML = fail;
+  else {
+    const by = {}, total = bills.reduce((s, b) => s + Number(b.total), 0), guests = bills.reduce((s, b) => s + b.guests, 0);
+    for (const b of bills) for (const p of b.payments) by[p.method] = (by[p.method] || 0) + Number(p.amount);
+    const svc = bills.reduce((s, b) => s + Number(b.service_charge), 0), n = Number(localStorage.getItem('service-staff')) || '';
+    document.getElementById('takings').innerHTML = `<div class="breakdown">
+      ${METHODS.map(([m, name]) => row(name, `<span class="u">${total ? pct((by[m] || 0) / total) : '—'}</span> ${peso(by[m] || 0)}`)).join('')}
+      ${row(`Average bill · ${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}`, bills.length ? peso(total / bills.length) : '—')}
+      ${row(`Average per guest · ${guests} ${guests === 1 ? 'guest' : 'guests'}`, guests ? peso(total / guests) : '—')}
+      ${row('Service charge collected', peso(svc))}
+      <div class="svc-split" data-svc="${svc}"><label for="svc-staff">Split between <input class="field" id="svc-staff" type="number" min="1" step="1" inputmode="numeric" value="${n}" aria-label="Number of staff sharing the service charge"> staff</label><span id="svc-share">${n ? `${peso(svc / n)} each` : '—'}</span></div></div>`;
+  }
+  // F83: sales (collected) for each day of the month
+  if (!bills) document.getElementById('sales-days').innerHTML = fail;
+  else {
+    const days = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(), by = Array(days).fill(0);
+    for (const b of bills) by[new Date(b.closed_at).getDate() - 1] += Number(b.total);
+    const max = Math.max(...by), best = by.indexOf(max), dayName = k => new Date(m0.getFullYear(), m0.getMonth(), k + 1).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    document.getElementById('sales-days').innerHTML = !max ? empty('No bills this month yet.') : `<p class="chart-note">Best day <strong>${dayName(best)}</strong> · ${peso(max)}</p>
+      <div class="days-chart" role="img" aria-label="Sales by day. Best day ${dayName(best)}, ${peso(max)}.">${by.map((v, k) =>
+        `<span title="${dayName(k)}: ${peso(v)}"><i style="height:${(v / max * 100).toFixed(1)}%"${k === best ? ' class="best"' : ''}></i>${k === 0 || (k + 1) % 5 === 0 ? `<b>${k + 1}</b>` : ''}</span>`).join('')}</div>`;
+  }
+  // F81: each dish's portions, sales and gross profit (sales minus ingredient cost)
+  if (!orders) document.getElementById('dishes').innerHTML = fail;
+  else {
+    for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id)?.unit_cost ?? null;
+    const d = dishStats(orders, data.recipes, data.items, data.ingredients), sum = k => d.reduce((s, x) => s + x[k], 0);
+    document.getElementById('dishes').innerHTML = !d.length ? empty('No dishes sold this month yet.') : dataTable(['Dish', 'Sold', 'Sales', 'Gross profit'],
+      d.map(x => tr([esc(x.name), fmt(x.qty), peso(x.sales), `<span class="${x.profit < 0 ? 'loss' : ''}">${peso(x.profit)}</span>`])),
+      tr(['Total', fmt(sum('qty')), peso(sum('sales')), peso(sum('profit'))]));
+  }
+  // F76: each closing's counted and expected cash, and the month's total short or over
+  document.getElementById('closings').innerHTML = !closings ? fail : !closings.length ? empty('No days closed this month yet.') : dataTable(['Day', 'Expected', 'Counted', 'Short / over'],
+    closings.map(c => { const d = new Date(`${c.day}T00:00`); return tr([`${d.toLocaleDateString([], { weekday: 'short' })} ${d.getDate()}`, peso(c.expected_cash), peso(c.counted_cash), closingDiff(c)]); }),
+    tr(['Month', peso(closings.reduce((s, c) => s + Number(c.expected_cash), 0)), peso(closings.reduce((s, c) => s + Number(c.counted_cash), 0)), closingDiff({ difference: closings.reduce((s, c) => s + Number(c.difference), 0) })]));
+  // F87: bills with a Senior/PWD discount (VAT exemption plus the 20%)
+  const disc = bills?.filter(b => b.seniors > 0) || [];
+  document.getElementById('discounts').innerHTML = !bills ? fail : !disc.length ? empty('No Senior/PWD discounts this month.') : dataTable(['Date', 'Table', 'Guests', 'Senior/PWD', 'Discount'],
+    disc.map(b => tr([shortDay(b.closed_at), b.table_no, b.guests, b.seniors, peso(Number(b.vat_removed) + Number(b.discount))])),
+    tr(['Total', '', disc.reduce((s, b) => s + b.guests, 0), disc.reduce((s, b) => s + b.seniors, 0), peso(disc.reduce((s, b) => s + Number(b.vat_removed) + Number(b.discount), 0))]));
+  // F86: each ingredient's last purchase price against its price 30 days before that, biggest rises first
+  if (!buys) document.getElementById('price-changes').innerHTML = fail;
+  else {
+    const rows = data.ingredients.map(i => {
+      const mine = buys.filter(b => b.ingredient_id === i.id && Number(b.qty) > 0), last = mine[0];
+      const old = last && mine.find(b => new Date(b.created_at) <= new Date(last.created_at) - 30 * 864e5);
+      if (!old) return null;
+      const [perLabel, f] = per(i.unit), now = last.total_cost / last.qty * f, then = old.total_cost / old.qty * f;
+      return { i, now, then, change: then > 0 ? (now - then) / then : 0, perLabel };
+    }).filter(Boolean).sort((a, b) => b.change - a.change);
+    document.getElementById('price-changes').innerHTML = !rows.length ? empty('Not enough purchases yet to compare.') : dataTable(['Ingredient', '30 days before', 'Last', 'Change'],
+      rows.map(x => tr([esc(x.i.name), `${peso(x.then)}/${x.perLabel}`, `${peso(x.now)}/${x.perLabel}`, `<span class="${x.change > 0.005 ? 'loss' : x.change < -0.005 ? 'gain' : ''}">${x.change > 0 ? '+' : ''}${pct(x.change)}</span>`])));
+  }
+  // F75: what was voided this month, and by whom
+  if (!voids) document.getElementById('voids').innerHTML = fail;
+  else if (!voids.length) document.getElementById('voids').innerHTML = empty('No voids this month.');
+  else {
+    const who = Object.fromEntries(await Promise.all([...new Set(voids.map(v => v.created_by))].map(async id => [id, await whoName(id)])));
+    const names = Object.fromEntries(data.recipes.map(r => [r.id, r.name]));
+    document.getElementById('voids').innerHTML = dataTable(['When', 'Table', 'Dish', 'Amount', 'Who'],
+      voids.map(v => tr([`${shortDay(v.created_at)}, ${new Date(v.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, v.table_no,
+        `${v.qty}× ${esc(names[v.recipe_id] || v.recipe_id)}`, peso(v.qty * Number(v.price ?? 0)), esc(who[v.created_by])])),
+      tr(['Total', '', '', peso(voids.reduce((s, v) => s + v.qty * Number(v.price ?? 0), 0)), '']));
+  }
+}
+// F88: the number of staff is typed once per device; staff logins can be shared, so the accounts don't tell
+document.getElementById('takings').addEventListener('input', e => {
+  if (e.target.id !== 'svc-staff') return;
+  const n = Math.floor(Number(e.target.value)), svc = Number(e.target.closest('[data-svc]').dataset.svc);
+  if (n > 0) localStorage.setItem('service-staff', n); else localStorage.removeItem('service-staff');
+  document.getElementById('svc-share').textContent = n > 0 ? `${peso(svc / n)} each` : '—';
+});
 function renderHeatmap() {
   const grid = salesByHour(data.orders, data.recipes), max = Math.max(...grid.flat());
   const el = document.getElementById('heatmap');
@@ -2930,6 +3088,62 @@ document.getElementById('expense-list').addEventListener('click', async e => {
   }
   catch { showToast('Could not delete that', true); }
   loadReport();
+});
+
+// F80: the month's bills, purchases and expenses as three CSV files for the accountant
+const csvCell = v => { const t = String(v ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const csv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'); // the BOM makes Excel read ₱ and ñ right
+const localStamp = d => { const x = new Date(d); return `${x.toLocaleDateString('en-CA')} ${x.toTimeString().slice(0, 5)}`; };
+function saveFile(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.getElementById('report-download').addEventListener('click', async e => {
+  const btn = e.currentTarget, m = monthData;
+  if (!m?.bills) return showToast('Load the report first', true);
+  btn.disabled = true;
+  try {
+    const buys = await api(`purchases?select=created_at,ingredient_id,qty,total_cost&created_at=gte.${m.from}&created_at=lt.${m.to}&order=created_at`);
+    const ym = m.month.slice(0, 7), n2 = x => Number(x || 0).toFixed(2), ing = id => data.ingredients.find(i => i.id === id);
+    const paid = (b, k) => n2(b.payments.filter(p => p.method === k).reduce((s, p) => s + Number(p.amount), 0));
+    const files = [
+      [`bills-${ym}.csv`, csv([['Bill no.', 'Closed', 'Table', 'Guests', 'Senior/PWD', 'Menu prices', 'VAT exemption', 'Senior/PWD discount', 'Service charge', 'Total', 'Cash', 'GCash', 'Card'],
+        ...m.bills.map(b => [b.id, localStamp(b.closed_at), b.table_no, b.guests, b.seniors, n2(b.gross), n2(b.vat_removed), n2(b.discount), n2(b.service_charge), n2(b.total), paid(b, 'cash'), paid(b, 'gcash'), paid(b, 'card')])])],
+      [`purchases-${ym}.csv`, csv([['Date', 'Ingredient', 'Amount', 'Unit', 'Total paid'],
+        ...buys.map(p => [localStamp(p.created_at), ing(p.ingredient_id)?.name || p.ingredient_id, fmt(p.qty), ing(p.ingredient_id)?.unit || '', n2(p.total_cost)])])],
+      [`expenses-${ym}.csv`, csv([['Date', 'Category', 'Amount', 'Note'], ...[...lastExps].reverse().map(x => [x.spent_on, EXPENSE_NAMES[x.category] || x.category, n2(x.amount), x.note || ''])])],
+    ];
+    // one at a time: some browsers drop downloads started in the same instant
+    for (const [k, [name, text]] of files.entries()) setTimeout(() => saveFile(name, text), k * 400);
+    showToast(`Downloading ${files.length} files`);
+  } catch { showToast('Could not make the files', true); }
+  finally { btn.disabled = false; }
+});
+// F82: last month's rent, wages, electricity and water again, on the same day this month; already-added ones are skipped
+document.getElementById('repeat-expenses').addEventListener('click', async e => {
+  const btn = e.currentTarget, thisM = monthsAgo(0), lastM = monthsAgo(1);
+  btn.disabled = true;
+  try {
+    const [prev, cur] = await Promise.all([
+      api(`expenses?select=*&category=in.(rent,wages,electricity,water)&spent_on=gte.${lastM}-01&spent_on=lt.${thisM}-01&order=spent_on`),
+      api(`expenses?select=category,amount&category=in.(rent,wages,electricity,water)&spent_on=gte.${thisM}-01`),
+    ]);
+    const have = {}; for (const x of cur) { const k = `${x.category}:${Number(x.amount)}`; have[k] = (have[k] || 0) + 1; }
+    const lastDay = new Date(Number(thisM.slice(0, 4)), Number(thisM.slice(5, 7)), 0).getDate();
+    const rows = prev.filter(x => { const k = `${x.category}:${Number(x.amount)}`; return have[k] > 0 ? (have[k]--, false) : true; })
+      .map(x => ({ spent_on: `${thisM}-${String(Math.min(Number(x.spent_on.slice(8, 10)), lastDay)).padStart(2, '0')}`, category: x.category, amount: x.amount, note: x.note }));
+    if (!rows.length) return showToast(prev.length ? 'Already added this month' : 'No rent, wages, electricity or water last month', !prev.length);
+    const added = await api('expenses', { method: 'POST', body: JSON.stringify(rows), headers: { ...headers, Prefer: 'return=representation' } });
+    monthEl.value = thisM; loadReport();
+    showToast(`Added ${rows.length} ${rows.length === 1 ? 'expense' : 'expenses'} · ${peso(rows.reduce((s, x) => s + Number(x.amount), 0))}`, false, async () => {
+      try { await api(`expenses?id=in.(${added.map(x => x.id).join(',')})`, { method: 'DELETE', headers: { ...headers, Prefer: 'return=minimal' } }); }
+      catch { showToast('Could not take them back', true); }
+      loadReport();
+    });
+  } catch { showToast('Could not add those expenses', true); }
+  finally { btn.disabled = false; }
 });
 
 // --- staff accounts (owner) via the manage-staff server function ---

@@ -330,22 +330,22 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F72 | 3 | 9 | 4 | 3 | 4.75 | Not built: average under 5 | Eight tables and 30 days; filtering by table is rarely needed. |
 | F73 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | Reports covers older months; older order lists are seldom needed. |
 | F74 | 5 | 8 | 5 | 5 | 5.75 | To build | A created_by default on orders is one line; names come from the existing staff function. |
-| F75 | 6 | 8 | 5 | 6 | 6.25 | To build | The voids table already records who and when; a monthly list is a key theft check. |
-| F76 | 5 | 9 | 5 | 5 | 6.00 | To build | day_closings is owner-readable; a monthly short-or-over trend is easy and useful. |
-| F77 | 5 | 8 | 5 | 5 | 5.75 | To build | Helps match GCash and card statements; the payments table has it. |
-| F78 | 4 | 9 | 5 | 4 | 5.50 | To build | bills stores guests and totals; a nice number that rarely changes decisions. |
-| F79 | 5 | 8 | 4 | 5 | 5.50 | To build | A second monthly_report call gives the comparison; helps spot costs creeping up. |
-| F80 | 6 | 7 | 5 | 6 | 6.00 | To build | The accountant needs the records; CSV built on the page from owner-readable tables is moderate work. |
-| F81 | 5 | 6 | 5 | 4 | 5.00 | To build | The Dashboard already shows dishes for 30 days; a calendar-month version needs report SQL changes. Flag: overlaps F68. |
-| F82 | 4 | 8 | 5 | 4 | 5.25 | To build | Saves typing fixed bills, but wages and utilities change monthly, so amounts still need checking. |
-| F83 | 4 | 7 | 6 | 4 | 5.25 | To build | A pleasant chart; the heatmap and Last 7 days already show the pattern. |
-| F84 | 5 | 10 | 6 | 6 | 6.75 | To build | monthly_report already returns dead_by_age unused; it is what HOLD_DAYS should be set from. |
+| F75 | 6 | 8 | 5 | 6 | 6.25 | Built | The voids table already records who and when; a monthly list is a key theft check. |
+| F76 | 5 | 9 | 5 | 5 | 6.00 | Built | day_closings is owner-readable; a monthly short-or-over trend is easy and useful. |
+| F77 | 5 | 8 | 5 | 5 | 5.75 | Built | Helps match GCash and card statements; the payments table has it. |
+| F78 | 4 | 9 | 5 | 4 | 5.50 | Built | bills stores guests and totals; a nice number that rarely changes decisions. |
+| F79 | 5 | 8 | 4 | 5 | 5.50 | Built | A second monthly_report call gives the comparison; helps spot costs creeping up. |
+| F80 | 6 | 7 | 5 | 6 | 6.00 | Built | The accountant needs the records; CSV built on the page from owner-readable tables is moderate work. |
+| F81 | 5 | 6 | 5 | 4 | 5.00 | Built | The Dashboard already shows dishes for 30 days; a calendar-month version needs report SQL changes. Flag: overlaps F68. |
+| F82 | 4 | 8 | 5 | 4 | 5.25 | Built | Saves typing fixed bills, but wages and utilities change monthly, so amounts still need checking. |
+| F83 | 4 | 7 | 6 | 4 | 5.25 | Built | A pleasant chart; the heatmap and Last 7 days already show the pattern. |
+| F84 | 5 | 10 | 6 | 6 | 6.75 | Built | monthly_report already returns dead_by_age unused; it is what HOLD_DAYS should be set from. |
 | F85 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | Delete with Undo, then add again, already works; needs an update grant. |
-| F86 | 5 | 7 | 5 | 5 | 5.50 | To build | Spotting supplier price rises protects margins; needs a purchases query and a comparison. |
-| F87 | 5 | 9 | 5 | 5 | 6.00 | To build | bills stores seniors and discount; a monthly list supports discount claims. Flag: overlaps F23. |
-| F88 | 4 | 7 | 5 | 4 | 5.00 | To build | The service charge total is already in Profit & loss; a per-person share needs the staff list. |
+| F86 | 5 | 7 | 5 | 5 | 5.50 | Built | Spotting supplier price rises protects margins; needs a purchases query and a comparison. |
+| F87 | 5 | 9 | 5 | 5 | 6.00 | Built | bills stores seniors and discount; a monthly list supports discount claims. Flag: overlaps F23. |
+| F88 | 4 | 7 | 5 | 4 | 5.00 | Built | The service charge total is already in Profit & loss; a per-person share needs the staff list. |
 | F89 | 2 | 7 | 5 | 2 | 4.00 | Not built: average under 5 | Table time matters little with eight tables; open bills already show minutes. |
-| F90 | 3 | 10 | 4 | 3 | 5.00 | To build | Inventory rings already cover every ingredient; the first 8 are the urgent ones. |
+| F90 | 3 | 10 | 4 | 3 | 5.00 | Built | Inventory rings already cover every ingredient; the first 8 are the urgent ones. |
 | F91 | 5 | 6 | 5 | 5 | 5.25 | Skipped: overlaps F75, which scored higher (6.25) | Per-person accountability; needs created_by joins and names from the staff function. Flag: overlaps F75. |
 | F92 | 5 | 9 | 6 | 5 | 6.25 | To build | load() already shows a no-connection line; red and faster retry are small upgrades. |
 | F93 | 4 | 10 | 5 | 4 | 5.75 | To build | Trivial, and handy right after another phone sends an order. |
@@ -441,16 +441,16 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D83 | 2 | 10 | 6 | 3 | 5.25 | Built | The pictures already show notes versus coins. |
 | D84 | 5 | 8 | 7 | 6 | 6.50 | Built | Eleven rows push the total off screen; a pinned total keeps it in view. |
 | D85 | 4 | 10 | 6 | 5 | 6.25 | Built | Saves a delete in 11 boxes every night; an empty box already counts as 0. |
-| D86 | 4 | 10 | 7 | 6 | 6.75 | To build | Net profit is the number the owner looks for; it sits at the bottom now. |
-| D87 | 2 | 9 | 6 | 4 | 5.25 | To build | Clarifies the month, but folded sections are remembered by title text and would reset monthly. |
-| D88 | 3 | 10 | 7 | 5 | 6.25 | To build | Shows progress toward break-even at a glance. |
-| D89 | 2 | 9 | 6 | 3 | 5.00 | To build | A small pinned-column fix for phones. |
+| D86 | 4 | 10 | 7 | 6 | 6.75 | Built | Net profit is the number the owner looks for; it sits at the bottom now. |
+| D87 | 2 | 9 | 6 | 4 | 5.25 | Built | Clarifies the month, but folded sections are remembered by title text and would reset monthly. |
+| D88 | 3 | 10 | 7 | 5 | 6.25 | Built | Shows progress toward break-even at a glance. |
+| D89 | 2 | 9 | 6 | 3 | 5.00 | Built | A small pinned-column fix for phones. |
 | D90 | 4 | 10 | 6 | 5 | 6.25 | Skipped: overlaps F64, which scored higher (7.00) | Cost shares are what owners compare; the ingredient share is food cost %. Flag: overlaps F64. |
-| D91 | 2 | 9 | 6 | 3 | 5.00 | To build | A minor orientation aid. |
+| D91 | 2 | 9 | 6 | 3 | 5.00 | Built | A minor orientation aid. |
 | D92 | 1 | 10 | 6 | 2 | 4.75 | Not built: average under 5 | Cosmetic. |
-| D93 | 2 | 10 | 6 | 4 | 5.50 | To build | Tidier phone layout; CSS only. |
+| D93 | 2 | 10 | 6 | 4 | 5.50 | Built | Tidier phone layout; CSS only. |
 | D94 | 1 | 10 | 6 | 2 | 4.75 | Not built: average under 5 | The note under the table already names the busiest hour. |
-| D95 | 1 | 10 | 6 | 3 | 5.00 | To build | Clearer wording; a one-word change. |
+| D95 | 1 | 10 | 6 | 3 | 5.00 | Built | Clearer wording; a one-word change. |
 | D96 | 3 | 9 | 6 | 4 | 5.50 | To build | Stops the keyboard covering Sign in on small phones. |
 | D97 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | The fields already wrap to full width on phones. |
 | D98 | 4 | 10 | 5 | 5 | 6.00 | To build | Errors like 'Could not close that bill' need reading time; one number. |
