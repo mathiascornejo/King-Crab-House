@@ -1,6 +1,6 @@
 // Run: node calc.test.js
 const assert = require('assert');
-const { computeServings, recipeCost, openBills, dailyTotals, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
+const { computeServings, recipeCost, openBills, dailyTotals, billTotals, vatIncluded, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
 
 const ingredients = [
   { id: 'crab', name: 'Crab', unit: 'pcs', stock: 7 },
@@ -50,6 +50,9 @@ assert.deepStrictEqual(billTotals(1120, 4, 1, 0), { gross: 1120, vatRemoved: 30,
 assert.strictEqual(billTotals(1120, 4, 1, 0.1).total, 1144);           // + 10% of 1,040
 assert.deepStrictEqual(billTotals(650, 1, 0, 0), { gross: 650, vatRemoved: 0, discount: 0, serviceCharge: 0, total: 650 });
 assert.strictEqual(billTotals(1000, 3, 1, 0).total, 904.77);           // share 333.33: VAT 35.71, discount 59.52
+assert.strictEqual(vatIncluded(1120, 1, 0), 120);                      // 1,120 = 1,000 + 12% VAT
+assert.strictEqual(vatIncluded(1120, 4, 1), 90);                       // the senior's 280 share carries none
+assert.strictEqual(vatIncluded(650, 1, 0), 69.64);
 
 // split adds up exactly
 assert.deepStrictEqual(splitEven(100, 3), [33.34, 33.33, 33.33]);
@@ -106,6 +109,9 @@ assert.deepStrictEqual(dc.map(i => [i.id, i.cover, i.reorder]), [['rice', 2, tru
 const wk = [2, 9, 9, 2, 2, 2, 2].map(n => ({ days: 2, need: { crab: n } }));
 assert.strictEqual(daysOfCover([{ id: 'crab', stock: 20 }], wk, { crab: 5 }, 2)[0].cover, 3);
 assert.strictEqual(daysOfCover([{ id: 'crab', stock: 15 }], wk, { crab: 5 }, 2)[0].reorder, true);
+// F63: a per-ingredient delivery time; 15 crab is 2.x days, so a 1-day delivery doesn't need ordering yet
+assert.strictEqual(daysOfCover([{ id: 'crab', stock: 15, lead_days: 1 }], wk, { crab: 5 }, i => i.lead_days ?? 2)[0].reorder, false);
+assert.strictEqual(daysOfCover([{ id: 'crab', stock: 15, lead_days: null }], wk, { crab: 5 }, i => i.lead_days ?? 2)[0].reorder, true);
 assert.ok(Math.abs(daysOfCover([{ id: 'crab', stock: 15 }], wk, {}, 2)[0].cover - (2 + 4 / 9)) < 1e-9);
 assert.strictEqual(daysOfCover([{ id: 'crab', stock: 1e6 }], wk, {}, 2)[0].cover, 60); // capped
 // buy: next 7 days' forecast (2+9+9+2+2+2+2 = 28) − stock 15 = 13; reorder level = next 3 days (2+9+9 = 20)

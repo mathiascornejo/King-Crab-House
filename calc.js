@@ -69,6 +69,11 @@ function billTotals(gross, guests, seniors, serviceRate) {
   return { gross, vatRemoved, discount, serviceCharge, total: round2(gross - vatRemoved - discount + serviceCharge) };
 }
 
+// The 12% VAT inside a bill's menu prices; the Senior/PWD share is VAT-exempt, so it carries none.
+function vatIncluded(gross, guests, seniors) {
+  return round2((gross - gross * seniors / guests) * 12 / 112);
+}
+
 // Split an amount into n parts that add up exactly to the centavo (earlier parts get the extra centavos).
 function splitEven(total, n) {
   const cents = Math.round(total * 100), base = Math.floor(cents / n);
@@ -144,6 +149,7 @@ function weekForecast(orders, items, ingredients, start, dayKey) {
 // Days of cover: walk forward from week[0] taking each day's forecast use until stock runs out (the week repeats;
 // a weekday with no history yet uses the flat daily average `fallback`). Reorder when it drops below lead time
 // + 1 safety day: reorderAt (the forecast low-stock level) is the use over those days. Capped at `max` days.
+// `leadDays` can be a function of the ingredient (each one's own delivery time).
 // buy = forecast use over the next `target` days − stock;
 // `target` can be a function of the ingredient (e.g. fewer days for live crab, which dies if held too long).
 // Lowest cover first.
@@ -161,8 +167,9 @@ function daysOfCover(ingredients, week, fallback, leadDays, target = 7, max = 60
     let upcoming = 0, reorderAt = 0;
     const days = typeof target === 'function' ? target(i) : target;
     for (let d = 0; d < days; d++) upcoming += useOn(d);
-    for (let d = 0; d < leadDays + 1; d++) reorderAt += useOn(d);
-    return { ...i, perDay: weekly / 7, cover, reorderAt, reorder: cover < leadDays + 1,
+    const lead = typeof leadDays === 'function' ? leadDays(i) : leadDays;
+    for (let d = 0; d < lead + 1; d++) reorderAt += useOn(d);
+    return { ...i, perDay: weekly / 7, cover, reorderAt, reorder: cover < lead + 1,
       buy: roundBuy(i, upcoming - Math.max(Number(i.stock), 0)) };
   }).filter(Boolean).sort((a, b) => a.cover - b.cover);
 }
@@ -221,4 +228,4 @@ function salesByHour(orders, recipes) {
   }
   return grid;
 }
-if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };
+if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, billTotals, vatIncluded, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };

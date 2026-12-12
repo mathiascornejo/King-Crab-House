@@ -1148,6 +1148,110 @@ end $$;
 revoke execute on function delete_purchase(bigint) from public, anon;
 grant execute on function delete_purchase(bigint) to authenticated;
 
+-- ===== v5 (add-only): move a table, void reasons, drawer payouts, delivery time per ingredient, who placed an order
+
+-- F8: move a table's open orders to another table; moving onto a busy table merges the two bills
+create or replace function move_table(from_no int, to_no int) returns int
+language plpgsql security definer set search_path = demo as $$
+declare n int;
+begin
+  if app_role() not in ('owner', 'staff') then
+    raise exception 'Not signed in';
+  end if;
+  if from_no is null or to_no is null or from_no not between 1 and 8 or to_no not between 1 and 8 or from_no = to_no then
+    raise exception 'Pick another table';
+  end if;
+  update orders o set table_no = to_no where o.table_no = from_no and o.paid_at is null;
+  get diagnostics n = row_count;
+  if n = 0 then
+    raise exception 'Table % has no open bill', from_no;
+  end if;
+  return n;
+end $$;
+revoke execute on function move_table(int, int) from public, anon;
+grant execute on function move_table(int, int) to authenticated;
+
+-- F13: why an item was voided. The 3-argument void_item stays as it was; this one voids through it, then notes the reason.
+alter table voids add column if not exists reason text check (length(reason) <= 40);
+create or replace function void_item(table_no int, recipe_id text, qty int, reason text) returns int
+language plpgsql security definer set search_path = demo as $$
+declare n int;
+begin
+  if app_role() not in ('owner', 'staff') then
+    raise exception 'Not signed in';
+  end if;
+  if reason is null or reason not in ('Wrong dish', 'Changed mind', 'Kitchen mistake') then
+    raise exception 'Pick a reason';
+  end if;
+  n := void_item(void_item.table_no, void_item.recipe_id, void_item.qty);
+  -- the rows just written: same transaction, so the same now()
+  update voids v set reason = void_item.reason
+    where v.created_at = now() and v.table_no = void_item.table_no and v.recipe_id = void_item.recipe_id
+      and v.reason is null and v.created_by is not distinct from auth.uid();
+  return n;
+end $$;
+revoke execute on function void_item(int, text, int, text) from public, anon;
+grant execute on function void_item(int, text, int, text) to authenticated;
+
+-- F47: an expense paid from the cash drawer comes off the cash expected when the day is closed.
+-- New 2-argument close_day; the 1-argument one stays as it was.
+alter table expenses add column if not exists from_drawer boolean not null default false;
+create or replace function close_day(counted_cash numeric, less_payouts boolean) returns jsonb
+language plpgsql security definer set search_path = demo as $$
+declare d date := (now() at time zone 'Asia/Manila')::date; s jsonb; expected numeric; row day_closings;
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can close the day';
+  end if;
+  if counted_cash is null or counted_cash < 0 then
+    raise exception 'Enter the cash counted';
+  end if;
+  select jsonb_build_object(
+      'bills', (select count(*) from bills b where (b.closed_at at time zone 'Asia/Manila')::date = d),
+      'gross', (select coalesce(sum(b.gross), 0) from bills b where (b.closed_at at time zone 'Asia/Manila')::date = d),
+      'discount', (select coalesce(sum(b.discount + b.vat_removed), 0) from bills b where (b.closed_at at time zone 'Asia/Manila')::date = d),
+      'service_charge', (select coalesce(sum(b.service_charge), 0) from bills b where (b.closed_at at time zone 'Asia/Manila')::date = d),
+      'cash', (select coalesce(sum(p.amount), 0) from payments p where p.method = 'cash' and (p.created_at at time zone 'Asia/Manila')::date = d),
+      'gcash', (select coalesce(sum(p.amount), 0) from payments p where p.method = 'gcash' and (p.created_at at time zone 'Asia/Manila')::date = d),
+      'card', (select coalesce(sum(p.amount), 0) from payments p where p.method = 'card' and (p.created_at at time zone 'Asia/Manila')::date = d),
+      'payouts', (select coalesce(sum(e.amount), 0) from expenses e where e.from_drawer and e.spent_on = d))
+    into s;
+  expected := (s->>'cash')::numeric - case when less_payouts then (s->>'payouts')::numeric else 0 end;
+  insert into day_closings (day, expected_cash, counted_cash, difference, summary)
+    values (d, expected, counted_cash, counted_cash - expected, s)
+    on conflict (day) do update set expected_cash = excluded.expected_cash, counted_cash = excluded.counted_cash,
+      difference = excluded.difference, summary = excluded.summary, created_at = now(), created_by = auth.uid()
+    returning * into row;
+  return to_jsonb(row);
+end $$;
+revoke execute on function close_day(numeric, boolean) from public, anon;
+grant execute on function close_day(numeric, boolean) to authenticated;
+
+-- F63: each ingredient's own delivery time in days; empty means the page's default (2 days)
+alter table ingredients add column if not exists lead_days int check (lead_days between 0 and 30);
+create or replace function set_lead_days(ingredient_id text, days int) returns int
+language plpgsql security definer set search_path = demo as $$
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can edit inventory';
+  end if;
+  if days is not null and days not between 0 and 30 then
+    raise exception 'Delivery time must be 0 to 30 days';
+  end if;
+  update ingredients i set lead_days = days where i.id = set_lead_days.ingredient_id;
+  if not found then
+    raise exception 'Unknown ingredient';
+  end if;
+  return days;
+end $$;
+revoke execute on function set_lead_days(text, int) from public, anon;
+grant execute on function set_lead_days(text, int) to authenticated;
+
+-- F74: who placed each order. place_order adds orders for the signed-in person, so the default records them;
+-- orders from before this change stay blank.
+alter table orders add column if not exists created_by uuid;
+alter table orders alter column created_by set default auth.uid();
+
 
 -- the current menu, recipes and costs instead of supabase.sql's starter menu
 delete from demo.recipe_ingredients; delete from demo.ingredient_costs; delete from demo.recipes; delete from demo.ingredients;

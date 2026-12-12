@@ -18,7 +18,7 @@
     --font:"Inter Tight", system-ui, -apple-system, sans-serif;
     --bg:#FFF1E8; --card:#FFF1E8; --fill:rgba(58,20,0,.07); --label:#3A1400; --label2:#7A4A30;
     --sep:rgba(58,20,0,.18); --bar:#FFF1E8; --on-accent:#FFFFFF;
-    --green:#2E6B2F; --orange:#C98500; --red:#B83C00; --blue:#3A1400; --blue-fill:#B83C00; --green-text:#2E6B2F; --red-text:#A33400;
+    --green:#2E6B2F; --orange:#C98500; --orange-text:#8A5A00; /* D1: amber text, 5.4:1 on the peach */ --red:#B83C00; --blue:#3A1400; --blue-fill:#B83C00; --green-text:#2E6B2F; --red-text:#A33400;
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; } /* .login/.segmented set display, which would otherwise override hidden */
@@ -46,7 +46,7 @@
   .tile { container-type:inline-size; }
   .count { margin-top:auto; font:700 clamp(26px, 20cqw, 40px)/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
   .count small { font:500 15px/1 -apple-system, system-ui, sans-serif; color:var(--label2); margin-left:4px; letter-spacing:0; }
-  .ok .count { color:var(--green); } .low .count { color:var(--orange); } .out .count { color:var(--red); }
+  .ok .count { color:var(--green); } .low .count { color:var(--orange-text); } .out .count { color:var(--red); }
   .list { background:var(--card); border-radius:10px; margin:0; padding:0; list-style:none; overflow:hidden; }
   .list li { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; position:relative; }
   .list li + li::before { content:""; position:absolute; top:0; left:16px; right:0; border-top:.5px solid var(--sep); }
@@ -62,8 +62,8 @@
   .unit { color:var(--label2); width:34px; font-size:15px; }
 
   /* meal detail sheet: bottom sheet on phones, centered card on wider screens */
-  .sheet { border:0; padding:0; background:var(--bg); color:var(--label); width:min(520px, 100%); max-height:85vh; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
-  .sheet::backdrop { background:rgba(0,0,0,.4); }
+  .sheet { border:0; padding:0; background:var(--bg); color:var(--label); width:min(520px, 100%); max-height:85vh; border-radius:14px; box-shadow:0 20px 60px rgba(58,20,0,.3); }
+  .sheet::backdrop { background:rgba(58,20,0,.4); }
   .sheet[open] { animation:rise .25s ease-out; }
   @keyframes rise { from { transform:translateY(24px); opacity:0; } }
   .sheet-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 4px; position:sticky; top:0; background:var(--bg); }
@@ -186,7 +186,7 @@
   .bills-total strong { color:var(--label); font-size:20px; font-variant-numeric:tabular-nums; }
   .history .when { text-align:right; }
   .paid-tag { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--green); }
-  .open-tag { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--orange); }
+  .open-tag { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--orange-text); }
 
   /* daily profit */
   .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
@@ -242,7 +242,7 @@
   .part .change { flex-basis:100%; font-size:13px; color:var(--label2); }
   .check { display:flex; align-items:center; gap:10px; }
   .check input { width:22px; height:22px; accent-color:var(--blue-fill); }
-  .low-tag { color:var(--orange); font-weight:700; font-size:12px; text-transform:uppercase; margin-left:6px; }
+  .low-tag { color:var(--orange-text); font-weight:700; font-size:12px; text-transform:uppercase; margin-left:6px; }
   .shopping li { justify-content:space-between; gap:12px; }
   .shopping .buy-qty { font-weight:600; font-variant-numeric:tabular-nums; }
   .history-list { margin:0; padding:0; list-style:none; font-size:14px; }
@@ -257,13 +257,13 @@
 
   /* v3: sold out, batches, forecast, reports */
   .tile.soldout { opacity:.6; }
-  .demo-tag { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; vertical-align:middle; color:var(--orange); background:color-mix(in srgb, var(--orange) 14%, transparent); padding:4px 8px; border-radius:6px; }
+  .demo-tag { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; vertical-align:middle; color:var(--orange-text); background:color-mix(in srgb, var(--orange) 14%, transparent); padding:4px 8px; border-radius:6px; }
   .tile .soldout-tag, .soldout-tag { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--red-text); }
   .soldout-btn { width:100%; height:44px; margin-top:14px; font-size:17px; }
   .soldout-btn.on { background:var(--fill); color:var(--label); }
   .batch { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; }
   .batch .first { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--green-text); margin-left:6px; }
-  .batch .old { color:var(--orange); font-weight:600; }
+  .batch .old { color:var(--orange-text); font-weight:600; }
   .batch .dead-form { flex-basis:100%; display:flex; gap:8px; align-items:center; }
   .batch .dead-form input { width:90px; }
   .report-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; }
@@ -296,7 +296,7 @@
 
   /* --- Swiss Ledger layer: square corners, ink rules, one typeface --- */
   .btn, .finish, .step, .count, .count small, .stat-val, .change-due .amount, .sheet-head button, .floor-label, .tbl text, .inv-btn, .remove, .void, .chip { font-family:var(--font); }
-  .tile, .list, .stat, .detail, .breakdown, .form, .recipe, .bill, .floor, .heat, .sheet, .btn, .finish, .field, .step, .inv-btn, .chip, .toast, .segmented, .change-due, .void.confirm, .demo-tag, .badge { border-radius:0; }
+  .tile, .list, .stat, .detail, .breakdown, .form, .recipe, .bill, .floor, .heat, .sheet, .btn, .finish, .field, .step, .inv-btn, .chip, .toast, .segmented, .change-due, .void, .remove, .void.confirm, .demo-tag, .badge { border-radius:0; }
   .bar { background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:3px solid var(--label); }
   h1 { font-size:24px; font-weight:800; letter-spacing:-.02em; }
   h1 .dot { color:var(--red); }
@@ -577,6 +577,194 @@
     .sheet-head button:focus-visible { outline:none; }
   }
   @keyframes sheet-up { from { transform:translateY(100%); } }
+
+  /* --- ideas build (ids from ideas.md) --- */
+  /* F1: what a busy table already has */
+  .table-bill { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--sep); font-size:15px; }
+  /* D37: last few portions */
+  .only-left { color:var(--red-text); font-weight:600; }
+  /* D83: notes and coins under their own subheads */
+  .cash-head { margin:16px 0 6px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--label2); }
+  /* D84: the counted total stays in view while counting (the pop-up itself scrolls) */
+  #close-day .sheet-body { overflow:visible; }
+  .count-total { position:sticky; bottom:0; background:var(--bg); padding:4px 0 8px; margin-top:12px; }
+  .sheet-head { z-index:1; } /* list rows are position:relative and used to paint over the pinned header */
+  /* D82: expected and counted side by side */
+  .close-compare { display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; margin:10px 0 0; }
+  .close-compare > div { display:flex; flex-direction:column; }
+  .close-compare .big { font:800 28px/1.15 var(--font); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .close-compare .result { grid-column:1 / -1; margin:4px 0 0; font-weight:700; font-size:17px; }
+  /* F14: Add items beside Take payment */
+  .bill-actions { display:flex; gap:8px; margin:0 0 16px; }
+  .bill-actions .btn { height:44px; margin:0; font-size:16px; }
+  .bill-actions .pay { flex:2; } .bill-actions .add-items { flex:1; padding:0 12px; }
+  /* D23: a tile's top rule turns red when low, grey when out; D24 out-of-stock tag; F39 sold today */
+  .tile.low { border-top-color:var(--red); } .tile.out { border-top-color:var(--sep); }
+  .sold-today { font-size:13px; color:var(--label2); }
+  /* D26: each day's sales as a thin ink bar, scaled to the best day */
+  .day-bar { display:block; height:3px; margin:4px 0 0 auto; width:calc(var(--w) * 100%); background:var(--label); }
+  /* D27: today's takings as one bar split by payment method */
+  .split-bar { display:flex; height:10px; gap:2px; margin:0 0 4px; }
+  .split-bar i, .swatch { background:var(--label); } .split-bar .gcash, .swatch.gcash { background:var(--red); } .split-bar .card, .swatch.card { background:var(--label2); }
+  .swatch { display:inline-block; width:10px; height:10px; margin-right:8px; }
+  /* D31: on phones the dashboard tables drop a column */
+  @media (max-width:500px) { .wide-only { display:none; } }
+  /* D34: the whole limiting ingredient row is red */
+  .detail .limiting td { color:var(--red-text); }
+  /* D38: sold-out and out-of-stock dishes dimmed */
+  .menu li.dim { opacity:.5; }
+  /* D39: the count reads larger and bold once something is in the order */
+  .menu .qty:not(.zero) { font-size:20px; font-weight:800; }
+  /* D46: dish names 17px semi-bold */
+  .menu .line-name { font-size:17px; font-weight:600; } .menu .line-sub { font-weight:400; }
+  /* D51: the order total in the checkout bar is larger */
+  .checkout-summary .cart-total { font-size:22px; }
+  /* D53: a wider weight box with kg after it */
+  .item-extra .weight { flex:0 1 200px; } .item-extra .unit { margin-left:8px; }
+  /* F3: Another round */
+  .table-bill #another-round { display:block; margin-top:10px; height:44px; padding:0 16px; }
+  /* D42: larger table numbers on phones (the plan is drawn smaller there) */
+  @media (max-width:500px) { .tbl text { font-size:22px; } .tbl text.mins { font-size:13px; } .tbl text:has(+ .mins) { transform:translateY(-3px); } .tbl text.mins { transform:translateY(3px); } }
+  /* F11: the bill with service, under the total; D58: 28px total; D57 unit price; D56 minutes tag */
+  .bill footer strong { font-size:28px; }
+  .with-service { margin:-6px 0 12px; text-align:right; font-size:14px; color:var(--label2); }
+  .bill .each { display:block; font-size:13px; color:var(--label2); }
+  .mins-tag { font-size:12px; font-weight:700; padding:2px 6px; margin-left:6px; vertical-align:2px; background:color-mix(in srgb, var(--orange) 22%, var(--card)); color:var(--label); }
+  .mins-tag.late { background:var(--red); color:var(--on-accent); }
+  /* D48: kitchen notes in red ink on bill cards and the read-back */
+  .bill .note, #readback-body .note { color:var(--red-text); font-style:normal; }
+  .bill .note { display:block; }
+  /* D55: open tables total at the top */
+  #billing .bills-total { margin:0 0 16px; }
+  /* F17: counts on the Billing and Inventory tabs */
+  .tab-count { min-width:18px; height:18px; padding:0 5px; display:inline-grid; place-items:center; font-size:11px; font-weight:700; background:var(--label); color:var(--on-accent); }
+  .tab-count[hidden] { display:none; }
+  /* F20 guest buttons, F18 method buttons */
+  .guest-row { flex-wrap:wrap; gap:8px; }
+  .guest-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .guest-chips .chip { min-width:40px; min-height:40px; }
+  .guest-chips input { width:64px; }
+  @media (max-width:500px) { .guest-chips { display:grid; grid-template-columns:repeat(8, 1fr); width:100%; } .guest-chips .chip { min-width:0; padding:6px 0; } .guest-chips input { grid-column:1 / span 3; width:auto; } }
+  .methods { display:flex; gap:6px; }
+  .methods .chip { min-height:40px; }
+  /* D59: the Total in large type; D62: paid in full in green */
+  #pay-breakdown .grand span:last-child { font-size:34px; letter-spacing:-.03em; }
+  #pay-check .gain { font-weight:600; } #pay-check .ic { margin-right:6px; }
+  /* D64: each person's block starts with a ruled line */
+  #pay-parts.split .part { border-top:1px solid var(--label); padding-top:12px; }
+  #pay-parts.split .part > label { font-weight:700; }
+  #split-open { margin:0 0 4px; }
+  .sheet-head button:disabled { opacity:.4; cursor:default; }
+  /* F51, F61: a figure at the end of a section title */
+  h2 .h-note { margin-left:auto; font-size:15px; font-weight:600; color:var(--label2); font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:0; }
+  @media (max-width:500px) { #inventory h2:has(.h-note) { position:relative; margin-bottom:40px; } #inventory h2 .h-note { position:absolute; left:0; top:calc(100% + 6px); margin:0; } }
+  #count-open { margin-top:12px; }
+  /* F54 */
+  .inv-name .line-sub { display:block; font-size:13px; font-weight:400; color:var(--label2); }
+  /* F56 */
+  .est-tag { color:var(--label2); font-weight:600; font-size:12px; text-transform:uppercase; margin-left:6px; }
+  /* D66 */
+  .inv-meta .stock.low { color:var(--red-text); }
+  /* D68 */
+  .gauge text { font:700 9px var(--font); fill:var(--label); } .gauge.low text { fill:var(--red-text); }
+  .list .label-q { flex:1; display:flex; align-items:center; } .list .label-q label { flex:none; } /* D71: a label with its ? note */
+  .help .help-next { margin-top:10px; } /* D67: a second term in the same note */
+  /* D72: amber at 2 days, red at the 3-day holding limit */
+  .batch .old.over { color:var(--red-text); }
+  /* D73 */
+  #stock .inv-head { min-height:0; padding-top:10px; padding-bottom:2px; }
+  #stock .inv-head .inv-meta span { color:var(--label2); font-size:12px; font-weight:600; }
+  #stock .inv-head .inv-btn { visibility:hidden; height:0; }
+  @media (max-width:500px) { #stock .inv-head { display:none; } }
+  /* D74 */
+  #stock .inv-row.unused .inv-name { color:var(--label2); }
+  /* F59 */
+  #stock-history .day-head { font-weight:700; color:var(--label); border-top:1px solid var(--label); padding-top:12px; }
+  #stock-history .day-head:first-child { border-top:0; }
+  /* D75 */
+  #stock-history li > span:last-child { display:flex; align-items:center; gap:10px; }
+  #stock-history .inv-btn { width:32px; height:32px; flex:none; }
+  /* F65 */
+  .recipe label .line-sub { display:block; font-size:13px; font-weight:400; color:var(--label2); }
+  /* D77 */
+  .recipe .sub .col { display:inline-block; white-space:nowrap; } .recipe .sub .col:not(:last-child) { margin-right:.3em; } .recipe .sub .col:not(:last-child)::after { content:"\00a0·"; }
+  @media (min-width:501px) { .recipe .sub { display:grid; grid-template-columns:7.5em 9em 6.5em 7em; column-gap:14px; justify-items:end; }
+    .recipe .sub .col:not(:last-child) { margin-right:0; } .recipe .sub .col:not(:last-child)::after { content:none; } }
+  /* D79 */
+  .none-tag { color:var(--red-text); font-weight:700; font-size:12px; text-transform:uppercase; }
+  /* D78: a word instead of a lone tick */
+  .saved { width:44px; font-size:13px; font-weight:600; }
+  /* D65: the table number in a bold square */
+  .history .tno { flex:none; display:grid; place-items:center; width:36px; height:36px; margin-top:10px; background:var(--label); color:var(--on-accent); font-weight:800; font-size:17px; font-variant-numeric:tabular-nums; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .history li[data-bill] { cursor:pointer; }
+  .history .day-sum span + span::before { content:" · "; }
+  /* v5 */
+  .history .when .by { font-size:13px; color:var(--label2); } /* F74 */
+  .bill .list li:has(.void-why) { flex-wrap:wrap; } .void-why { flex-basis:100%; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; padding-bottom:8px; } .void-why .void.confirm { height:36px; } /* F13: reasons on their own row */
+  .move-row { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; } /* F8 */
+  .move-row .field { height:44px; width:auto; } .move-row .btn { height:44px; padding:0 16px; }
+  .form .tick { display:flex; align-items:center; gap:8px; min-height:48px; font-size:15px; cursor:pointer; } /* F47 */
+  .form .tick input { width:20px; height:20px; accent-color:var(--label); margin:0; }
+  /* look and read, everywhere */
+  #status { border:0; background:none; padding:0; font:inherit; color:var(--label2); cursor:pointer; text-align:left; min-height:24px; } /* F93 */
+  #status.offline { color:var(--red-text); font-weight:700; } /* F92 */
+  main.loading > section { display:none; } main.loading::before { content:"Loading…"; display:block; margin-top:24px; color:var(--label2); } /* D7 */
+  .toast > .ic { width:18px; height:18px; margin-right:-6px; } /* D6 */
+  .sheet .peso + input { text-align:right; } /* D18 */
+  .sheet-foot { display:none; } /* D17 */
+  .pw-wrap { position:relative; display:block; } .pw-wrap .field { width:100%; padding-right:72px; } /* F96 */
+  .pw-show { position:absolute; right:0; top:0; height:48px; padding:0 14px; border:0; background:none; color:var(--blue); font:600 15px var(--font); cursor:pointer; }
+  @media (hover:hover) and (pointer:fine) {
+    .link-btn:hover, .signout:not(.icon-btn):hover, #open-palette:hover .btn-text, #status:hover, .pw-show:hover { text-decoration:underline; text-underline-offset:3px; } /* D11 */
+    #stock .inv-row[data-id]:hover, .history .list > li:hover, #stock-history li:not(.day-head, .older-row):hover { background:color-mix(in srgb, var(--label) 5%, var(--bg)); } /* D19 */
+  }
+  .bar { transition:transform .25s ease-out; }
+  @media (max-width:500px) {
+    h2 { margin-top:32px; } h2 > .ic { width:32px; height:32px; padding:7px; } /* D10 */
+    .bar.tuck { transform:translateY(var(--tuck)); } /* D14 */
+    #open-palette .btn-text { display:none; } #open-palette { min-width:44px; justify-content:center; } /* D15 */
+    .sheet-foot { display:block; position:sticky; bottom:0; background:var(--bg); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--sep); }
+    .sheet-foot .btn.wide { margin-top:0; }
+    .login { place-items:start center; padding-top:12vh; } /* D96 */
+    .segmented a[aria-current] .ic { color:var(--red); } /* D99 */
+  }
+  /* Reports */
+  #report-download { margin-top:0; } #repeat-expenses { margin-top:12px; }
+  @media (max-width:500px) { #month-presets { width:100%; } #month-presets .chip { flex:1; } #report-month, #report-download { flex:1 1 100%; width:100%; } } /* D93 */
+  #pnl-net .stat { padding:0 0 12px; } #pnl-net .stat-val { font-size:40px; } /* D86 */
+  #pnl.cmp > div { display:grid; grid-template-columns:1fr auto auto; align-items:baseline; } /* F79 */
+  #pnl .delta, #pnl .cols { font-size:12px; font-weight:500; color:var(--label2); text-align:right; padding-left:12px; white-space:nowrap; }
+  #pnl .pnl-cols .cols { text-transform:uppercase; }
+  #pnl.cmp > div > span:last-child { min-width:7.5em; }
+  .be-bar { display:block; height:4px; background:var(--fill); margin-top:8px; } .be-bar i { display:block; height:100%; background:var(--label); } /* D88 */
+  #reports .detail { overflow-x:auto; } #reports .detail tfoot td { font-weight:700; border-top:1px solid var(--label); }
+  #reports .detail.held { margin-top:16px; } /* F84 */
+  .svc-split label { display:flex; align-items:center; gap:8px; } .svc-split .field { width:64px; height:36px; text-align:center; } /* F88 */
+  .chart-note { margin:0 0 8px; font-size:14px; color:var(--label2); } /* F83 */
+  .days-chart { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; height:140px; margin-bottom:24px; border-bottom:1px solid var(--label); }
+  .days-chart span { position:relative; display:flex; flex-direction:column; justify-content:flex-end; }
+  .days-chart i { display:block; background:var(--label); } .days-chart i.best { background:var(--red); }
+  .days-chart b { position:absolute; top:100%; left:50%; transform:translateX(-50%); padding-top:4px; font-size:11px; font-weight:500; color:var(--label2); }
+  .heat th:first-child { position:sticky; left:0; z-index:1; background:var(--bg); } /* D89 */
+  .cal-days i.we:not(.f, .p) { background:rgba(58,20,0,.13); } .cal-head .cal-days span.we { background:var(--fill); } /* D91 */
+  @media (max-width:500px) { .history .day-sum { display:flex; flex-direction:column; align-items:flex-end; line-height:1.3; } .history .day-sum span + span::before { content:none; } }
+  .history .when .link-btn { font-size:13px; padding:0; margin-top:2px; min-height:0; } /* the whole row is the tap target */
+  @media (max-width:500px) { /* a purchase on two lines: name, then amounts; pencil on the right */
+    #stock-history li:not(.day-head, .older-row) { display:grid; grid-template-columns:1fr auto; column-gap:10px; }
+    #stock-history li > span:last-child { display:contents; }
+    #stock-history .hist-name { grid-area:1 / 1; } #stock-history li > span:last-child > span { grid-area:2 / 1; color:var(--label2); }
+    #stock-history li .inv-btn { grid-area:1 / 2 / 3 / 3; align-self:center; } }
+  /* D33: nothing running low reads None in grey */
+  .stat-val.none { color:var(--label2); }
+  /* F34: a shopping list row opens Add stock; D32: ingredient icons */
+  .shop-row { all:unset; box-sizing:border-box; width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; }
+  .shop-row:focus-visible { outline:2px solid var(--red); outline-offset:2px; }
+  .shop-row .buy-qty { text-align:right; }
+  .shop-name { display:flex; align-items:center; gap:10px; }
+  .shop-name .ic { width:22px; height:22px; color:var(--label2); }
+  /* F35, F33: the list's cost and Share */
+  .shop-total { font-weight:600; align-items:center; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } .more::details-content { transition:none; } }
 </style>
 </head>
@@ -607,16 +795,18 @@
   <symbol id="i-jar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 8h10v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM6 4h12v4H6zM10 13h4"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3.5L22 20H2zM12 10v4.5M12 17.5v.01"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></symbol>
 </svg>
 <header class="bar">
   <div class="bar-inner">
     <div class="title-row"><h1>King Crab House<span class="dot">.</span></h1>
-      <div class="meta"><span id="status" role="status">Loading…</span><span class="who" id="who"></span><button type="button" class="signout icon-btn" id="open-palette" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search <kbd>⌘K</kbd></button><button type="button" class="signout" id="staff-link" hidden>Staff</button><button type="button" class="signout" id="signout" hidden>Sign out</button></div></div>
+      <div class="meta"><button type="button" id="status" aria-live="polite">Loading…</button><span class="who" id="who"></span><button type="button" class="signout icon-btn" id="open-palette" aria-label="Search" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="btn-text">Search</span> <kbd>⌘K</kbd></button><button type="button" class="signout" id="staff-link" hidden>Staff</button><button type="button" class="signout" id="signout" hidden>Sign out</button></div></div>
     <nav class="segmented" aria-label="Sections"><a href="#dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"/></svg>Dashboard</a><a href="#order"><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Order</a><a href="#billing"><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Billing</a><a href="#history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>History</a><a href="#inventory"><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Inventory</a><a href="#portions"><svg class="ic" aria-hidden="true"><use href="#i-portions"/></svg>Portions</a><a href="#reports"><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg>Reports</a><span class="tab-ink" aria-hidden="true"></span></nav>
   </div>
 </header>
-<main>
+<main class="loading">
   <section id="dashboard">
     <div id="profit"></div>
     <div id="meals"></div>
@@ -624,9 +814,10 @@
   </section>
 
   <section id="inventory" hidden>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Stock · average price paid<button type="button" class="q" popovertarget="help-avgprice" aria-label="What is average price paid?">?</button></h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Stock · average price paid<button type="button" class="q" popovertarget="help-avgprice" aria-label="What do average price paid and the ring mean?">?</button><span class="h-note" id="stock-value"></span></h2>
     <ul class="list" id="stock"></ul>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Purchase history</h2>
+    <button type="button" class="btn quiet" id="count-open" aria-haspopup="dialog">Count stock</button>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Purchase history<span class="h-note" id="month-spent"></span></h2>
     <div class="breakdown"><ul class="history-list" id="stock-history"></ul></div>
     <div id="add-ingredient-block" hidden>
     <h2><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add ingredient</h2>
@@ -641,7 +832,8 @@
   <section id="order" hidden>
     <h2 data-nofold><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Table</h2>
     <div class="floor"><div id="floor"></div>
-      <div class="floor-legend"><span><i></i>Free</span><span><i class="busy"></i>Has an open bill (minutes since first order; the ring fills over 90 min, red after 60)</span></div></div>
+      <div class="floor-legend"><span><i></i>Free</span><span><i class="busy"></i>Open bill<button type="button" class="q" popovertarget="help-ring" aria-label="What does this mean?">?</button></span></div>
+      <p class="table-bill" id="table-bill" aria-live="polite" hidden></p></div>
     <div id="menu"></div>
     <div class="checkout">
       <div class="checkout-inner">
@@ -663,18 +855,26 @@
 
   <section id="billing" hidden>
     <h2 data-nofold><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Open bills</h2>
-    <div class="bills" id="bills"></div>
     <div class="bills-total" id="bills-total"></div>
+    <div class="bills" id="bills"></div>
   </section>
 
   <section id="reports" hidden>
     <div class="report-head"><span id="month-presets" role="group" aria-label="Quick months" style="display:flex;gap:8px;flex-wrap:wrap"></span>
-      <label for="report-month" style="font-weight:600">Other month</label>
-      <input class="field" id="report-month" type="month" aria-label="Report month"></div>
+      <label for="report-month" style="font-weight:600">Pick a month</label>
+      <input class="field" id="report-month" type="month" aria-label="Report month">
+      <button type="button" class="btn quiet" id="report-download">Download</button></div>
     <div id="kpis"></div>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg>Profit &amp; loss</h2>
+    <h2 data-month-title="Profit &amp; loss"><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg>Profit &amp; loss</h2>
+    <div id="pnl-net"></div>
     <div class="breakdown" id="pnl"><div><span>Loading…</span></div></div>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Expenses</h2>
+    <h2 data-month-title="Takings"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Takings</h2>
+    <div id="takings"></div>
+    <h2 data-month-title="Sales by day"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Sales by day</h2>
+    <div id="sales-days"></div>
+    <h2 data-month-title="Dishes"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>Dishes</h2>
+    <div id="dishes"></div>
+    <h2 data-month-title="Expenses"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Expenses</h2>
     <form class="form" id="expense-add" novalidate>
       <input class="field" name="date" type="date" aria-label="Date">
       <select class="field" name="category" aria-label="Category">
@@ -682,11 +882,21 @@
         <option value="water">Water</option><option value="supplies">Supplies</option><option value="repairs">Repairs</option><option value="other">Other</option></select>
       <input class="field" name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ Amount" aria-label="Amount" style="width:120px">
       <input class="field grow" name="note" type="text" maxlength="120" placeholder="Note (optional)" aria-label="Note">
+      <label class="tick" id="drawer-tick" hidden><input type="checkbox" name="from_drawer">Paid from the cash drawer</label>
       <button class="btn" type="submit">Add</button>
     </form>
+    <button type="button" class="btn quiet" id="repeat-expenses">Repeat last month</button>
     <ul class="list" id="expense-list" style="margin-top:12px"></ul>
-    <h2><svg class="ic" aria-hidden="true"><use href="#i-waste"/></svg>Stock losses (waste report)</h2>
+    <h2 data-month-title="Cash closings"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash closings</h2>
+    <div id="closings"></div>
+    <h2 data-month-title="Voids"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Voids</h2>
+    <div id="voids"></div>
+    <h2 data-month-title="Senior/PWD discounts"><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Senior/PWD discounts</h2>
+    <div id="discounts"></div>
+    <h2 data-month-title="Stock losses (waste report)" data-fold="Stock losses"><svg class="ic" aria-hidden="true"><use href="#i-waste"/></svg>Stock losses (waste report)</h2>
     <div id="losses"></div>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Ingredient prices · last purchase vs 30 days before</h2>
+    <div id="price-changes"></div>
     <h2><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Busiest hours · last 30 days</h2>
     <div id="heatmap"></div>
   </section>
@@ -706,10 +916,13 @@
         <li><label for="buy-qty">Amount bought</label><span class="editor">
           <input id="buy-qty" name="qty" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
           <span class="unit" id="buy-unit"></span></span></li>
-        <li><label for="buy-cost">Total paid</label><span class="editor"><span class="peso">₱</span>
+        <li><span id="buy-mode-q">Price entered as</span><span class="editor" role="group" aria-labelledby="buy-mode-q">
+          <button type="button" class="chip" data-mode="total" aria-pressed="true">Total paid</button><button type="button" class="chip" data-mode="unit" aria-pressed="false" id="buy-mode-unit">Per kg</button></span></li>
+        <li><label for="buy-cost" id="buy-cost-label">Total paid</label><span class="editor"><span class="peso">₱</span>
           <input id="buy-cost" name="cost" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00">
-          <span class="unit"></span></span></li>
+          <span class="unit" id="buy-cost-unit"></span></span></li>
       </ul>
+      <button type="button" class="btn quiet" id="buy-same" hidden>Same as last time</button>
       <p class="buy-preview" id="buy-preview" aria-live="polite"></p>
       <div id="batch-block" hidden>
         <h2>Batches on hand · oldest first</h2>
@@ -737,21 +950,36 @@
     </div>
   </form>
 </dialog>
+<dialog class="sheet" id="count-dlg" aria-labelledby="count-title">
+  <form id="count-form" novalidate>
+    <div class="sheet-head"><button type="button" class="cancel">Cancel</button><h3 id="count-title">Count stock</h3><button type="submit">Save</button></div>
+    <div class="sheet-body">
+      <h2>On the shelf now<button type="button" class="q" popovertarget="help-count" aria-label="What happens when a count goes down?">?</button></h2>
+      <ul class="list" id="count-list"></ul>
+      <p class="buy-preview" id="count-preview" aria-live="polite"></p>
+    </div>
+  </form>
+</dialog>
 <dialog class="sheet" id="edit" aria-labelledby="edit-title">
   <form id="edit-form" novalidate>
     <div class="sheet-head"><button type="button" class="cancel">Cancel</button><h3 id="edit-title">Edit</h3><button type="submit">Save</button></div>
     <div class="sheet-body">
       <h2>Edit</h2>
       <ul class="list">
-        <li><label for="edit-count">Count</label><span class="editor">
+        <li><span class="label-q"><label for="edit-count">Count</label><button type="button" class="q" popovertarget="help-count" aria-label="What happens when the count goes down?">?</button></span><span class="editor">
           <input id="edit-count" name="count" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-unit"></span></span></li>
+        <li><label for="edit-waste">Log waste</label><span class="editor">
+          <input id="edit-waste" name="waste" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+          <span class="unit" id="edit-waste-unit"></span></span></li>
         <li><label for="edit-price">Average price</label><span class="editor"><span class="peso">₱</span>
           <input id="edit-price" name="price" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-per"></span></span></li>
-        <li><span>Low-stock level<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What is the low-stock level?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
+        <li id="edit-lead-row" hidden><label for="edit-lead">Delivery time</label><span class="editor">
+          <input id="edit-lead" name="lead" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="2">
+          <span class="unit">days</span></span></li>
+        <li><span>Reorder below<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What does reorder below mean?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
       </ul>
-      <p class="footnote">A lower count is logged as waste.</p>
       <p class="buy-preview" id="edit-preview" aria-live="polite"></p>
     </div>
   </form>
@@ -762,15 +990,20 @@
     <div class="sheet-body">
       <h2>Guests</h2>
       <ul class="list">
-        <li><label for="pay-guests">Guests at the table</label><span class="editor"><input id="pay-guests" name="guests" type="number" min="1" max="50" step="1" inputmode="numeric" value="1"></span></li>
+        <li class="guest-row"><span id="guests-q">Guests at the table</span><span class="guest-chips" role="group" aria-labelledby="guests-q"><button type="button" class="chip" data-guests="1" aria-pressed="true">1</button><button type="button" class="chip" data-guests="2" aria-pressed="false">2</button><button type="button" class="chip" data-guests="3" aria-pressed="false">3</button><button type="button" class="chip" data-guests="4" aria-pressed="false">4</button><button type="button" class="chip" data-guests="5" aria-pressed="false">5</button><button type="button" class="chip" data-guests="6" aria-pressed="false">6</button><button type="button" class="chip" data-guests="7" aria-pressed="false">7</button><button type="button" class="chip" data-guests="8" aria-pressed="false">8</button><input id="pay-guests-more" type="number" min="9" max="50" step="1" inputmode="numeric" placeholder="9+" aria-label="Guests, for more than 8"></span><input type="hidden" name="guests" value="1"></li>
         <li><span id="seniors-q">Any senior citizen or PWD?</span><span class="editor" role="group" aria-labelledby="seniors-q">
           <button type="button" class="chip" data-seniors="no" aria-pressed="true">No</button><button type="button" class="chip" data-seniors="yes" aria-pressed="false">Yes</button></span></li>
         <li id="seniors-row" hidden><label for="pay-seniors">How many of them?</label><span class="editor"><input id="pay-seniors" name="seniors" type="number" min="0" step="1" inputmode="numeric" value="0"></span></li>
       </ul>
       <h2>Bill</h2>
+      <ul class="list">
+        <li><span id="svc-q">Service charge 10%</span><span class="editor" role="group" aria-labelledby="svc-q">
+          <button type="button" class="chip" data-svc="on" aria-pressed="true">On</button><button type="button" class="chip" data-svc="off" aria-pressed="false">Off</button></span></li>
+      </ul>
       <div class="breakdown" id="pay-breakdown"></div>
       <h2>Payment</h2>
-      <ul class="list">
+      <button type="button" class="btn quiet" id="split-open">Split the bill</button>
+      <ul class="list" id="split-row" hidden>
         <li><label for="pay-split">Split between</label><span class="editor"><input id="pay-split" name="split" type="number" min="1" max="20" step="1" inputmode="numeric" value="1"><span class="unit">people</span></span></li>
       </ul>
       <div id="pay-pie"></div>
@@ -800,12 +1033,13 @@
       <h2>1 · Today's money</h2>
       <div class="breakdown" id="close-day-summary"></div>
       <h2>2 · Count the cash drawer</h2>
-      <p class="footnote" style="margin-top:0">Sales cash only, not your starting float.</p>
-      <ul class="list" id="cash-count"></ul>
-      <ul class="list">
-        <li><label for="close-counted"><strong>Cash counted</strong></label><span class="editor"><span class="peso">₱</span><input id="close-counted" name="counted" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" aria-describedby="close-day-diff"></span></li>
-      </ul>
-      <p class="buy-preview" id="close-day-diff" aria-live="polite"></p>
+      <div id="cash-count"></div>
+      <div class="count-total">
+        <ul class="list">
+          <li><label for="close-counted"><strong>Cash counted</strong></label><span class="editor"><span class="peso">₱</span><input id="close-counted" name="counted" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" aria-describedby="close-day-diff"></span></li>
+        </ul>
+        <div class="close-compare" id="close-day-diff" aria-live="polite"></div>
+      </div>
       <h2>3 · Save</h2>
       <button type="submit" class="btn wide">Save and close the day</button>
     </div>
@@ -842,20 +1076,23 @@
 <div popover class="help" id="help-forecast"><strong>Forecast</strong>A guess at what tomorrow needs, from the same day of the week in the last few weeks. Recent weeks count more.</div>
 <div popover class="help" id="help-cover"><strong>Days of cover</strong>Each square is a day from tomorrow, filled while the stock lasts at the usual pace. If a row ends on an underlined day, order now: deliveries take about 2 days.</div>
 <div popover class="help" id="help-breakeven"><strong>Break-even sales</strong>How much you need to sell this month to pay for all the month's expenses and stock losses. Anything above it is profit.</div>
-<div popover class="help" id="help-avgprice"><strong>Average price paid</strong>What you've paid per kg, litre or piece, averaged over the stock you have now. Old and new deliveries are mixed.</div>
-<div popover class="help" id="help-lowlevel"><strong>Low-stock level</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
+<div popover class="help" id="help-avgprice"><strong>Average price paid</strong>What you've paid per kg, litre or piece, averaged over the stock you have now. Old and new deliveries are mixed.<strong class="help-next">Ring</strong>How long the stock lasts at the usual pace, out of what one delivery covers. The number inside is the days left. It turns red when it's time to reorder.</div>
+<div popover class="help" id="help-ring"><strong>Open bill</strong>The number under the table is the time since its first order. The ring fills over 90 minutes and turns red after 60.</div>
+<div popover class="help" id="help-float"><strong>Starting float</strong>The change you put in the drawer before opening. Count everything in the drawer; the float is taken off before it's compared with the cash expected.</div>
+<div popover class="help" id="help-count"><strong>Count</strong>Type what's on the shelf now. If it's lower than before, the difference is logged as waste.</div>
+<div popover class="help" id="help-lowlevel"><strong>Reorder below</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
 <div class="login" id="login" hidden>
   <form id="login-form">
-    <h1>King Crab House</h1>
+    <h1>King Crab House<span class="dot">.</span></h1>
     <p>Sign in with your name</p>
     <input class="field" name="username" type="text" autocomplete="username" autocapitalize="words" spellcheck="false" required maxlength="60" placeholder="Your name" aria-label="Your name">
-    <input class="field" name="password" type="password" autocomplete="current-password" required placeholder="Password" aria-label="Password">
+    <span class="pw-wrap"><input class="field" name="password" type="password" autocomplete="current-password" required placeholder="Password" aria-label="Password"><button type="button" class="pw-show" id="pw-show" aria-label="Show password">Show</button></span>
     <p class="error" id="login-error" role="alert"></p>
     <button class="btn" type="submit">Sign in</button>
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js"></script>
+<script src="calc.js?v=3"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -882,6 +1119,13 @@ const peso = n => `${n < 0 ? '−' : ''}₱${Math.abs(Number(n)).toLocaleString(
 // ingredient costs are stored per g / pc / mL; shown per kg / pc / L
 const PER = { g: ['kg', 1000], pcs: ['pc', 1], mL: ['L', 1000] };
 const per = unit => PER[unit] || [unit, 1];
+// D3: menu and unit prices drop ".00" when whole (₱650, ₱250/pc); bills and totals keep centavos via peso()
+const pricePeso = n => peso(n).replace(/\.00$/, '');
+// D4: 1,000 g or more reads as kg, 1,000 mL or more as L; edit boxes and their previews stay in g and mL
+const amt = (n, unit, wrap = false) => {
+  const big = { g: 'kg', mL: 'L' }[unit], k = big && Math.abs(Number(n)) >= 1000, v = fmt(k ? n / 1000 : n), u = k ? big : unit;
+  return wrap ? `${v} <span class="u">${u}</span>` : `${v} ${u}`;
+};
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 // "?" next to a term opens its plain-language explanation (popovers at the end of <body>)
@@ -955,7 +1199,7 @@ new MutationObserver(() => {
 // Folding: a section title hides what follows it, up to the next title (or a block holding titles of its own).
 // Titles marked data-nofold always stay open. Remembered on this device by tab + title, so a folded section stays folded after reloads and redraws.
 const folded = new Set(JSON.parse(localStorage.getItem('folded') || '[]'));
-const foldKey = h => `${h.closest('section')?.id}:${(h.querySelector('.ic')?.nextSibling || h).textContent.replace(/\(.*?\)/g, '').replace(/[\d₱,.]+/g, '').replace(/\s+/g, ' ').trim()}`;
+const foldKey = h => `${h.closest('section')?.id}:${h.dataset.fold || h.dataset.monthTitle || (h.querySelector('.ic')?.nextSibling || h).textContent.replace(/\(.*?\)/g, '').replace(/[\d₱,.]+/g, '').replace(/\s+/g, ' ').trim()}`;
 function setupFolds() {
   for (const h of document.querySelectorAll('main section h2:not([data-nofold])')) {
     let b = h.querySelector('.fold');
@@ -967,7 +1211,9 @@ function setupFolds() {
       after ? after.after(b) : h.append(b);
     }
     const shut = folded.has(foldKey(h)), name = (h.querySelector('.ic')?.nextSibling || h).textContent.trim();
-    if (b.getAttribute('aria-expanded') !== String(!shut)) { b.setAttribute('aria-expanded', !shut); b.setAttribute('aria-label', `${shut ? 'Show' : 'Hide'} ${name}`); }
+    const label = `${shut ? 'Show' : 'Hide'} ${name}`; // the name can change (D87: Reports titles name the month)
+    if (b.getAttribute('aria-expanded') !== String(!shut)) b.setAttribute('aria-expanded', !shut);
+    if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
     for (let el = h.nextElementSibling; el && el.tagName !== 'H2' && !el.querySelector('h2'); el = el.nextElementSibling) el.classList.toggle('folded', shut);
   }
 }
@@ -1064,38 +1310,70 @@ for (const d of document.querySelectorAll('dialog.sheet:not(.palette)')) {
 }
 const status = document.getElementById('status');
 let data, lastReport = null;
+// the v5 database changes in supabase.sql (move a table, void reasons, drawer payouts...) go in together; orders.created_by shows they're in
+const hasV5 = () => data.orders.length > 0 && 'created_by' in data.orders[0];
+status.addEventListener('click', () => { status.textContent = 'Updating…'; load(); }); // F93
 
+let loadedAt = 0;
 async function load() {
+  loadedAt = Date.now();
   try {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
     const [recipes, items, ingredients, orders] = await Promise.all([
-      api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost)&order=name'),
+      api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost,estimated)&order=name'),
       // last 30 days for History, plus any older bill that is still open
-      api(`orders?select=id,table_no,created_at,paid_at,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
+      api(`orders?select=*,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
     // costs come from owner-only tables; for staff these embeds are simply empty
-    for (const i of ingredients) i.cost = Number(i.ingredient_costs?.cost ?? 0);
+    for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
     for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id)?.unit_cost ?? null;
     // owner-only: today's bills, payments and closing for the Dashboard takings panel
     let takings = { bills: [], payments: [], closing: null }, guesses = {};
     if (role === 'owner') {
       const start = new Date(); start.setHours(0, 0, 0, 0);
       const t = start.toISOString(), today = start.toLocaleDateString('en-CA'); // YYYY-MM-DD, local
-      const [bills, payments, closing, saved] = await Promise.all([
-        api(`bills?select=*&closed_at=gte.${t}`), api(`payments?select=*&created_at=gte.${t}`), api(`day_closings?select=*&day=eq.${today}`),
+      const y = new Date(start); y.setDate(y.getDate() - 1); const yday = y.toLocaleDateString('en-CA');
+      const crabs = ingredients.filter(i => i.batch_tracked).map(i => encodeURIComponent(i.id)).join(',');
+      const [bills, payments, closing, saved, voids, month, buys, deaths, payouts] = await Promise.all([
+        api(`bills?select=*&closed_at=gte.${t}`), api(`payments?select=*&created_at=gte.${t}`), api(`day_closings?select=*&day=gte.${yday}`),
         api(`forecasts?select=ingredient_id,staff&day=eq.${tomorrowISO()}`).catch(() => []),
+        api(`voids?select=recipe_id,qty,price&created_at=gte.${t}`).catch(() => []),
+        api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month: `${today.slice(0, 7)}-01` }) }).catch(() => null),
+        crabs ? api(`purchases?select=id,ingredient_id,qty,created_at&ingredient_id=in.(${crabs})&order=created_at.desc&limit=200`).catch(() => []) : [],
+        crabs ? api(`stock_adjustments?select=purchase_id,change&reason=eq.dead&ingredient_id=in.(${crabs})`).catch(() => []) : [],
+        // F47: today's expenses paid from the drawer; null until the database has the column
+        api(`expenses?select=amount&from_drawer=is.true&spent_on=eq.${today}`).then(r => r.reduce((s, x) => s + Number(x.amount), 0)).catch(() => null),
       ]);
-      takings = { bills, payments, closing: closing[0] || null };
+      takings = { bills, payments, closing: closing.find(c => c.day === today) || null, yesterday: closing.find(c => c.day === yday) || null, voids, month, buys, deaths, payouts };
+      document.getElementById('drawer-tick').hidden = payouts === null;
       for (const s of saved) if (s.staff !== null) guesses[s.ingredient_id] = Number(s.staff);
     }
     data = { recipes, items, ingredients, orders, takings, guesses };
+    document.querySelector('main').classList.remove('loading'); // D7
     renderStock(); renderMeals(); renderOrder(); renderHistory(); renderRecipes(); renderBills(); renderProfit(); drawFloor();
+    tabCount('#billing', openBills(orders, recipes).length);
+    tabCount('#inventory', coverNow().filter(i => i.reorder && i.buy > 0).length);
     if (role === 'owner') { loadStockHistory(); saveModelForecast(); renderReportData(); }
-    status.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    status.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    status.classList.remove('offline'); status.hidden = role !== 'owner';
     if (staggerNext) { staggerNext = false; stagger(); }
-  } catch (e) { status.hidden = false; status.textContent = 'No connection. Check the Wi-Fi, then reload the page.'; console.error(e); }
+  } catch (e) {
+    // F92: say so in red and try again every 10 s
+    status.hidden = false; status.classList.add('offline'); status.textContent = "No connection. Orders won't send."; console.error(e);
+    clearTimeout(load.retry); load.retry = setTimeout(load, 10000);
+  }
 }
 
+// F17: open tables on the Billing tab, items to reorder on the Inventory tab
+function tabCount(hash, n) {
+  const a = document.querySelector(`.segmented a[href="${hash}"]`);
+  let c = a.querySelector('.tab-count');
+  if (!c) { c = document.createElement('span'); c.className = 'tab-count'; a.append(c); }
+  const was = c.textContent;
+  c.textContent = n || ''; c.hidden = !n;
+  if (String(was).length !== c.textContent.length && shownTab) moveInk(false); // the tab got wider or narrower: move the underline with it
+  a.setAttribute('aria-label', `${a.textContent.replace(/\d+$/, '').trim()}${n ? `, ${n}` : ''}`);
+}
 // items deleted in Portions stay in data.recipes so past orders and bills still show their names
 const onMenu = () => data.recipes.filter(r => !r.archived_at);
 // recipe lines of dishes still on the menu, so forecasts ignore deleted dishes' past sales
@@ -1112,13 +1390,16 @@ let meals = [];
 
 function renderMeals() {
   meals = computeServings(onMenu(), data.items, data.ingredients);
+  const sold = {}; // F39: sold today
+  for (const o of data.orders) if (dayKey(o.created_at) === dayKey(Date.now())) for (const i of o.order_items) sold[i.recipe_id] = (sold[i.recipe_id] || 0) + i.qty;
   const tile = r => `
     <button type="button" class="tile ${level(r.servings)}${isSoldOut(r) ? ' soldout' : ''}" data-i="${meals.indexOf(r)}" aria-haspopup="dialog">
-      <h3>${esc(r.name)}</h3>${isSoldOut(r) ? '<span class="soldout-tag">Sold out today</span>'
+      <h3>${esc(r.name)}</h3>${isSoldOut(r) ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 ? '<span class="soldout-tag">Out of stock</span>'
         : r.lines.length > 1 ? `<span class="limit" title="Runs out first">${icon('limit')}${esc(r.limiting.join(', '))}</span>` : ''}<span class="count">${portions(r.servings)}</span>
+      <span class="sold-today">${sold[r.id] || 0} sold today</span>
     </button>`;
   document.getElementById('meals').innerHTML = MENU_SECTIONS.map(([cat, title]) => {
-    const rows = meals.filter(r => r.category === cat);
+    const rows = meals.filter(r => r.category === cat).sort((a, b) => a.servings - b.servings); // D25: fewest portions first
     return rows.length ? `<h2>${icon(cat)}${title}</h2><div class="grid">${rows.map(tile).join('')}</div>` : '';
   }).join('');
 }
@@ -1129,10 +1410,11 @@ function todaySentence(today) {
   const sold = {};
   for (const o of data.orders) if (dayKey(o.created_at) === dayKey(Date.now())) for (const i of o.order_items) sold[i.recipe_id] = (sold[i.recipe_id] || 0) + i.qty;
   const [bestId, bestQty] = Object.entries(sold).sort((a, b) => b[1] - a[1])[0];
-  const s = takingsSummary(), low = coverNow().filter(i => i.reorder && i.buy > 0).length;
+  const s = takingsSummary(), low = coverNow().filter(i => i.reorder && i.buy > 0).length, open = openBills(data.orders, data.recipes);
   return `Today you've sold <strong>${peso(today.sales)}</strong> across ${today.orders} ${today.orders === 1 ? 'order' : 'orders'}. `
     + `The best seller is <strong>${esc(data.recipes.find(r => r.id === bestId)?.name || bestId)}</strong> (${bestQty}). `
     + (s.bills ? `${s.bills} ${s.bills === 1 ? 'bill is' : 'bills are'} paid, ${peso(s.total)} in all. ` : 'No bills are paid yet. ')
+    + (open.length ? `${open.length} ${open.length === 1 ? 'table is' : 'tables are'} open, owing <strong>${peso(open.reduce((t, b) => t + b.total, 0))}</strong>. ` : 'No tables are open. ')
     + (low ? `${low} ${low === 1 ? 'item is' : 'items are'} running low.` : 'Stock is fine.');
 }
 // Today's sales, ingredient cost and profit, plus the last 7 days. Counts every order placed, paid or not.
@@ -1143,32 +1425,59 @@ function renderProfit() {
   const cls = n => n > 0 ? 'gain' : n < 0 ? 'loss' : '';
   const weekAgo = dayKey(Date.now() - 6 * 864e5), recent = days.filter(d => new Date(d.day) >= new Date(weekAgo));
   const low = coverNow().filter(i => i.reorder && i.buy > 0).length, c = data.takings.closing;
+  // F28: sales on the same weekday last week, up to this time of day
+  const wk = Date.now() - 7 * 864e5;
+  const lastWeek = dailyTotals(data.orders.filter(o => dayKey(o.created_at) === dayKey(wk) && new Date(o.created_at) <= wk), data.recipes, data.items, data.ingredients, dayKey)[0]?.sales || 0;
+  // F31: yesterday's closing, or a warning when a day with sales was never closed
+  const y = data.takings.yesterday, ySold = days.some(d => d.day === dayKey(Date.now() - 864e5));
+  // F30: month to date, from the same report as Reports
+  const m = data.takings.month, net = m && Number(m.collected) - Number(m.ingredient_cost) - Number(m.loss_value) - Number(m.expense_total);
   document.getElementById('profit').innerHTML = `
     <h2>${icon('dashboard')}Summary</h2>
     <p class="sentence">${todaySentence(today)}</p>
     <div class="stats">
-      <div class="stat hero"><span class="stat-label">Sales</span><span class="stat-val" id="sales-now">${peso(today.sales)}</span><span class="stat-sub">${today.orders} ${today.orders === 1 ? 'order' : 'orders'}</span></div>
+      <div class="stat hero"><span class="stat-label">Sales</span><span class="stat-val" id="sales-now">${peso(today.sales)}</span><span class="stat-sub">${today.orders} ${today.orders === 1 ? 'order' : 'orders'}<br>${peso(lastWeek)} by now last ${new Date(wk).toLocaleDateString([], { weekday: 'long' })}</span></div>
       <div class="stat"><span class="stat-label">Money left after ingredients${q('profit')}</span><span class="stat-val ${cls(today.profit)}" data-k="profit">${peso(today.profit)}</span><span class="stat-sub">${today.sales ? `keeps ${Math.round(today.profit / today.sales * 100)}% of sales` : '—'}</span></div>
-      <div class="stat"><span class="stat-label">Running low</span><span class="stat-val ${low ? 'loss' : ''}" data-k="low" data-anim="pulse" data-v="${low}">${low} ${low === 1 ? 'item' : 'items'}</span><span class="stat-sub">${low ? 'see the list below' : 'nothing to buy'}</span></div>
+      <div class="stat"><span class="stat-label">Running low</span><span class="stat-val ${low ? 'loss' : 'none'}" data-k="low" data-anim="pulse" data-v="${low}">${low ? `${low} ${low === 1 ? 'item' : 'items'}` : 'None'}</span><span class="stat-sub">${low ? 'see the list below' : 'nothing to buy'}</span></div>
     </div>
-    ${c ? `<p class="closed-note${justClosed ? ' reveal' : ''}"><span style="--i:0">Closed at ${new Date(c.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}:</span> <span style="--i:1">counted ${peso(c.counted_cash)}</span> <span style="--i:2">vs expected ${peso(c.expected_cash)}</span> <span style="--i:3">— <span class="diff ${Number(c.difference) === 0 ? 'gain' : c.difference < 0 ? 'loss' : 'gain'}">${Number(c.difference) === 0 ? 'balanced' : `${c.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(c.difference))}`}</span>.</span></p>` : ''}
-    <button type="button" class="btn wide" id="open-close-day">${icon('cash')}${c ? 'Close the day again' : 'Close the day'}</button>`;
+    ${m ? `<p class="closed-note">This month so far: sales ${peso(m.collected)} · net profit <span class="${cls(net)}">${peso(net)}</span> after expenses.</p>` : ''}
+    ${y ? `<p class="closed-note">Yesterday's closing: ${closingDiff(y)}.</p>` : ySold ? '<p class="closed-note loss">Yesterday had sales but was never closed.</p>' : ''}
+    ${oldCrabsHtml()}
+    ${c ? `<p class="closed-note${justClosed ? ' reveal' : ''}"><span style="--i:0">Closed at ${new Date(c.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}:</span> <span style="--i:1">counted ${peso(c.counted_cash)}</span> <span style="--i:2">vs expected ${peso(c.expected_cash)}</span> <span style="--i:3">— ${closingDiff(c)}.</span></p>
+    <button type="button" class="link-btn" id="share-closing">Share the closing</button>` : ''}
+    <button type="button" class="btn wide${c ? ' quiet' : ''}" id="open-close-day">${icon('cash')}${c ? 'Close the day again' : 'Close the day'}</button>`;
+  renderProfit.today = today;
   countUp(document.getElementById('sales-now'), today.sales);
   justClosed = false;
   // below the crab/platters/drinks tiles
   document.getElementById('profit-more').innerHTML = `
     ${lowStockHtml()}
     ${forecastHtml()}
-    <details class="more"><summary>See more · takings, last 7 days, best dishes</summary>
+    <details class="more"${moreOpen ? ' open' : ''}><summary>See more · ${peso(takingsSummary().total)} taken today · last 7 days, best dishes</summary>
     ${takingsHtml()}
     ${recent.length ? `<h2>${icon('reports')}Last 7 days</h2>
     <div class="detail"><table>
-      <thead><tr><th>Day</th><th>Sales</th><th>Cost</th><th>Gross profit</th></tr></thead>
-      <tbody>${recent.map(d => `<tr><td>${dayLabel(d.day)}</td><td>${peso(d.sales)}</td><td>${peso(d.cost)}</td><td class="makes ${cls(d.profit)}">${peso(d.profit)}</td></tr>`).join('')}</tbody>
+      <thead><tr><th>Day</th><th>Sales</th><th class="wide-only">Cost</th><th>Gross profit</th></tr></thead>
+      <tbody>${recent.map(d => `<tr><td>${dayLabel(d.day)}</td><td>${peso(d.sales)}<i class="day-bar" style="--w:${(d.sales / Math.max(...recent.map(x => x.sales), 1)).toFixed(3)}"></i></td><td class="wide-only">${peso(d.cost)}</td><td class="makes ${cls(d.profit)}">${peso(d.profit)}</td></tr>`).join('')}</tbody>
     </table></div>` : ''}
     ${dishesHtml()}</details>`;
 }
 
+// balanced in green, short in red, over in ink
+const closingDiff = c => { const d = Number(c.difference);
+  return `<span class="diff ${d === 0 ? 'gain' : d < 0 ? 'loss' : ''}">${d === 0 ? 'balanced' : `${d < 0 ? 'short' : 'over'} ${peso(Math.abs(d))}`}</span>`; };
+// F38: crab held 2 or more days, still on hand (oldest batches are used first)
+function oldCrabsHtml() {
+  const t = data.takings, dead = {};
+  for (const d of t.deaths || []) if (d.purchase_id) dead[d.purchase_id] = (dead[d.purchase_id] || 0) - Number(d.change);
+  return data.ingredients.filter(i => i.batch_tracked).map(i => {
+    const n = batchesOnHand(i.stock, (t.buys || []).filter(p => p.ingredient_id === i.id), dead).batches.filter(b => ageDays(b.created_at) >= 2).reduce((s, b) => s + b.left, 0);
+    return n ? `<p class="closed-note loss"><strong>${amt(n, i.unit)}</strong> of ${esc(i.name.toLowerCase())} ${n === 1 ? 'is' : 'are'} 2 or more days old. Use or sell ${n === 1 ? 'it' : 'them'} first.</p>` : '';
+  }).join('');
+}
+// F42: "See more" stays open across the 60-second refresh
+let moreOpen = false;
+document.getElementById('profit-more').addEventListener('toggle', e => { if (e.target.matches('details.more')) moreOpen = e.target.open; }, true);
 // Today's sales roll up from the last value shown (from 0 on first load) over 600 ms.
 let shownSales = 0;
 function countUp(el, to) {
@@ -1186,15 +1495,18 @@ function countUp(el, to) {
 function takingsSummary() {
   const t = data.takings, by = m => t.payments.filter(p => p.method === m).reduce((s, p) => s + Number(p.amount), 0);
   const sum = k => t.bills.reduce((s, b) => s + Number(b[k]), 0);
+  const price = id => Number(data.recipes.find(r => r.id === id)?.price || 0);
   return { cash: by('cash'), gcash: by('gcash'), card: by('card'), bills: t.bills.length, total: sum('total'),
-           discount: sum('discount') + sum('vat_removed'), service: sum('service_charge') };
+           discount: sum('discount') + sum('vat_removed'), service: sum('service_charge'),
+           voids: (t.voids || []).reduce((n, v) => n + v.qty, 0), voided: (t.voids || []).reduce((n, v) => n + v.qty * Number(v.price ?? price(v.recipe_id)), 0) };
 }
 function takingsHtml() {
   const s = takingsSummary();
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
-  return `<h2>${icon('cash')}Today's takings</h2><div class="breakdown">
-      ${row('Cash', peso(s.cash))}${row('GCash', peso(s.gcash))}${row('Card', peso(s.card))}
-      ${s.discount ? row('Senior/PWD discounts given', `−${peso(s.discount)}`) : ''}${s.service ? row(`Service charge collected${q('service')}`, peso(s.service)) : ''}
+  const paid = s.cash + s.gcash + s.card, key = m => `<i class="swatch ${m}" aria-hidden="true"></i>`;
+  return `<h2>${icon('cash')}Today's takings</h2>${paid ? `<div class="split-bar" aria-hidden="true">${['cash', 'gcash', 'card'].map(m => s[m] ? `<i class="${m}" style="flex:${s[m]}"></i>` : '').join('')}</div>` : ''}<div class="breakdown">
+      ${row(`${key('cash')}Cash`, peso(s.cash))}${row(`${key('gcash')}GCash`, peso(s.gcash))}${row(`${key('card')}Card`, peso(s.card))}
+      ${s.discount ? row('Senior/PWD discounts given', `−${peso(s.discount)}`) : ''}${s.voids ? row(`Voided · ${s.voids} ${s.voids === 1 ? 'dish' : 'dishes'}`, peso(s.voided)) : ''}${s.service ? row(`Service charge collected${q('service')}`, peso(s.service)) : ''}
       ${row(`Total · ${s.bills} ${s.bills === 1 ? 'bill' : 'bills'} paid`, peso(s.total), 'grand')}</div>`;
 }
 // Running low: forecast days of cover under the reorder point (lead time + 1 safety day).
@@ -1202,9 +1514,24 @@ function lowStockHtml() {
   const cover = coverNow(), low = cover.filter(i => i.reorder && i.buy > 0);
   if (!low.length) return cover.length ? '' : `<h2>${icon('inventory')}Running low</h2><p class="footnote" style="margin-top:0">Fills in once there are orders.</p>`;
   const days = c => c >= 60 ? '60+ days' : `${c < 10 ? c.toFixed(1) : Math.round(c)} day${c === 1 ? '' : 's'}`;
-  return `<h2>${icon('inventory')}Running low · shopping list</h2><ul class="list shopping">${low.map(i => `<li><span>${esc(i.name)}<span class="line-sub" style="display:block">${fmt(i.stock)} ${i.unit} · ~${days(i.cover)} left</span></span>
-    <span class="buy-qty loss">Buy ${fmt(i.buy)} ${i.unit}</span></li>`).join('')}</ul>`;
+  const total = low.reduce((s, i) => s + i.buy * i.cost, 0); // F35: at the average price paid
+  return `<h2>${icon('inventory')}Running low · shopping list</h2><ul class="list shopping">${low.map(i => `<li><button type="button" class="shop-row" data-buy="${esc(i.id)}" data-qty="${i.buy}" aria-label="Add stock: ${esc(i.name)}, buy ${fmt(i.buy)} ${i.unit}">
+    <span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">${amt(i.stock, i.unit)} · <span class="${i.cover < 1 ? 'loss' : ''}">~${days(i.cover)} left</span></span></span></span>
+    <span class="buy-qty loss">Buy ${amt(i.buy, i.unit)}${i.cost ? `<span class="line-sub" style="display:block">~${peso(i.buy * i.cost)}</span>` : ''}</span></button></li>`).join('')}
+    <li class="shop-total"><span>About ${peso(total)} at the average price paid</span><button type="button" class="link-btn" id="share-shopping">Share</button></li></ul>`;
 }
+// F33: the shopping list as plain text
+function shoppingText() {
+  const low = coverNow().filter(i => i.reorder && i.buy > 0);
+  return `Shopping list · ${new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}\n`
+    + low.map(i => `- ${i.name}: ${amt(i.buy, i.unit)}${i.cost ? ` (~${peso(i.buy * i.cost)})` : ''}`).join('\n')
+    + `\nAbout ${peso(low.reduce((s, i) => s + i.buy * i.cost, 0))} in all`;
+}
+document.getElementById('profit-more').addEventListener('click', e => {
+  if (e.target.closest('#share-shopping')) return shareText(shoppingText());
+  const b = e.target.closest('.shop-row'); if (!b) return;
+  openBuy(b.dataset.buy); buyForm.qty.value = b.dataset.qty; updateBuyPreview(); // F34: the suggested amount, filled in
+});
 const tomorrowDate = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d; };
 const tomorrowISO = () => tomorrowDate().toLocaleDateString('en-CA');
 // Save tomorrow's model forecast so Reports can measure its error; same numbers every load, so saving again is harmless.
@@ -1231,9 +1558,16 @@ function forecastHtml() {
   const f = forecastBuy(data.orders, menuItems(), data.ingredients, tomorrow, 4, dayKey);
   if (!f.days) return `${guessHtml(day)}<h2>${icon('calendar')}Tomorrow (${day}) · forecast${q('forecast')}</h2><p class="footnote" style="margin-top:0">Not enough ${day} history yet.</p>`;
   const rows = f.ingredients.filter(i => i.batch_tracked);
+  // F37: expected portions of each dish, priced at what each one has sold for lately (per-kg dishes vary)
+  const paid = {};
+  for (const o of data.orders) for (const i of o.order_items) { const p = paid[i.recipe_id] ||= { qty: 0, amt: 0 }; p.qty += i.qty; p.amt += i.qty * Number(i.price ?? 0); }
+  const prep = f.dishes.map(d => ({ ...d, r: onMenu().find(r => r.id === d.recipe_id) })).filter(d => d.r && Math.round(d.qty) > 0).sort((a, b) => b.qty - a.qty);
+  const each = d => paid[d.recipe_id]?.amt ? paid[d.recipe_id].amt / paid[d.recipe_id].qty : Number(d.r.price);
+  const prepHtml = prep.length ? `<h2>${icon('platters')}Prep for tomorrow</h2><ul class="list shopping">${prep.map(d => `<li><span>${esc(d.r.name)}</span><span class="buy-qty">~${Math.round(d.qty)} ${Math.round(d.qty) === 1 ? 'portion' : 'portions'}</span></li>`).join('')}
+    <li class="shop-total"><span>Expected sales</span><span>~${peso(prep.reduce((s, d) => s + d.qty * each(d), 0))}</span></li></ul>` : '';
   return `${guessHtml(day)}<h2>${icon('calendar')}Tomorrow (${day}) · forecast${q('forecast')}</h2>
-    ${rows.length ? `<ul class="list shopping">${rows.map(i => `<li><span>${esc(i.name)}<span class="line-sub" style="display:block">Have ${fmt(i.stock)} ${i.unit}</span></span>
-      <span class="buy-qty">Expect ~${fmt(i.need)} ${i.unit}</span></li>`).join('')}</ul>` : ''}`;
+    ${rows.length ? `<ul class="list shopping">${rows.map(i => `<li><span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">Have ${amt(i.stock, i.unit)}</span></span></span>
+      <span class="buy-qty">Expect ~${amt(i.need, i.unit)}</span></li>`).join('')}</ul>` : ''}${prepHtml}`;
 }
 async function saveModelForecast() {
   const f = forecastBuy(data.orders, menuItems(), data.ingredients, tomorrowDate(), 4, dayKey);
@@ -1246,13 +1580,24 @@ function dishesHtml() {
   const stats = dishStats(data.orders, data.recipes, data.items, data.ingredients);
   if (!stats.length) return '';
   return `<h2>${icon('platters')}Dishes · last 30 days</h2><div class="detail"><table>
-    <thead><tr><th>Dish</th><th>Sold</th><th>Sales</th><th>Gross profit</th></tr></thead>
-    <tbody>${stats.slice(0, 12).map(d => `<tr><td>${esc(d.name)}</td><td>${d.qty}</td><td>${peso(d.sales)}</td>
+    <thead><tr><th>Dish</th><th>Sold</th><th class="wide-only">Sales</th><th>Gross profit</th></tr></thead>
+    <tbody>${stats.slice(0, 12).map(d => `<tr><td>${esc(d.name)}</td><td>${d.qty}</td><td class="wide-only">${peso(d.sales)}</td>
       <td class="makes ${d.profit > 0 ? 'gain' : d.profit < 0 ? 'loss' : ''}">${peso(d.profit)}<br><span class="u">${d.sales ? Math.round(d.profit / d.sales * 100) : 0}% margin</span></td></tr>`).join('')}</tbody>
   </table></div>`;
 }
 const closeDlg = document.getElementById('close-day'), closeForm = document.getElementById('close-day-form');
-document.getElementById('profit').addEventListener('click', e => { if (e.target.closest('#open-close-day')) openCloseDay(); });
+document.getElementById('profit').addEventListener('click', e => {
+  if (e.target.closest('#open-close-day')) openCloseDay();
+  if (e.target.closest('#share-closing')) shareText(closingText());
+});
+// F46: the day's closing as plain text
+function closingText() {
+  const c = data.takings.closing, s = takingsSummary(), t = renderProfit.today, d = Number(c.difference);
+  return `King Crab House · ${new Date(c.created_at).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}
+Sales ${peso(t.sales)} (${t.orders} ${t.orders === 1 ? 'order' : 'orders'})
+Cash ${peso(s.cash)} · GCash ${peso(s.gcash)} · Card ${peso(s.card)}
+Counted ${peso(c.counted_cash)} vs expected ${peso(c.expected_cash)}: ${d === 0 ? 'balanced' : `${d < 0 ? 'short' : 'over'} ${peso(Math.abs(d))}`}`;
+}
 // Philippine money, drawn in its own colours (New Generation notes; ₱20 comes as both note and coin)
 const CASH = [
   { v: 1000, kind: 'bill', c: '#3d6db3', t: '#fff' }, { v: 500, kind: 'bill', c: '#e8b928', t: '#3a2a00' },
@@ -1262,20 +1607,38 @@ const CASH = [
   { v: 1, kind: 'coin', c: '#c4c6c8' }, { v: 0.25, kind: 'coin', c: '#d2a84a' },
 ];
 const cashName = d => `${d.v < 1 ? '25¢' : peso(d.v).replace(/\.00$/, '')} ${d.kind === 'bill' ? 'bills' : 'coins'}`;
+// F44: today's drawer count stays on this device until the day is saved
+const DRAWER = 'drawer-count';
+function saveDrawer() {
+  localStorage.setItem(DRAWER, JSON.stringify({ day: dayKey(Date.now()), n: CASH.map((_, k) => document.getElementById(`cash-${k}`).value), counted: closeForm.counted.value }));
+}
 function openCloseDay() {
-  const s = takingsSummary();
+  const s = takingsSummary(), open = openBills(data.orders, data.recipes), owed = open.reduce((t, b) => t + b.total, 0);
   document.getElementById('close-day-summary').innerHTML = `<div><span>Cash sales</span><span>${peso(s.cash)}</span></div>
     <div><span>GCash</span><span>${peso(s.gcash)}</span></div><div><span>Card</span><span>${peso(s.card)}</span></div>
-    <div class="grand"><span>Cash that should be in the drawer</span><span>${peso(s.cash)}</span></div>`;
-  document.getElementById('cash-count').innerHTML = CASH.map((d, k) => `<li class="denom">
+    ${payouts() ? `<div><span>Paid out from the drawer</span><span>−${peso(payouts())}</span></div>` : ''}
+    <div class="grand"><span>Cash that should be in the drawer</span><span>${peso(s.cash - payouts())}</span></div>
+    ${open.length ? `<div class="loss"><span>${open.length === 1 ? `Table ${open[0].table_no} is` : `Tables ${open.map(b => b.table_no).join(', ')} are`} still open, not paid yet</span><span>${peso(owed)}</span></div>` : ''}`;
+  const row = (d, k) => `<li class="denom">
     ${d.kind === 'bill' ? `<span class="note-pic" style="background:${d.c};color:${d.t}" aria-hidden="true">${d.v}</span>`
       : `<span class="coin-pic" style="background:${d.c};${d.ring ? `box-shadow:inset 0 0 0 5px ${d.ring}` : ''}" aria-hidden="true">${d.v < 1 ? '25¢' : d.v}</span>`}
     <label for="cash-${k}">${cashName(d)}</label>
     <span class="editor"><button type="button" class="step" data-cash="${k}" data-dir="-1" aria-label="One fewer ${cashName(d)}">−</button>
-      <input id="cash-${k}" data-cash-n="${k}" type="number" min="0" step="1" inputmode="numeric" value="0">
+      <input id="cash-${k}" data-cash-n="${k}" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
       <button type="button" class="step" data-cash="${k}" data-dir="1" aria-label="One more ${cashName(d)}">+</button></span>
-    <span class="cash-sub" id="cash-sub-${k}">₱0</span></li>`).join('');
-  closeForm.reset(); updateCloseDiff();
+    <span class="cash-sub" id="cash-sub-${k}">₱0</span></li>`;
+  const kind = t => CASH.map((d, k) => d.kind === t ? row(d, k) : '').join('');
+  document.getElementById('cash-count').innerHTML = `<ul class="list"><li><label for="close-float">Starting float${q('float')}</label>
+    <span class="editor"><span class="peso">₱</span><input id="close-float" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="${esc(localStorage.getItem('float') || '')}"></span></li></ul>
+    <h3 class="cash-head">Notes</h3><ul class="list">${kind('bill')}</ul><h3 class="cash-head">Coins</h3><ul class="list">${kind('coin')}</ul>`;
+  closeForm.reset();
+  const kept = JSON.parse(localStorage.getItem(DRAWER) || 'null');
+  if (kept?.day === dayKey(Date.now())) {
+    CASH.forEach((_, k) => document.getElementById(`cash-${k}`).value = kept.n[k] || '');
+    if (kept.n.some(Boolean)) sumCash();
+    closeForm.counted.value = kept.counted;
+  }
+  updateCloseDiff();
   closeDlg.showModal(); document.getElementById('cash-0').focus();
 }
 // the drawer count fills "Cash counted"; typing a total there yourself still works
@@ -1295,22 +1658,32 @@ document.getElementById('cash-count').addEventListener('click', e => {
   input.value = Math.max(0, (Number(input.value) || 0) + Number(b.dataset.dir));
   sumCash();
 });
-document.getElementById('cash-count').addEventListener('input', sumCash);
+document.getElementById('cash-count').addEventListener('input', e => {
+  if (e.target.id !== 'close-float') return sumCash();
+  localStorage.setItem('float', e.target.value); updateCloseDiff();
+});
+const drawerFloat = () => Number(document.getElementById('close-float')?.value) || 0;
+const payouts = () => data.takings.payouts || 0; // F47
+// Expected and counted side by side; the float comes off the count first. Over shows in ink, green is kept for balanced.
 function updateCloseDiff() {
-  const expected = takingsSummary().cash, v = closeForm.counted.value, diff = Number(v) - expected;
-  document.getElementById('close-day-diff').innerHTML = v === '' ? 'Count the cash in the drawer (sales only, without your starting float).'
-    : Math.abs(diff) < 0.005 ? '<strong>Balanced.</strong>' : `<span class="${diff < 0 ? 'loss' : 'gain'}"><strong>${diff < 0 ? 'Short' : 'Over'} by ${peso(Math.abs(diff))}</strong></span>`;
+  const expected = takingsSummary().cash - payouts(), v = closeForm.counted.value, flt = drawerFloat(), counted = Number(v) - flt, diff = counted - expected;
+  const result = v === '' ? '<p class="result">Count all the cash in the drawer.</p>'
+    : Math.abs(diff) < 0.005 ? '<p class="result gain">Balanced</p>' : `<p class="result${diff < 0 ? ' loss' : ''}">${diff < 0 ? 'Short' : 'Over'} by ${peso(Math.abs(diff))}</p>`;
+  document.getElementById('close-day-diff').innerHTML = `<div><span class="stat-label">Expected</span><span class="big">${peso(expected)}</span></div>
+    <div><span class="stat-label">Counted</span><span class="big">${v === '' ? '—' : peso(counted)}</span>${flt && v !== '' ? `<span class="stat-label">less ${peso(flt)} float</span>` : ''}</div>${result}`;
+  saveDrawer();
 }
 closeForm.counted.addEventListener('input', updateCloseDiff);
 closeDlg.querySelector('.cancel').addEventListener('click', () => closeDlg.close());
 closeDlg.addEventListener('click', e => { if (e.target === closeDlg) closeDlg.close(); });
 closeForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const counted = Number(closeForm.counted.value);
-  if (closeForm.counted.value === '' || !(counted >= 0)) return showToast('Enter the cash counted', true);
+  const counted = Number(closeForm.counted.value) - drawerFloat();
+  if (closeForm.counted.value === '' || !(Number(closeForm.counted.value) >= 0)) return showToast('Enter the cash counted', true);
+  if (counted < 0) return showToast('The count is less than the starting float', true);
   try {
-    const r = await api('rpc/close_day', { method: 'POST', body: JSON.stringify({ counted_cash: counted }) });
-    closeDlg.close(); justClosed = true;
+    const r = await api('rpc/close_day', { method: 'POST', body: JSON.stringify({ counted_cash: counted, ...(data.takings.payouts !== null && { less_payouts: true }) }) });
+    closeDlg.close(); justClosed = true; localStorage.removeItem(DRAWER);
     done(Number(r.difference) === 0 ? 'Day closed · cash balanced' : `Day closed · ${r.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(r.difference))}`);
     await load();
   } catch { showToast('Could not close the day', true); }
@@ -1332,8 +1705,8 @@ function openMeal(r) {
       <tbody>${r.lines.map(l => `
         <tr class="${l.portions === r.servings ? 'limiting' : ''}">
           <td>${esc(l.name)}${l.portions === r.servings ? '<span class="badge">Limits</span>' : ''}</td>
-          <td>${fmt(l.qty)} <span class="u">${l.unit}</span></td>
-          <td>${fmt(l.stock)} <span class="u">${l.unit}</span></td>
+          <td>${amt(l.qty, l.unit, true)}</td>
+          <td>${amt(l.stock, l.unit, true)}</td>
           <td class="makes"><span class="mbar" style="--w:${Math.round(Math.min(l.portions, most) / most * 100)}" aria-hidden="true"></span>${l.portions}</td>
         </tr>`).join('')}
       </tbody></table></div>
@@ -1371,6 +1744,19 @@ function moveInk(slide) {
   const nav = a.parentElement;
   if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft + a.offsetWidth / 2 - nav.clientWidth / 2, behavior: slide && !reduceMotion() ? 'smooth' : 'auto' });
 }
+// D14: on phones the title row slides away while scrolling down and comes back on the way up; the tabs stay
+{
+  const bar = document.querySelector('.bar'), nav = bar.querySelector('.segmented');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) < 6) return;
+    const down = y > lastY && y > nav.offsetTop;
+    lastY = y;
+    if (down) bar.style.setProperty('--tuck', `${-nav.offsetTop}px`);
+    bar.classList.toggle('tuck', down);
+  }, { passive: true });
+}
 // tab widths change once the font loads and when the window resizes
 document.fonts.ready.then(() => moveInk(false));
 addEventListener('resize', () => moveInk(false));
@@ -1384,6 +1770,7 @@ function showTab() {
   };
   apply();
   moveInk(shownTab !== null && shownTab !== tab);
+  if (shownTab !== null && shownTab !== tab) scrollTo(0, 0); // F94
   if (tab === 'reports' && shownTab !== 'reports') calFill = true;
   shownTab = tab;
   if (tab === 'reports' && role === 'owner') loadReport();
@@ -1392,26 +1779,37 @@ addEventListener('hashchange', showTab);
 showTab();
 
 // Ring = forecast days of cover ÷ the days a restock buys; red when it's time to reorder.
+// D68: the days left sit inside the ring.
 function gauge(i, c) {
   const frac = c ? Math.min(1, c.cover / restockDays(i)) : 0;
   return `<svg class="gauge${c?.reorder ? ' low' : ''}" viewBox="0 0 32 32" role="img" aria-label="${c ? `About ${c.cover >= 60 ? '60+' : fmt(c.cover)} days of cover` : 'Not used yet'}">
-    <circle class="track" cx="16" cy="16" r="12"/><circle class="arc" cx="16" cy="16" r="12" pathLength="100" stroke-dasharray="${frac * 100} 100" transform="rotate(-90 16 16)" data-k="gauge:${i.id}" data-anim="gauge" data-v="${(frac * 100).toFixed(1)}"/></svg>`;
+    <circle class="track" cx="16" cy="16" r="12"/><circle class="arc" cx="16" cy="16" r="12" pathLength="100" stroke-dasharray="${frac * 100} 100" transform="rotate(-90 16 16)" data-k="gauge:${i.id}" data-anim="gauge" data-v="${(frac * 100).toFixed(1)}"/>${c ? `<text x="16" y="16.5" text-anchor="middle" dominant-baseline="middle">${c.cover >= 60 ? '60+' : Math.floor(c.cover)}</text>` : ''}</svg>`;
 }
 // A picture for each ingredient, guessed from its id and name; new ingredients fall back by unit.
 const ING_ICONS = [[/crab/, 'crab'], [/shrimp|hebi|prawn/, 'shrimp'], [/egg/, 'egg'], [/chicken_leg|pork|chorizo|beef|meat/, 'meat'],
   [/garlic|onion|ginger|luya|shallot/, 'bulb'], [/carrot|pechay|leek|cabbage|veg/, 'leaf'], [/canton|noodle|sotanghon|bihon/, 'noodles'],
   [/coke|sprite|royal|soda|juice|water/, 'drinks'], [/sauce|oil|vinegar/, 'bottle'], [/salt|sugar|powder|starch|vetsin|msg|pepper/, 'jar']];
 const ingIcon = i => (ING_ICONS.find(([re]) => re.test(`${i.id} ${i.name}`.toLowerCase())) || [, { pcs: 'inventory', mL: 'bottle' }[i.unit] || 'jar'])[1];
+const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+let lastBought = {}; // F54: ingredient id -> date of its newest purchase, filled by loadStockHistory
+const ago = d => { const n = ageDays(d); return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 function renderStock() {
   const cover = Object.fromEntries(coverNow().map(c => [c.id, c]));
-  document.getElementById('stock').innerHTML = data.ingredients.map(i => {
-    const [perLabel, f] = per(i.unit);
-    return `<li class="inv-row" data-id="${i.id}" data-swipe-label="Add stock">${gauge(i, cover[i.id])}
-      <span class="inv-name">${icon(ingIcon(i))}${esc(i.name)}</span>
-      <span class="inv-meta"><span class="stock" data-k="stock:${i.id}">${fmt(i.stock)} ${i.unit}${cover[i.id]?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
-        <span class="cost">${peso(Number(i.cost || 0) * f)}/${perLabel}</span></span>
+  const used = new Set(data.items.map(l => l.ingredient_id));
+  // F52: what needs reordering comes first; the rest keep name order (sort is stable)
+  const rows = [...data.ingredients].sort((a, b) => !!cover[b.id]?.reorder - !!cover[a.id]?.reorder);
+  // F51: everything on hand at the average price paid
+  document.getElementById('stock-value').textContent = `${peso(data.ingredients.reduce((s, i) => s + Math.max(Number(i.stock), 0) * i.cost, 0))} on hand`;
+  // D73: column headings, shown on a computer only
+  document.getElementById('stock').innerHTML = `<li class="inv-row inv-head" aria-hidden="true"><span class="inv-meta"><span class="stock">Stock</span><span class="cost">Average price</span></span><span class="inv-btn add"></span><span class="inv-btn edit"></span></li>`
+    + rows.map(i => {
+    const [perLabel, f] = per(i.unit), c = cover[i.id];
+    return `<li class="inv-row${used.has(i.id) ? '' : ' unused'}" data-id="${i.id}" data-swipe-label="Add stock">${gauge(i, c)}
+      <span class="inv-name">${icon(ingIcon(i))}<span>${esc(i.name)}${lastBought[i.id] ? `<span class="line-sub">bought ${ago(lastBought[i.id])}</span>` : ''}</span></span>
+      <span class="inv-meta"><span class="stock${c?.reorder ? ' low' : ''}" data-k="stock:${i.id}">${amt(i.stock, i.unit)}${c?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
+        <span class="cost">${pricePeso(Number(i.cost || 0) * f)}/${perLabel}${i.estimated ? '<span class="est-tag">estimate</span>' : ''}</span></span>
       <button type="button" class="inv-btn add" data-act="buy" aria-haspopup="dialog" aria-label="Add stock of ${esc(i.name)}">+</button>
-      <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit count and price of ${esc(i.name)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button></li>`;
+      <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit count and price of ${esc(i.name)}">${PENCIL}</button></li>`;
   }).join('');
 }
 
@@ -1428,14 +1826,17 @@ function openBuy(id) {
   const [perLabel, f] = per(invIng.unit);
   document.getElementById('buy-title').textContent = invIng.name;
   document.getElementById('buy-unit').textContent = invIng.unit;
-  document.getElementById('buy-now').innerHTML = `In stock: <strong>${fmt(invIng.stock)} ${invIng.unit}</strong> · Average paid: ${peso(invIng.cost * f)}/${perLabel}`;
-  buyForm.reset(); updateBuyPreview();
+  document.getElementById('buy-now').innerHTML = `In stock: <strong>${amt(invIng.stock, invIng.unit)}</strong> · Average paid: ${pricePeso(invIng.cost * f)}/${perLabel}`;
+  buyForm.reset(); lastBuy = null; document.getElementById('buy-same').hidden = true;
+  document.getElementById('buy-mode-unit').textContent = `Per ${perLabel}`; setBuyMode(false); updateBuyPreview();
   buy.showModal();
   if (!phone()) buyForm.qty.focus(); // on a phone, focusing would pop the keyboard up over the pop-up
   loadPurchaseHistory(invIng);
   document.getElementById('batch-block').hidden = !invIng.batch_tracked;
   if (invIng.batch_tracked) loadBatches(invIng);
 }
+// calendar days since delivery (bought Monday → "3 days old" on Thursday)
+const ageDays = d => { const a = new Date(d), t = new Date(); return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5)); };
 async function loadBatches(ing) {
   const el = document.getElementById('batch-list');
   el.innerHTML = '<li>Loading…</li>';
@@ -1448,12 +1849,10 @@ async function loadBatches(ing) {
     const dead = {};
     for (const d of deaths) if (d.purchase_id) dead[d.purchase_id] = (dead[d.purchase_id] || 0) - Number(d.change);
     const { batches, older } = batchesOnHand(ing.stock, buys, dead);
-    // calendar days since delivery (bought Monday → "3 days old" on Thursday)
-    const days = d => { const a = new Date(d), t = new Date(); return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5)); };
-    const rows = batches.reverse().map(b => ({ id: b.id, label: new Date(b.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }), left: b.left, of: Number(b.qty) - (dead[b.id] || 0), age: days(b.created_at) }));
+    const rows = batches.reverse().map(b => ({ id: b.id, label: new Date(b.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }), left: b.left, of: Number(b.qty) - (dead[b.id] || 0), age: ageDays(b.created_at) }));
     if (older > 0) rows.unshift({ id: '', label: 'Before batches were recorded', left: older, age: null });
     el.innerHTML = rows.map((b, k) => `<li class="batch" data-batch="${b.id}">
-      <span>${esc(b.label)}${k === 0 ? '<span class="first">Use first</span>' : ''}<span class="line-sub" style="display:block">${fmt(b.left)} ${ing.unit} left${b.of ? ` of ${fmt(b.of)}` : ''}${b.age !== null ? ` · <span class="${b.age >= 2 ? 'old' : ''}">${b.age === 0 ? 'today' : `${b.age} day${b.age === 1 ? '' : 's'} old`}</span>` : ''}</span></span>
+      <span>${esc(b.label)}${k === 0 ? '<span class="first">Use first</span>' : ''}<span class="line-sub" style="display:block">${fmt(b.left)} ${ing.unit} left${b.of ? ` of ${fmt(b.of)}` : ''}${b.age !== null ? ` · <span class="${b.age >= 3 ? 'old over' : b.age >= 2 ? 'old' : ''}">${b.age === 0 ? 'today' : `${b.age} day${b.age === 1 ? '' : 's'} old`}</span>` : ''}</span></span>
       <button type="button" class="link-btn danger" data-dead-open>Log dead</button></li>`).join('') || `<li>None in stock.</li>`;
   } catch { el.innerHTML = '<li>Could not load batches.</li>'; }
 }
@@ -1469,9 +1868,9 @@ document.getElementById('batch-list').addEventListener('click', async e => {
     try {
       const r = await api('rpc/log_dead', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, purchase_id: li.dataset.batch ? Number(li.dataset.batch) : null, qty }) });
       invIng.stock = Number(r.stock);
-      showToast(`Logged ${fmt(qty)} dead ${invIng.name.toLowerCase()}`);
+      showToast(`Logged ${fmt(qty)} dead ${invIng.name.toLowerCase()} · ${peso(qty * invIng.cost)} lost`);
       afterInventoryChange(); loadBatches(invIng);
-      document.getElementById('buy-now').innerHTML = document.getElementById('buy-now').innerHTML.replace(/<strong>[^<]*<\/strong>/, `<strong>${fmt(invIng.stock)} ${invIng.unit}</strong>`);
+      document.getElementById('buy-now').innerHTML = document.getElementById('buy-now').innerHTML.replace(/<strong>[^<]*<\/strong>/, `<strong>${amt(invIng.stock, invIng.unit)}</strong>`);
     } catch { showToast('Could not log that', true); }
   }
 });
@@ -1481,14 +1880,16 @@ async function loadPurchaseHistory(ing) {
   try {
     const rows = await api(`purchases?select=qty,total_cost,created_at&ingredient_id=eq.${encodeURIComponent(ing.id)}&order=created_at.desc&limit=10`);
     if (invIng !== ing) return; // another ingredient was opened meanwhile
-    el.innerHTML = rows.map(p => `<li><span>${new Date(p.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${fmt(p.qty)} ${ing.unit}</span>
-      <span>${peso(p.total_cost)} · <strong>${peso(p.total_cost / p.qty * f)}/${perLabel}</strong></span></li>`).join('') || '<li>No purchases recorded yet.</li>';
+    lastBuy = rows[0] || null; document.getElementById('buy-same').hidden = !lastBuy;
+    el.innerHTML = rows.map(p => `<li><span>${new Date(p.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${amt(p.qty, ing.unit)}</span>
+      <span>${peso(p.total_cost)} · <strong>${pricePeso(p.total_cost / p.qty * f)}/${perLabel}</strong></span></li>`).join('') || '<li>No purchases recorded yet.</li>';
   } catch { el.innerHTML = '<li>Could not load purchases.</li>'; }
 }
 // every stock purchase, newest first; Edit fixes a miscounted purchase
 let stockHistory = [], editingPurchase = null;
 const purchaseDlg = document.getElementById('purchase-dlg'), purchaseForm = document.getElementById('purchase-form');
 document.getElementById('stock-history').addEventListener('click', e => {
+  if (e.target.closest('#show-older')) { showOlder = true; return renderStockHistory(); }
   const p = stockHistory[e.target.closest('[data-n]')?.dataset.n];
   if (!p) return;
   editingPurchase = p;
@@ -1505,12 +1906,12 @@ document.getElementById('purchase-delete').addEventListener('click', async e => 
   try {
     const r = await api('rpc/delete_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: p.id }) });
     const ing = data.ingredients.find(i => i.id === p.ingredient_id);
-    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost) });
+    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     purchaseDlg.close();
     showToast('Purchase deleted', false, async () => {
       try {
         const back = await api('rpc/add_purchase', { method: 'POST', body: JSON.stringify({ ingredient_id: p.ingredient_id, qty: Number(p.qty), total_cost: Number(p.total_cost) }) });
-        if (ing) Object.assign(ing, { stock: Number(back.stock), cost: Number(back.cost) });
+        if (ing) Object.assign(ing, { stock: Number(back.stock), cost: Number(back.cost), estimated: false });
         afterInventoryChange(); loadStockHistory();
       } catch { showToast('Couldn\'t bring it back. Add the purchase again from Inventory.', true); }
     });
@@ -1522,7 +1923,7 @@ purchaseDlg.querySelector('.cancel').addEventListener('click', () => purchaseDlg
 purchaseDlg.addEventListener('click', e => { if (e.target === purchaseDlg) purchaseDlg.close(); });
 purchaseForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const qty = Number(purchaseForm.qty.value), total = Number(purchaseForm.cost.value), btn = purchaseForm.querySelector('[type="submit"]');
+  const qty = Number(purchaseForm.qty.value), total = Number(purchaseForm.cost.value), btn = submitButtons(purchaseForm);
   if (!(qty > 0) || !(total >= 0) || purchaseForm.cost.value === '') return showToast('Amount must be above 0 and total paid 0 or more', true);
   btn.disabled = true;
   try {
@@ -1530,29 +1931,78 @@ purchaseForm.addEventListener('submit', async e => {
     const r = await api('rpc/edit_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: editingPurchase.id,
       qty: qty === fmt(editingPurchase.qty) ? Number(editingPurchase.qty) : qty, total_cost: total === fmt(editingPurchase.total_cost) ? Number(editingPurchase.total_cost) : total }) });
     const ing = data.ingredients.find(i => i.id === editingPurchase.ingredient_id);
-    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost) });
+    if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     purchaseDlg.close();
     showToast('Purchase updated');
     afterInventoryChange(); loadStockHistory();
   } catch (err) { showToast(/less than 0/.test(err?.message) ? 'That would leave less than 0 in stock' : 'Could not save that purchase', true); }
   finally { btn.disabled = false; }
 });
+let showOlder = false;
 async function loadStockHistory() {
-  const el = document.getElementById('stock-history');
   try {
-    stockHistory = await api('purchases?select=id,ingredient_id,qty,total_cost,created_at&order=created_at.desc&limit=200');
-    el.innerHTML = stockHistory.map((p, n) => {
-      const ing = data.ingredients.find(i => i.id === p.ingredient_id);
-      return `<li><span class="hist-name">${ing ? icon(ingIcon(ing)) : ''}${new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })} · ${esc(ing?.name || p.ingredient_id)}</span>
-        <span>${fmt(p.qty)} ${ing?.unit || ''} · <strong>${peso(p.total_cost)}</strong>
-          <button type="button" class="link-btn" data-n="${n}" aria-haspopup="dialog">Edit</button></span></li>`;
-    }).join('') || '<li>No purchases recorded yet.</li>';
-  } catch { el.innerHTML = '<li>Could not load purchases.</li>'; }
+    const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+    const [rows, month] = await Promise.all([
+      api('purchases?select=id,ingredient_id,qty,total_cost,created_at&order=created_at.desc&limit=200'),
+      api(`purchases?select=total_cost&created_at=gte.${m0.toISOString()}`),
+    ]);
+    stockHistory = rows;
+    document.getElementById('month-spent').textContent = `${peso(month.reduce((s, p) => s + Number(p.total_cost), 0))} this month`;
+    // shortcut: only the newest 200 purchases are looked at, so an item not bought in that span shows no date; query per item if that bites
+    lastBought = {};
+    for (const p of rows) lastBought[p.ingredient_id] ??= p.created_at;
+    renderStock(); renderStockHistory();
+  } catch { document.getElementById('stock-history').innerHTML = '<li>Could not load purchases.</li>'; }
 }
+function renderStockHistory() {
+  const dayOf = p => new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  const totals = {};
+  for (const p of stockHistory) totals[dayOf(p)] = (totals[dayOf(p)] || 0) + Number(p.total_cost);
+  let day = '', older = 0;
+  document.getElementById('stock-history').innerHTML = stockHistory.map((p, n) => {
+    if (ageDays(p.created_at) >= 14 && (older++, !showOlder)) return '';
+    const ing = data.ingredients.find(i => i.id === p.ingredient_id), name = ing?.name || p.ingredient_id, d = dayOf(p);
+    const head = d === day ? '' : `<li class="day-head"><span>${d}</span><span>${peso(totals[d])}</span></li>`;
+    day = d;
+    const [perLabel, f] = ing ? per(ing.unit) : [];
+    return `${head}<li><span class="hist-name">${ing ? icon(ingIcon(ing)) : ''}${esc(name)}</span>
+      <span><span>${amt(p.qty, ing?.unit || '')} · <strong>${peso(p.total_cost)}</strong>${ing && Number(p.qty) > 0 ? ` · ${pricePeso(p.total_cost / p.qty * f)}/${perLabel}` : ''}</span>
+        <button type="button" class="inv-btn edit" data-n="${n}" aria-haspopup="dialog" aria-label="Edit the ${esc(name)} purchase of ${d}">${PENCIL}</button></span></li>`;
+  }).join('') + (older && !showOlder ? '<li class="older-row"><button type="button" class="link-btn" id="show-older">Show older</button></li>' : '')
+    || '<li>No purchases recorded yet.</li>';
+}
+// F50: the price can be typed per kg, piece or litre; it's turned into the total paid before saving
+let buyUnit = false, lastBuy = null; // F48: lastBuy is the newest purchase of the open ingredient
+function setBuyMode(unit) {
+  buyUnit = unit;
+  for (const b of buyForm.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String((b.dataset.mode === 'unit') === unit));
+  const perLabel = per(invIng.unit)[0];
+  document.getElementById('buy-cost-label').textContent = unit ? `Price per ${perLabel}` : 'Total paid';
+  document.getElementById('buy-cost-unit').textContent = unit ? `/${perLabel}` : '';
+}
+const buyTotal = () => buyUnit ? Number(buyForm.cost.value) / per(invIng.unit)[1] * Number(buyForm.qty.value) : Number(buyForm.cost.value);
+buyForm.addEventListener('click', e => {
+  const m = e.target.closest('[data-mode]');
+  if (m && (m.dataset.mode === 'unit') !== buyUnit) {
+    // keep what was typed: switch the number between total and per-unit
+    const qty = Number(buyForm.qty.value), f = per(invIng.unit)[1];
+    // 4 decimals, so switching back and forth doesn't move the total by centavos
+    if (qty > 0 && buyForm.cost.value !== '') buyForm.cost.value = String(Math.round((buyUnit ? buyTotal() : Number(buyForm.cost.value) / qty * f) * 1e4) / 1e4);
+    setBuyMode(!buyUnit); updateBuyPreview();
+  } else if (e.target.closest('#buy-same') && lastBuy) {
+    setBuyMode(false); buyForm.qty.value = fmt(lastBuy.qty); buyForm.cost.value = fmt(lastBuy.total_cost); updateBuyPreview();
+  }
+});
 function updateBuyPreview() {
-  const qty = Number(buyForm.qty.value), total = Number(buyForm.cost.value), [perLabel, f] = per(invIng.unit);
-  document.getElementById('buy-preview').innerHTML = qty > 0 && buyForm.cost.value !== ''
-    ? `That's ${peso(total / qty * f)}/${perLabel}. Stock becomes <strong>${fmt(Number(invIng.stock) + qty)} ${invIng.unit}</strong>, average <strong>${peso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>.` : '';
+  const qty = Number(buyForm.qty.value), total = buyTotal(), [perLabel, f] = per(invIng.unit), el = document.getElementById('buy-preview');
+  if (!(qty > 0) || buyForm.cost.value === '') return void (el.innerHTML = '');
+  const unit = total / qty * f, avg = invIng.cost * f, off = avg > 0 ? (unit - avg) / avg : 0;
+  // F49: a price far from the average is usually a typo
+  el.innerHTML = (buyUnit ? `That's ${peso(total)} in total.` : `That's ${pricePeso(unit)}/${perLabel}.`)
+    + (Math.abs(off) > .25 ? ` <span class="loss">${Math.round(Math.abs(off) * 100)}% ${off > 0 ? 'above' : 'below'} the average paid. Check the amounts.</span>` : '')
+    // D70: before → after, one line each
+    + `<br>Stock ${fmt(invIng.stock)} → <strong>${fmt(Number(invIng.stock) + qty)} ${invIng.unit}</strong>`
+    + `<br>Average ${peso(avg)} → <strong>${pricePeso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>`;
 }
 
 function openEdit(id) {
@@ -1563,6 +2013,9 @@ function openEdit(id) {
   document.getElementById('edit-per').textContent = `/${perLabel}`;
   editForm.count.value = fmt(invIng.stock);
   editForm.price.value = fmt(invIng.cost * f);
+  editForm.waste.value = ''; document.getElementById('edit-waste-unit').textContent = invIng.unit;
+  document.getElementById('edit-lead-row').hidden = !('lead_days' in invIng); // F63, once the database has it
+  editForm.lead.value = invIng.lead_days ?? ''; editForm.lead.placeholder = LEAD_DAYS;
   const c = coverNow().find(x => x.id === invIng.id);
   document.getElementById('edit-level').textContent = c ? `~${fmt(Math.ceil(c.reorderAt * 100) / 100)} ${invIng.unit}` : 'Not used yet';
   updateEditPreview();
@@ -1572,7 +2025,7 @@ function updateEditPreview() {
   const [perLabel, f] = per(invIng.unit), count = Number(editForm.count.value), price = Number(editForm.price.value);
   const changes = [];
   if (editForm.count.value !== '' && count !== fmt(invIng.stock)) changes.push(`Count ${fmt(invIng.stock)} → <strong>${fmt(count)} ${invIng.unit}</strong>`);
-  if (editForm.price.value !== '' && price !== fmt(invIng.cost * f)) changes.push(`Price ${peso(invIng.cost * f)} → <strong>${peso(price)}/${perLabel}</strong>`);
+  if (editForm.price.value !== '' && price !== fmt(invIng.cost * f)) changes.push(`Price ${pricePeso(invIng.cost * f)} → <strong>${pricePeso(price)}/${perLabel}</strong>`);
   document.getElementById('edit-preview').innerHTML = changes.join('<br>') || 'No changes yet.';
 }
 
@@ -1585,17 +2038,58 @@ for (const d of [buy, edit]) {
   d.addEventListener('click', e => { if (e.target === d) d.close(); }); // tap outside to close
 }
 buyForm.addEventListener('input', updateBuyPreview);
-editForm.addEventListener('input', updateEditPreview);
+editForm.addEventListener('input', e => {
+  // F55: the amount thrown out sets the new count; typing a count clears it
+  if (e.target.name === 'waste') editForm.count.value = editForm.waste.value === '' ? fmt(invIng.stock) : fmt(Math.max(0, Number(invIng.stock) - Number(editForm.waste.value)));
+  if (e.target.name === 'count') editForm.waste.value = '';
+  updateEditPreview();
+});
 const afterInventoryChange = () => { renderStock(); renderMeals(); renderOrder(); renderRecipes(); renderProfit(); };
+// F53: count every shelf in one pop-up; only changed boxes are saved, and a lower count is logged as waste like the pencil's
+const countDlg = document.getElementById('count-dlg'), countForm = document.getElementById('count-form');
+const countChanges = () => [...countForm.querySelectorAll('input[data-id]')]
+  .map(el => ({ el, ing: data.ingredients.find(i => i.id === el.dataset.id), v: Number(el.value) }))
+  .filter(c => c.ing && c.el.value !== '' && c.v !== fmt(c.ing.stock));
+function updateCountPreview() {
+  document.getElementById('count-preview').innerHTML = countChanges().map(c => `${esc(c.ing.name)} ${fmt(c.ing.stock)} → <strong>${fmt(c.v)} ${c.ing.unit}</strong>`).join('<br>') || 'No changes yet.';
+}
+document.getElementById('count-open').addEventListener('click', () => {
+  document.getElementById('count-list').innerHTML = data.ingredients.map(i => `<li><label for="c-${i.id}">${esc(i.name)}</label><span class="editor">
+    <input id="c-${i.id}" type="number" min="0" step="any" inputmode="decimal" data-id="${i.id}" value="${fmt(i.stock)}"><span class="unit">${i.unit}</span></span></li>`).join('');
+  updateCountPreview();
+  countDlg.showModal();
+});
+countForm.addEventListener('input', updateCountPreview);
+countDlg.querySelector('.cancel').addEventListener('click', () => countDlg.close());
+countDlg.addEventListener('click', e => { if (e.target === countDlg) countDlg.close(); });
+countForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const ch = countChanges(), btn = submitButtons(countForm);
+  if (ch.some(c => !(c.v >= 0))) return showToast('Counts must be 0 or more', true);
+  if (!ch.length) return countDlg.close();
+  btn.disabled = true;
+  const failed = [];
+  for (const c of ch) {
+    try {
+      const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: c.ing.id, new_stock: c.v, new_cost: c.ing.cost, new_min: null }) });
+      Object.assign(c.ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
+    } catch { failed.push(c.ing.name); }
+  }
+  btn.disabled = false;
+  afterInventoryChange();
+  if (failed.length) { updateCountPreview(); return showToast(`Could not save ${failed.join(', ')}`, true); } // the rest are saved; the pop-up stays open with these
+  countDlg.close();
+  showToast(`Saved ${ch.length} count${ch.length === 1 ? '' : 's'}`);
+});
 
 buyForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const qty = Number(buyForm.qty.value), total = Number(buyForm.cost.value), btn = buyForm.querySelector('[type="submit"]');
+  const qty = Number(buyForm.qty.value), total = Math.round(buyTotal() * 100) / 100, btn = submitButtons(buyForm);
   if (!(qty > 0) || !(total >= 0) || buyForm.cost.value === '') return showToast('Enter the amount bought and what you paid', true);
   btn.disabled = true;
   try {
     const r = await api('rpc/add_purchase', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, qty, total_cost: total }) });
-    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost) });
+    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     buy.close();
     showToast(`Added ${fmt(qty)} ${invIng.unit} of ${invIng.name}`);
     afterInventoryChange(); loadStockHistory();
@@ -1605,12 +2099,15 @@ buyForm.addEventListener('submit', async e => {
 
 editForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = editForm.querySelector('[type="submit"]');
+  const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = submitButtons(editForm);
   if (editForm.count.value === '' || editForm.price.value === '' || !(count >= 0) || !(price >= 0)) return showToast('Count and price must be 0 or more', true);
+  const lead = editForm.lead.value === '' ? null : Number(editForm.lead.value);
+  if (lead !== null && !(Number.isInteger(lead) && lead >= 0 && lead <= 30)) return showToast('Delivery time must be 0 to 30 days', true);
   btn.disabled = true;
   try {
     const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, new_stock: count === fmt(invIng.stock) ? Number(invIng.stock) : count, new_cost: price / per(invIng.unit)[1], new_min: null }) });
-    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost) });
+    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
+    if ('lead_days' in invIng && lead !== invIng.lead_days) invIng.lead_days = await api('rpc/set_lead_days', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, days: lead }) });
     edit.close();
     showToast(`${invIng.name} updated`);
     afterInventoryChange();
@@ -1621,9 +2118,16 @@ editForm.addEventListener('submit', async e => {
 // --- ordering ---
 const cart = {}, notes = {}, weights = {}; // recipe_id -> qty / note text / total kg for per-kg items
 let table = null;
+// F2: the order being built stays on this device until it is sent, so a reload or a dropped connection doesn't lose it
+const DRAFT = 'order-draft';
+{ const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+  if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); table = d.table; } }
+const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights }));
 
 // Floor plan: kitchen along the top, entrance at the bottom, 8 tables in two rows.
 // Odd tables are round 2-seaters, even tables are square 4-seaters.
+// D44: an hour or more reads 1h 35m
+const hm = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
 const TABLES = [1, 2, 3, 4, 5, 6, 7, 8].map((n, i) => ({ n, x: 85 + (i % 4) * 117, y: i < 4 ? 128 : 238, round: n % 2 === 1 }));
 function drawFloor() {
   // tables with an open bill are tinted, with minutes since their first order
@@ -1631,7 +2135,7 @@ function drawFloor() {
   const mins = n => Math.max(0, Math.round((Date.now() - new Date(open[n].since)) / 60000));
   const attrs = n => ({ class: `tbl${open[n] ? ' busy' : ''}`, tabindex: (table ?? 1) === n ? 0 : -1, 'aria-checked': table === n, 'aria-label': `Table ${n}${open[n] ? `, open bill, ${mins(n)} minutes` : ', free'}` });
   const ring = ({ n, x, y }) => open[n] ? `<circle class="ring${mins(n) >= 60 ? ' late' : ''}" cx="${x}" cy="${y}" r="46" pathLength="100" stroke-dasharray="${Math.min(mins(n), 90) / 90 * 100} 100" transform="rotate(-90 ${x} ${y})"/>` : '';
-  const label = ({ n, x, y }) => `<text x="${x}" y="${open[n] ? y - 5 : y}">${n}</text>${open[n] ? `<text class="mins" x="${x}" y="${y + 10}">${mins(n)}m</text>` : ''}`;
+  const label = ({ n, x, y }) => `<text x="${x}" y="${open[n] ? y - 5 : y}">${n}</text>${open[n] ? `<text class="mins" x="${x}" y="${y + 10}">${hm(mins(n))}</text>` : ''}`;
   // after the first draw, change the tables in place: rebuilding would snap their colour instead of fading it
   const svg = document.querySelector('#floor svg');
   if (svg) {
@@ -1664,7 +2168,14 @@ function pickTable(n) {
   document.querySelector(`.tbl[data-n="${n}"]`).focus();
 }
 const floor = document.getElementById('floor');
-floor.addEventListener('click', e => { const g = e.target.closest('.tbl'); if (g) pickTable(Number(g.dataset.n)); });
+floor.addEventListener('click', e => {
+  const g = e.target.closest('.tbl'); if (!g) return;
+  pickTable(Number(g.dataset.n));
+  if (!phone()) return;
+  const bill = document.getElementById('table-bill'), to = bill.hidden ? document.getElementById('menu') : bill;
+  const bar = document.querySelector('.bar'); // scrolling down tucks the title row away (D14), leaving the tabs
+  scrollTo({ top: to.getBoundingClientRect().top + scrollY - (bar.offsetHeight - bar.querySelector('.segmented').offsetTop) - 12, behavior: reduceMotion() ? 'auto' : 'smooth' });
+});
 floor.addEventListener('keydown', e => {
   const g = e.target.closest('.tbl'); if (!g) return;
   const n = Number(g.dataset.n), move = { ArrowRight: 1, ArrowDown: 4, ArrowLeft: -1, ArrowUp: -4 }[e.key];
@@ -1682,12 +2193,24 @@ function done(msg) {
   navigator.vibrate?.(40);
   clearTimeout(done.t); done.t = setTimeout(() => doneEl.hidePopover(), 1600);
 }
+// F33, F46: phones get the share sheet; computers copy the text
+async function shareText(text) {
+  if (navigator.share && phone()) { try { await navigator.share({ text }); } catch {} return; }
+  try { await navigator.clipboard.writeText(text); showToast('Copied'); } catch { showToast('Could not copy', true); }
+}
 // undo: optional function; adds an Undo button and keeps the toast up 5 s
+// D17: on phones, pop-ups that save get a full-width button at the bottom, within thumb reach
+for (const f of document.querySelectorAll('dialog.sheet form')) {
+  const top = f.querySelector('.sheet-head [type="submit"]');
+  if (top && !f.querySelector('.sheet-body [type="submit"]')) f.insertAdjacentHTML('beforeend', `<div class="sheet-foot"><button type="submit" class="btn wide">${top.textContent}</button></div>`);
+}
+// a form's submit buttons (top, and bottom on phones) go off and on together
+const submitButtons = form => ({ set disabled(v) { for (const b of form.querySelectorAll('[type="submit"]')) b.disabled = v; } });
 function showToast(msg, err, undo) {
-  toast.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button" class="undo">${icon('undo')}Undo</button><i class="timer"></i>` : ''}`;
+  toast.innerHTML = `${icon(err ? 'alert' : 'check')}<span>${esc(msg)}</span>${undo ? `<button type="button" class="undo">${icon('undo')}Undo</button><i class="timer"></i>` : ''}`;
   toast.className = `toast show${err ? ' err' : ''}${undo ? ' has-undo' : ''}`;
   toast.onclick = undo ? e => { if (e.target.closest('.undo')) { toast.className = 'toast'; clearTimeout(showToast.t); undo(); } } : null;
-  clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.className = 'toast', undo ? 5000 : 3000);
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.className = 'toast', undo || err ? 5000 : 3000); // D98: errors need reading time
 }
 
 function renderOrder() {
@@ -1699,29 +2222,77 @@ function renderOrder() {
     const n = cart[r.id] || 0;
     const perKg = r.pricing === 'per_kg', soldOut = isSoldOut(r);
     const note = (notes[r.id] || '').trim();
-    return `<li><span class="line-name">${esc(r.name)}<span class="line-sub">${peso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
+    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${pricePeso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
       <span class="editor">
         <button type="button" class="step" data-id="${r.id}" data-dir="-1" aria-label="Remove one ${esc(r.name)}" ${n ? '' : 'disabled'}>−</button>
         <span class="qty ${n ? '' : 'zero'}" data-k="qty:${r.id}" aria-label="${n} in order">${n}</span>
         <button type="button" class="step" data-id="${r.id}" data-dir="1" aria-label="Add one ${esc(r.name)}" ${r.servings && !soldOut ? '' : 'disabled'}>+</button>
         <button type="button" class="step note-btn${note ? ' has-note' : ''}" data-note-for="${r.id}" aria-haspopup="dialog" aria-label="${note ? 'Edit' : 'Add'} note for ${esc(r.name)}" ${n ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 4h14v12H9l-4 4V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </span>${n && perKg ? `<span class="item-extra" data-k="extra:${r.id}" data-anim="enter">
-        <input class="field weight" data-weight="${r.id}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Total weight (kg)" aria-label="Total weight in kg for ${esc(r.name)}" value="${weights[r.id] ?? ''}">
+        <input class="field weight" data-weight="${r.id}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Total weight" aria-label="Total weight in kg for ${esc(r.name)}" value="${weights[r.id] ?? ''}"><span class="unit">kg</span>
       </span>` : ''}</li>`;
   };
   document.getElementById('menu').innerHTML = MENU_SECTIONS.map(([cat, title]) => {
     const rows = left.filter(r => r.category === cat);
     return rows.length ? `<h2>${icon(cat)}${title}</h2><ul class="list menu">${rows.map(item).join('')}</ul>` : '';
   }).join('');
-  renderCartSummary();
+  renderCartSummary(); renderTableBill();
 }
+// a picked table that already has an open bill: what's on it, so nobody sends the same dish twice
+function renderTableBill() {
+  const el = document.getElementById('table-bill'), b = table && openBills(data.orders, data.recipes).find(x => x.table_no === table);
+  el.hidden = !b;
+  if (b) el.innerHTML = `Already on table ${table}'s bill: ${b.lines.map(l => `<strong>${l.qty}×</strong> ${esc(l.name)}`).join(', ')} · <strong>${peso(b.total)}</strong> so far`
+    + (roundOf(b).length ? `<button type="button" class="btn quiet" id="another-round">Another round</button>` : '')
+    + (hasV5() ? moveRow() : '');
+}
+// F8: move this table's open bill to another table; onto a table with an open bill, the two bills merge
+function moveRow() {
+  const busy = new Set(openBills(data.orders, data.recipes).map(x => x.table_no)), others = [1, 2, 3, 4, 5, 6, 7, 8].filter(n => n !== table);
+  const pick = others.find(n => !busy.has(n)) ?? others[0];
+  return `<span class="move-row"><label for="move-to">Move to</label><select class="field" id="move-to">${others.map(n => `<option value="${n}"${n === pick ? ' selected' : ''}>Table ${n}${busy.has(n) ? ' · merge bills' : ''}</option>`).join('')}</select>
+    <button type="button" class="btn quiet" id="move-go">Move</button></span>`;
+}
+// F3: one more of each drink already on the bill, skipping any sold out or out of stock
+const roundOf = b => b.lines.map(l => data.recipes.find(r => r.id === l.recipe_id)).filter(r => r?.category === 'drinks' && !r.archived_at && !isSoldOut(r));
+async function moveTable(from, to) {
+  await api('rpc/move_table', { method: 'POST', body: JSON.stringify({ from_no: from, to_no: to }) });
+  if (table === from) { table = to; saveDraft(); } // the order being built goes along
+  await load();
+}
+document.getElementById('table-bill').addEventListener('change', e => {
+  if (e.target.id === 'move-to') { const go = document.getElementById('move-go'); go.classList.remove('confirm'); go.textContent = 'Move'; }
+});
+document.getElementById('table-bill').addEventListener('click', async e => {
+  const go = e.target.closest('#move-go');
+  if (go) {
+    const from = table, to = Number(document.getElementById('move-to').value), merge = openBills(data.orders, data.recipes).some(x => x.table_no === to);
+    // merging can't be split again, so it takes a second tap
+    if (merge && !go.classList.contains('confirm')) { go.classList.add('confirm'); go.textContent = `Tap again to merge into table ${to}`; return; }
+    go.disabled = true;
+    try {
+      await moveTable(from, to);
+      showToast(merge ? `Table ${from} merged into table ${to}` : `Moved table ${from} to table ${to}`, false, merge ? null : async () => {
+        try { await moveTable(to, from); } catch { showToast('Could not move it back', true); }
+      });
+    } catch { go.disabled = false; showToast('Could not move that table', true); }
+    return;
+  }
+  if (!e.target.closest('#another-round')) return;
+  const b = openBills(data.orders, data.recipes).find(x => x.table_no === table), left = Object.fromEntries(meals.map(m => [m.id, m.servings]));
+  const added = roundOf(b).filter(r => (left[r.id] || 0) > (cart[r.id] || 0));
+  for (const r of added) cart[r.id] = (cart[r.id] || 0) + 1;
+  renderOrder();
+  showToast(added.length ? `Added ${added.map(r => r.name).join(', ')}` : 'Not enough stock for another round', !added.length);
+});
 // per-kg items are priced by the weight entered; fixed items by count
 const lineTotal = r => r.pricing === 'per_kg' ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
 function renderCartSummary() {
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
-  document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : 'No table · ')
-    + (count ? `${count} ${count === 1 ? 'item' : 'items'} · <strong>${peso(data.recipes.reduce((s, r) => s + lineTotal(r), 0))}</strong>` : 'no items yet');
+  document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : '<span class="loss">Pick a table</span> · ')
+    + (count ? `${count} ${count === 1 ? 'item' : 'items'} · <strong class="cart-total">${peso(data.recipes.reduce((s, r) => s + lineTotal(r), 0))}</strong>` : 'no items yet');
   document.getElementById('finish').disabled = !count;
+  saveDraft();
 }
 
 function renderHistory() {
@@ -1733,10 +2304,40 @@ function renderHistory() {
   const prices = Object.fromEntries(data.recipes.map(r => [r.id, Number(r.price)]));
   const total = o => o.order_items.reduce((s, i) => s + i.qty * Number(i.price ?? prices[i.recipe_id] ?? 0), 0);
   document.getElementById('history-list').innerHTML = [...groups].map(([k, orders]) =>
-    `<h2>${icon('history')}<span>${dayLabel(k)}</span><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span></h2>
-      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"><span class="what"><strong>Table ${o.table_no}</strong><br>${o.order_items.map(i => `${i.qty}× ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
-        <span class="when">${time(o.created_at)}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}</span></li>`).join('')}</ul>`).join('')
+    // F70: the day's sales at the prices on the orders
+    `<h2>${icon('history')}<span>${dayLabel(k)}</span><span class="day-sum"><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span><span>${peso(orders.reduce((s, o) => s + total(o), 0))}</span></span></h2>
+      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"${o.bill_id ? ` data-bill="${o.bill_id}"` : ''}><span class="tno"><span class="sr">Table </span>${o.table_no}</span><span class="what">${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
+        <span class="when">${time(o.created_at)}${o.created_by ? `<br><span class="by">${esc(whoNow(o.created_by))}</span>` : ''}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}${o.bill_id ? `<br><button type="button" class="link-btn" aria-haspopup="dialog">Bill no. ${o.bill_id}</button>` : ''}</span></li>`).join('')}</ul>`).join('')
     || emptyHtml('No orders yet', 'Orders from the last 30 days show up here.', '<a class="btn" href="#order">Start an order</a>');
+}
+
+// F71, F26: a paid order opens its bill: discounts, service charge, payments and who took the payment
+document.getElementById('history-list').addEventListener('click', async e => {
+  const li = e.target.closest('li[data-bill]'); if (!li) return;
+  const id = Number(li.dataset.bill);
+  try {
+    const [b] = await api(`bills?select=*,payments(id,method,amount,received)&id=eq.${id}`);
+    if (!b) return showToast('Could not find that bill', true);
+    // the bill's lines, merged the same way as an open bill
+    const bill = openBills(data.orders.filter(o => o.bill_id === id).map(o => ({ ...o, paid_at: null })), data.recipes)[0] || { table_no: b.table_no, lines: [] };
+    const t = { gross: Number(b.gross), vatRemoved: Number(b.vat_removed), discount: Number(b.discount), serviceCharge: Number(b.service_charge), total: Number(b.total) };
+    showReceipt(bill, t, b.payments.sort((x, y) => x.id - y.id), b.seniors, b.guests, id, { who: b.created_by && await whoName(b.created_by), at: b.closed_at });
+  } catch { showToast('Could not load that bill', true); }
+});
+// a person's name for History and Reports, from the Staff list (owner only); "You" or "Staff" when it can't be had
+let staffNames = null, staffNamesLoading = null;
+// F74: the same, without waiting; History draws again once the Staff list is in
+function whoNow(id) {
+  if (id === userId) return 'You';
+  if (staffNames) return staffNames[id] || 'Staff';
+  if (role === 'owner') staffNamesLoading ??= whoName(id).then(renderHistory);
+  return '…';
+}
+async function whoName(id) {
+  if (!id) return '—'; // older records don't say who
+  if (id === userId) return 'You';
+  staffNames ??= await staffApi({ action: 'list' }).then(r => Object.fromEntries(r.users.map(u => [u.id, u.name]))).catch(() => ({}));
+  return staffNames[id] || 'Staff';
 }
 
 const menuEl = document.getElementById('menu');
@@ -1809,18 +2410,31 @@ document.getElementById('menu').addEventListener('click', e => {
   const recipe = data.recipes.find(r => r.id === noteFor);
   document.getElementById('note-title').textContent = recipe.name;
   noteForm.note.value = notes[noteFor] || '';
-  document.getElementById('quick-notes').innerHTML = quickNotesFor(recipe).map(q => `<button type="button" class="chip">${q}</button>`).join('');
+  const quick = quickNotesFor(recipe), recent = recentNotes().filter(n => !quick.some(q => q.toLowerCase() === n.toLowerCase()));
+  document.getElementById('quick-notes').innerHTML = [...quick, ...recent].map(q => `<button type="button" class="chip" aria-pressed="false">${esc(q)}</button>`).join('');
+  pressChips();
   noteDlg.showModal(); noteForm.note.focus();
 });
+const noteParts = () => noteForm.note.value.split(',').map(x => x.trim()).filter(Boolean);
+function pressChips() {
+  const parts = noteParts().map(x => x.toLowerCase());
+  for (const c of document.querySelectorAll('#quick-notes .chip')) c.setAttribute('aria-pressed', parts.includes(c.textContent.toLowerCase()));
+}
+noteForm.note.addEventListener('input', pressChips);
 document.getElementById('quick-notes').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
-  const t = noteForm.note, cur = t.value.trim();
-  t.value = (cur ? `${cur}, ${c.textContent.toLowerCase()}` : c.textContent).slice(0, 120);
-  t.focus();
+  const t = noteForm.note, parts = noteParts(), k = parts.findIndex(x => x.toLowerCase() === c.textContent.toLowerCase());
+  if (k >= 0) parts.splice(k, 1); else parts.push(c.textContent.toLowerCase());
+  const v = parts.join(', ');
+  t.value = (v.charAt(0).toUpperCase() + v.slice(1)).slice(0, 120);
+  pressChips(); t.focus();
 });
+// F99: the last 5 notes typed on this device come back as quick notes
+const recentNotes = () => JSON.parse(localStorage.getItem('recent-notes') || '[]');
 noteForm.addEventListener('submit', e => {
   e.preventDefault();
   const v = noteForm.note.value.trim();
+  if (v) localStorage.setItem('recent-notes', JSON.stringify([v, ...recentNotes().filter(n => n.toLowerCase() !== v.toLowerCase())].slice(0, 5)));
   if (v) notes[noteFor] = v; else delete notes[noteFor];
   noteDlg.close(); renderOrder();
   document.querySelector(`[data-note-for="${noteFor}"]`)?.focus();
@@ -1876,13 +2490,16 @@ const billsEl = document.getElementById('bills');
 function renderBills() {
   const bills = openBills(data.orders, data.recipes);
   const time = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const mins = b => Math.max(0, Math.round((Date.now() - new Date(b.since)) / 60000));
+  const fixed = id => data.recipes.find(r => r.id === id)?.pricing !== 'per_kg';
   billsEl.innerHTML = bills.map(b => `<article class="bill" data-table="${b.table_no}" data-swipe-label="Take payment">
-      <header><h3>Table ${b.table_no}</h3><span class="since">${b.orders} ${b.orders === 1 ? 'order' : 'orders'} · since ${time(b.since)}</span></header>
-      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name">${l.qty}× ${esc(l.name)}${l.notes ? `<br><span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
+      <header><h3>Table ${b.table_no} <span class="mins-tag${mins(b) >= 60 ? ' late' : ''}">${hm(mins(b))}</span></h3><span class="since">${b.orders} ${b.orders === 1 ? 'order' : 'orders'} · since ${time(b.since)}</span></header>
+      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name"><strong>${l.qty}×</strong> ${esc(l.name)}${l.qty > 1 && fixed(l.recipe_id) ? `<span class="each">${pricePeso(l.price)} each</span>` : ''}${l.notes ? `<span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
         <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}">${peso(l.qty * l.price)}</span>
         <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
       <footer><span>Total</span><strong data-k="bill:${b.table_no}">${peso(b.total)}</strong></footer>
-      <button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button>
+      <p class="with-service">${peso(billTotals(b.total, 1, 0, SERVICE_RATE).total)} with service</p>
+      <div class="bill-actions"><button type="button" class="btn quiet add-items" data-table="${b.table_no}">Add items</button><button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button></div>
     </article>`).join('') || emptyHtml('All tables are settled', 'New orders show up here by table.', '<a class="btn" href="#order">Start an order</a>');
   const all = bills.reduce((s, b) => s + b.total, 0);
   document.getElementById('bills-total').innerHTML = bills.length ? `<span>${bills.length} open ${bills.length === 1 ? 'table' : 'tables'}</span><strong data-k="bills-total">${peso(all)}</strong>` : '';
@@ -1890,13 +2507,21 @@ function renderBills() {
 billsEl.addEventListener('click', async e => {
   const pay = e.target.closest('.pay');
   if (pay) return morph(pay.closest('.bill'), payDlg, () => openPay(Number(pay.dataset.table)));
+  const add = e.target.closest('.add-items');
+  if (add) { go('#order'); return pickTable(Number(add.dataset.table)); }
   const v = e.target.closest('.void');
   if (!v) return;
-  // one tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
+  if (!v.classList.contains('confirm')) {
+    if (!hasV5()) { v.classList.add('confirm'); v.textContent = 'Tap again to void'; return; } // F12
+    // F13: the second tap is the reason
+    v.insertAdjacentHTML('afterend', `<span class="void-why" role="group" aria-label="Why void it?">${VOID_WHY.map(w => `<button type="button" class="void confirm" data-table="${v.dataset.table}" data-recipe="${v.dataset.recipe}" data-why="${w}">${w}</button>`).join('')}</span>`);
+    const first = v.nextElementSibling.querySelector('button'); v.remove(); first.focus(); return;
+  }
+  // the second tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
   const table_no = Number(v.dataset.table), recipe_id = v.dataset.recipe, name = data.recipes.find(r => r.id === recipe_id)?.name || 'item';
   v.disabled = true;
   try {
-    await api('rpc/void_item', { method: 'POST', body: JSON.stringify({ table_no, recipe_id, qty: 1 }) });
+    await api('rpc/void_item', { method: 'POST', body: JSON.stringify({ table_no, recipe_id, qty: 1, ...(v.dataset.why && { reason: v.dataset.why }) }) });
     const li = v.closest('li');
     if (/^1×/.test(li.querySelector('.line-name').textContent)) await collapse(li);
     showToast(`Removed 1 ${name} from table ${table_no}`, false, async () => {
@@ -1908,6 +2533,7 @@ billsEl.addEventListener('click', async e => {
   await load();
 });
 
+const VOID_WHY = ['Wrong dish', 'Changed mind', 'Kitchen mistake'];
 // pay dialog: guests, Senior/PWD, service charge, split, method and change
 const payDlg = document.getElementById('pay'), payForm = document.getElementById('pay-form');
 const SERVICE_RATE = 0.10;
@@ -1917,28 +2543,31 @@ function openPay(tableNo) {
   payBill = openBills(data.orders, data.recipes).find(b => b.table_no === tableNo);
   if (!payBill) return;
   document.getElementById('pay-title').textContent = `Table ${tableNo}`;
-  payForm.reset(); setSeniors(false);
+  payForm.reset(); payForm.guests.value = 1; setSeniors(false); setSvc(true);
+  document.getElementById('split-row').hidden = true; document.getElementById('split-open').hidden = false;
   updatePay(true);
   payDlg.showModal();
-  payForm.guests.focus(); payForm.guests.select();
+  payForm.querySelector('[data-guests="1"]').focus();
 }
 function updatePay(resplit) {
   const guests = Math.max(1, Math.floor(Number(payForm.guests.value) || 1));
   const seniors = Math.min(guests, Math.max(0, Math.floor(Number(payForm.seniors.value) || 0)));
-  payTotals = billTotals(payBill.total, guests, seniors, SERVICE_RATE);
+  payTotals = billTotals(payBill.total, guests, seniors, svcRate());
+  for (const c of payForm.querySelectorAll('[data-guests]')) c.setAttribute('aria-pressed', Number(c.dataset.guests) === guests);
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
   document.getElementById('pay-breakdown').innerHTML =
     row('Subtotal (VAT included)', peso(payTotals.gross))
-    + (payTotals.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(payTotals.vatRemoved)}`) : '')
-    + (payTotals.discount ? row('20% Senior/PWD discount', `−${peso(payTotals.discount)}`) : '')
+    + (payTotals.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(payTotals.vatRemoved)}`, 'sub-line') : '')
+    + (payTotals.discount ? row('20% Senior/PWD discount', `−${peso(payTotals.discount)}`, 'sub-line') : '')
     + (payTotals.serviceCharge ? row(`Service charge 10%${q('service')}`, peso(payTotals.serviceCharge)) : '')
     + row('Total', peso(payTotals.total), 'grand');
   if (resplit) {
     const n = Math.min(20, Math.max(1, Math.floor(Number(payForm.split.value) || 1)));
+    document.getElementById('pay-parts').classList.toggle('split', n > 1); // D64
     document.getElementById('pay-parts').innerHTML = splitEven(payTotals.total, n).map((amt, k) => `<li class="part" data-k="${k}">
       <label>${n > 1 ? `Person ${k + 1}` : 'Amount'}</label>
       <span class="editor"><span class="peso">₱</span><input name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${amt.toFixed(2)}" aria-label="Amount ${n > 1 ? `for person ${k + 1}` : ''}"></span>
-      <select class="field" name="method" aria-label="Payment method">${METHODS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+      <input type="hidden" name="method" value="cash"><span class="methods" role="group" aria-label="Payment method">${METHODS.map(([v, t]) => `<button type="button" class="chip" data-method="${v}" aria-pressed="${v === 'cash'}">${t}</button>`).join('')}</span>
       <span class="editor cash-only"><span class="peso">₱</span><input name="received" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Received" aria-label="Cash received"></span>
       <span class="quick" role="group" aria-label="Cash handed over"></span>
       <span class="change"></span></li>`).join('');
@@ -1952,7 +2581,7 @@ function updatePayParts() {
     parts.map((li, k) => ({ value: Number(li.querySelector('[name="amount"]').value) || 0, color: DONUT_COLORS[k % 4] })),
     peso(payTotals.total).replace(/\.00$/, ''), `${parts.length} people`, `Bill split between ${parts.length} people`)}
     <ul class="key">${parts.map((li, k) => `<li><i style="background:${DONUT_COLORS[k % 4]}"></i><span>Person ${k + 1}</span><strong>${peso(Number(li.querySelector('[name="amount"]').value) || 0)}</strong></li>`).join('')}</ul></div>` : '';
-  let sum = 0;
+  let sum = 0, short = false;
   for (const li of document.querySelectorAll('#pay-parts .part')) {
     const amt = Number(li.querySelector('[name="amount"]').value) || 0, method = li.querySelector('[name="method"]').value;
     const recv = li.querySelector('[name="received"]').value, cash = method === 'cash';
@@ -1962,18 +2591,25 @@ function updatePayParts() {
     const ups = [...new Set([100, 500, 1000].map(s => Math.ceil(amt / s) * s))].filter(v => v > amt).slice(0, 3);
     li.querySelector('.quick').innerHTML = amt > 0 ? [[amt, 'Exact'], ...ups.map(v => [v, peso(v).replace(/\.00$/, '')])]
       .map(([v, t]) => `<button type="button" class="chip" data-recv="${v.toFixed(2)}" aria-pressed="${recv !== '' && Number(recv) === Number(v.toFixed(2))}">${t}</button>`).join('') : '';
+    if (cash && recv !== '' && Number(recv) < amt) short = true;
+    // F100: a big change is often a typed extra zero
     li.querySelector('.change').innerHTML = cash && recv !== ''
-      ? (Number(recv) >= amt ? `Change: <strong>${peso(Number(recv) - amt)}</strong>` : '<span class="loss">Received is less than the amount</span>') : '';
+      ? (Number(recv) >= amt ? `Change: <strong>${peso(Number(recv) - amt)}</strong>${Number(recv) - amt > 1000 ? ' · <span class="loss">Check the cash received</span>' : ''}` : '<span class="loss">Received is less than the amount</span>') : '';
   }
   const diff = Math.round((payTotals.total - sum) * 100) / 100;
-  document.getElementById('pay-check').innerHTML = Math.abs(diff) < 0.01 ? `Paying ${peso(payTotals.total)} in full.`
+  document.getElementById('pay-check').innerHTML = Math.abs(diff) < 0.01 ? `<span class="gain">${icon('check')}Paying ${peso(payTotals.total)} in full.</span>`
     : `<span class="loss">Payments add up to ${peso(sum)} — ${diff > 0 ? `${peso(diff)} short` : `${peso(-diff)} over`}.</span>`;
+  // F24: Close bill stays greyed out until the payments add up and the cash covers each cash amount
+  for (const b of payForm.querySelectorAll('[type="submit"]')) b.disabled = Math.abs(diff) >= 0.01 || short;
 }
+// F19: service charge on by default; off for takeout or when waived
+const svcRate = () => payForm.querySelector('[data-svc="on"]').getAttribute('aria-pressed') === 'true' ? SERVICE_RATE : 0;
+function setSvc(on) { for (const b of payForm.querySelectorAll('[data-svc]')) b.setAttribute('aria-pressed', (b.dataset.svc === 'on') === on); }
 payForm.addEventListener('input', e => {
+  if (e.target.id === 'pay-guests-more') payForm.guests.value = Math.max(1, Math.floor(Number(e.target.value) || 1));
   // changing who's at the table or the split re-divides the amounts; editing an amount just re-checks the total
-  if (['guests', 'seniors', 'split'].includes(e.target.name)) updatePay(true); else updatePayParts();
+  if (e.target.id === 'pay-guests-more' || ['guests', 'seniors', 'split'].includes(e.target.name)) updatePay(true); else updatePayParts();
 });
-payForm.addEventListener('change', e => { if (e.target.name === 'method') updatePayParts(); });
 // "Any senior or PWD?" No hides the count and sets it to 0; Yes shows it, starting at 1
 function setSeniors(on) {
   for (const b of payForm.querySelectorAll('[data-seniors]')) b.setAttribute('aria-pressed', (b.dataset.seniors === 'yes') === on);
@@ -1985,6 +2621,20 @@ payForm.addEventListener('click', e => {
   if (s) { setSeniors(s.dataset.seniors === 'yes'); updatePay(true); if (s.dataset.seniors === 'yes') payForm.seniors.select(); return; }
   const c = e.target.closest('[data-recv]');
   if (c) { c.closest('.part').querySelector('[name="received"]').value = c.dataset.recv; updatePayParts(); }
+  const g = e.target.closest('[data-guests]'); // F20
+  if (g) { payForm.guests.value = g.dataset.guests; document.getElementById('pay-guests-more').value = ''; updatePay(true); }
+  const sv = e.target.closest('[data-svc]');
+  if (sv) { setSvc(sv.dataset.svc === 'on'); updatePay(true); }
+  const m = e.target.closest('[data-method]'); // F18
+  if (m) {
+    const li = m.closest('.part'); li.querySelector('[name="method"]').value = m.dataset.method;
+    for (const b of li.querySelectorAll('[data-method]')) b.setAttribute('aria-pressed', b === m);
+    updatePayParts();
+  }
+  if (e.target.closest('#split-open')) { // D61
+    e.target.closest('#split-open').hidden = true; document.getElementById('split-row').hidden = false;
+    payForm.split.value = 2; updatePay(true); payForm.split.select();
+  }
 });
 payDlg.querySelector('.cancel').addEventListener('click', () => payDlg.close());
 payDlg.addEventListener('click', e => { if (e.target === payDlg) payDlg.close(); });
@@ -2000,12 +2650,12 @@ payForm.addEventListener('submit', async e => {
   const sum = payments.reduce((s, p) => s + Number(p.amount), 0);
   if (Math.abs(sum - payTotals.total) >= 0.01) return showToast('Payments must add up to the total', true);
   if (payments.some(p => p.method === 'cash' && Number(p.received) < Number(p.amount))) return showToast('Cash received is less than the amount', true);
-  const btn = payForm.querySelector('[type="submit"]');
+  const btn = submitButtons(payForm);
   btn.disabled = true;
   try {
-    await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: SERVICE_RATE, payments }) });
+    const r = await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: svcRate(), payments }) });
     payDlg.close();
-    showReceipt(payBill, payTotals, payments, seniors);
+    showReceipt(payBill, payTotals, payments, seniors, guests, r?.bill_id);
     done(`Paid · table ${payBill.table_no}`);
   } catch (err) { showToast(/add up/.test(err.message) ? 'The bill changed — check the total and try again' : 'Could not close that bill', true); }
   finally { btn.disabled = false; }
@@ -2015,29 +2665,32 @@ payForm.addEventListener('submit', async e => {
 // summary shown after a bill is closed, with the change to hand back up front
 const receiptDlg = document.getElementById('receipt');
 receiptDlg.querySelector('.cancel').addEventListener('click', () => receiptDlg.close());
-function showReceipt(bill, t, payments, seniors) {
+// past: { who, at } when opened from History; the bill is long paid, so there's no change to hand over
+function showReceipt(bill, t, payments, seniors, guests, billId, past) {
   const NAMES = Object.fromEntries(METHODS);
   const change = payments.reduce((s, p) => s + (p.method === 'cash' ? Number(p.received) - Number(p.amount) : 0), 0);
   const anyCash = payments.some(p => p.method === 'cash');
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
-  document.getElementById('receipt-title').textContent = `Table ${bill.table_no} · paid`;
+  document.getElementById('receipt-title').textContent = `Table ${bill.table_no} · paid${billId ? ` · bill no. ${billId}` : ''}`;
   document.getElementById('receipt-body').innerHTML = `
-    <div class="change-due${change > 0 ? '' : ' none'}" role="status">
+    ${past ? '' : `<div class="change-due${change > 0 ? '' : ' none'}" role="status">
       <span class="label">${change > 0 ? 'Change to give' : anyCash ? 'Exact cash — no change' : 'Paid by ' + [...new Set(payments.map(p => NAMES[p.method]))].join(' + ')}</span>
       <span class="amount">${change > 0 ? peso(change) : peso(t.total)}</span>
-    </div>
+    </div>`}
     <h2>Payments</h2>
     <div class="breakdown">${payments.map((p, k) => row(
       `${payments.length > 1 ? `Person ${k + 1} · ` : ''}${NAMES[p.method]}${p.method === 'cash' ? ` · received ${peso(p.received)}` : ''}`,
-      p.method === 'cash' && Number(p.received) > Number(p.amount) ? `${peso(p.amount)}<br><span class="u">change ${peso(Number(p.received) - Number(p.amount))}</span>` : peso(p.amount))).join('')}</div>
+      p.method === 'cash' && Number(p.received) > Number(p.amount) ? `${peso(p.amount)}<br><span class="u">change ${peso(Number(p.received) - Number(p.amount))}</span>` : peso(p.amount))).join('')}
+      ${past?.who ? row('Taken by', `${esc(past.who)} · ${new Date(past.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`, 'sub-line') : ''}</div>
     <h2>Bill</h2>
     <div class="breakdown">
       ${bill.lines.map(l => row(`${l.qty}× ${esc(l.name)}`, peso(l.qty * l.price))).join('')}
       ${row('Subtotal (VAT included)', peso(t.gross))}
       ${t.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(t.vatRemoved)}`) : ''}
       ${t.discount ? row('20% Senior/PWD discount', `−${peso(t.discount)}`) : ''}
-      ${row('Service charge 10%', peso(t.serviceCharge))}
+      ${t.serviceCharge ? row('Service charge 10%', peso(t.serviceCharge)) : ''}
       ${row('Total', peso(t.total), 'grand')}
+      ${row('12% VAT included', peso(vatIncluded(t.gross, guests, seniors)), 'sub-line')}
     </div>`;
   receiptDlg.showModal();
   receiptDlg.querySelector('.cancel').focus();
@@ -2052,10 +2705,15 @@ const refreshAll = () => { renderMeals(); renderOrder(); renderRecipes(); };
 
 // markup = (price − cost) ÷ cost; per-kg prices aren't per portion, so no markup for those
 function recipeSub(r) {
-  const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price);
-  const markup = r.pricing !== 'per_kg' && cost > 0 && price > 0 ? ` · Markup <span class="${price >= cost ? 'gain' : 'loss'}">${Math.round((price - cost) / cost * 100)}%</span>` : '';
-  return `Cost <span class="cost-val">${peso(cost)}</span> · Price ${peso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}${markup}`;
+  const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price), each = r.pricing !== 'per_kg' && cost > 0 && price > 0;
+  // D77: each figure is a column, lined up across dishes on a computer
+  return `<span class="col">Cost <span class="cost-val">${peso(cost)}</span></span><span class="col">Price ${pricePeso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}</span>`
+    + (each ? `<span class="col">Markup <span class="${price >= cost ? 'gain' : 'loss'}">${Math.round((price - cost) / cost * 100)}%</span></span>`
+      // F64: food cost as a share of the price; above 40% the dish is too cheap for what goes in it
+      + `<span class="col">Food cost <span class="${cost / price > .4 ? 'loss' : ''}">${Math.round(cost / price * 100)}%</span></span>` : '');
 }
+// F65: what one portion's share of an ingredient costs; F56: marked when that price was never confirmed by a purchase
+const lineCost = (qty, i) => `${peso(Number(qty) * i.cost)}${i.estimated ? ' · estimate' : ''}`;
 function renderRecipes() {
   const byId = Object.fromEntries(data.ingredients.map(i => [i.id, i]));
   const card = r => {
@@ -2063,7 +2721,7 @@ function renderRecipes() {
     const unused = data.ingredients.filter(i => !lines.some(l => l.ingredient_id === i.id));
     const cost = recipeCost(r.id, data.items, data.ingredients);
     return `<details class="recipe" data-id="${r.id}" data-k="recipe:${r.id}" data-anim="enter" ${openRecipes.has(r.id) ? 'open' : ''}>
-      <summary>${esc(r.name)}<span class="sub">${recipeSub(r)}</span></summary>
+      <summary>${esc(r.name)}${lines.length ? '' : '<span class="none-tag">No ingredients</span>'}<span class="sub">${recipeSub(r)}</span></summary>
       <ul class="list">
         <li><label for="p-${r.id}">Menu price</label>
           <span class="editor"><span class="peso">₱</span>
@@ -2073,7 +2731,7 @@ function renderRecipes() {
               <option value="per_kg" ${r.pricing === 'per_kg' ? 'selected' : ''}>per kg</option></select>
             <span class="saved" aria-live="polite"></span></span></li>
         ${lines.map(l => { const i = byId[l.ingredient_id]; return `
-        <li><label for="q-${r.id}-${i.id}">${esc(i.name)}</label>
+        <li><label for="q-${r.id}-${i.id}">${esc(i.name)}<span class="line-sub ing-cost" data-ing="${i.id}">${lineCost(l.qty, i)}</span></label>
           <span class="editor">
             <input id="q-${r.id}-${i.id}" class="qty-input" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" value="${fmt3(l.qty)}" data-ing="${i.id}">
             <span class="unit">${i.unit}</span><span class="saved" aria-live="polite"></span>
@@ -2105,6 +2763,10 @@ const updateCost = id => {
   document.querySelectorAll(`.recipe[data-id="${id}"] .cost-val`).forEach(el => el.textContent = peso(recipeCost(id, data.items, data.ingredients)));
   const sub = document.querySelector(`.recipe[data-id="${id}"] summary .sub`);
   if (sub) sub.innerHTML = recipeSub(data.recipes.find(r => r.id === id)); // markup moves with the cost
+  document.querySelectorAll(`.recipe[data-id="${id}"] .ing-cost`).forEach(el => {
+    const l = data.items.find(it => it.recipe_id === id && it.ingredient_id === el.dataset.ing), i = data.ingredients.find(x => x.id === el.dataset.ing);
+    if (l && i) el.textContent = lineCost(l.qty, i);
+  });
 };
 
 // fixed price vs. market price by weight
@@ -2115,7 +2777,7 @@ recipesEl.addEventListener('change', async e => {
   try {
     await api(`recipes?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ pricing: sel.value }), headers: { ...headers, Prefer: 'return=minimal' } });
     data.recipes.find(r => r.id === id).pricing = sel.value;
-    note.className = 'saved'; note.textContent = '✓'; setTimeout(() => note.textContent = '', 1500);
+    note.className = 'saved'; note.textContent = 'Saved'; setTimeout(() => note.textContent = '', 1500);
     renderOrder(); renderRecipes();
   } catch { note.className = 'saved err'; note.textContent = '!'; showToast('Could not save that', true); }
 });
@@ -2128,7 +2790,7 @@ recipesEl.addEventListener('change', async e => {
     await api(`recipes?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ price: value }), headers: { ...headers, Prefer: 'return=minimal' } });
     const r = data.recipes.find(r => r.id === id);
     r.price = value;
-    note.className = 'saved'; note.textContent = '✓'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
+    note.className = 'saved'; note.textContent = 'Saved'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
     input.closest('.recipe').querySelector('summary .sub').innerHTML = recipeSub(r);
     renderOrder();
   } catch { note.className = 'saved err'; note.textContent = '!'; note.title = 'Not saved'; showToast('Could not save that price', true); }
@@ -2161,7 +2823,7 @@ recipesEl.addEventListener('change', async e => {
   try {
     await api(lineUrl(r, i), { method: 'PATCH', body: JSON.stringify({ qty: value }), headers: { ...headers, Prefer: 'return=minimal' } });
     data.items.find(it => it.recipe_id === r && it.ingredient_id === i).qty = value;
-    note.className = 'saved'; note.textContent = '✓'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
+    note.className = 'saved'; note.textContent = 'Saved'; note.title = 'Saved'; setTimeout(() => note.textContent = '', 1500);
     renderMeals(); renderOrder(); updateCost(r);
   } catch (err) { note.className = 'saved err'; note.textContent = '!'; note.title = 'Not saved'; showToast('Could not save that amount', true); }
 });
@@ -2262,9 +2924,15 @@ sb.auth.onAuthStateChange((event, session) => {
   if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(event)) setTimeout(() => startSession(session));
 });
 
+// F96: Show reveals the typed password
+document.getElementById('pw-show').addEventListener('click', e => {
+  const pw = document.getElementById('login-form').password, show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  e.currentTarget.textContent = show ? 'Hide' : 'Show'; e.currentTarget.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
+});
 document.getElementById('login-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const f = e.target, btn = f.querySelector('button');
+  const f = e.target, btn = f.querySelector('[type="submit"]');
   loginError.textContent = ''; btn.disabled = true; btn.textContent = 'Signing in…';
   const email = emailFromName(f.username.value);
   if (!email) { btn.disabled = false; btn.textContent = 'Sign in'; loginError.textContent = 'Type your name.'; return; }
@@ -2284,18 +2952,36 @@ const EXPENSE_NAMES = { rent: 'Rent', wages: 'Wages', gas: 'Gas / LPG', electric
 const monthsAgo = k => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - k); return d.toLocaleDateString('en-CA').slice(0, 7); };
 const presetsEl = document.getElementById('month-presets');
 presetsEl.addEventListener('click', e => { const b = e.target.closest('[data-month]'); if (b) { monthEl.value = b.dataset.month; loadReport(); } });
+let monthData = null, lastExtras = null; // the month's bills etc., kept for Download and for drawing once the page data is in
 async function loadReport() {
   presetsEl.innerHTML = [['This month', 0], ['Last month', 1], ['2 months ago', 2]].map(([t, k]) =>
     `<button type="button" class="chip" data-month="${monthsAgo(k)}" aria-pressed="${monthEl.value === monthsAgo(k)}">${t}</button>`).join('');
   const month = `${monthEl.value || todayISO().slice(0, 7)}-01`, end = new Date(month); end.setMonth(end.getMonth() + 1);
   const next = end.toLocaleDateString('en-CA');
+  // timestamps are compared from local midnight; the month box is a calendar month here
+  const m0 = new Date(`${month}T00:00`), m1 = new Date(`${next}T00:00`), from = m0.toISOString(), to = m1.toISOString();
+  const pm = new Date(m0); pm.setMonth(pm.getMonth() - 1);
+  // D87: month-wide section titles name the month
+  const label = m0.toLocaleDateString([], { month: 'short', year: 'numeric' });
+  for (const h of document.querySelectorAll('#reports h2[data-month-title]')) h.querySelector('.ic').nextSibling.nodeValue = `${h.dataset.monthTitle} · ${label}`;
+  setupFolds();
   try {
-    const [r, exps] = await Promise.all([
+    const none = () => null;
+    const [r, exps, prev, bills, voids, closings, orders, buys] = await Promise.all([
       api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month }) }),
       api(`expenses?select=*&spent_on=gte.${month}&spent_on=lt.${next}&order=spent_on.desc`),
+      api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month: pm.toLocaleDateString('en-CA') }) }).catch(none),
+      api(`bills?select=id,table_no,guests,seniors,gross,vat_removed,discount,service_charge,total,closed_at,payments(method,amount)&closed_at=gte.${from}&closed_at=lt.${to}&order=closed_at`).catch(none),
+      api(`voids?select=*&created_at=gte.${from}&created_at=lt.${to}&order=created_at.desc`).catch(none),
+      api(`day_closings?select=day,expected_cash,counted_cash,difference&day=gte.${month}&day=lt.${next}&order=day.desc`).catch(none),
+      api(`orders?select=order_items(recipe_id,qty,price),order_item_costs(recipe_id,unit_cost)&created_at=gte.${from}&created_at=lt.${to}&limit=10000`).catch(none),
+      api(`purchases?select=ingredient_id,qty,total_cost,created_at&created_at=gte.${new Date(Date.now() - 90 * 864e5).toISOString()}&order=created_at.desc`).catch(none),
     ]);
-    lastReport = r;
+    lastReport = r; prevReport = prev;
+    monthData = { month, from, to, bills };
     renderReport(r, exps);
+    lastExtras = { month, m0, bills, voids, closings, orders, buys };
+    if (data) renderMonthExtras(lastExtras);
   } catch { document.getElementById('pnl').innerHTML = '<div><span>Could not load the report.</span></div>'; }
   if (data) renderHeatmap();
 }
@@ -2303,20 +2989,21 @@ async function loadReport() {
 function renderReportData() {
   if (!data || document.getElementById('reports').hidden) return;
   if (lastReport) renderKpis(lastReport);
+  if (lastExtras) renderMonthExtras(lastExtras);
   renderHeatmap();
 }
-// shortcut: one supplier lead time for every ingredient; add a per-ingredient lead time if suppliers differ
+// delivery time for ingredients that don't have their own (F63: set in the Edit pop-up)
 const LEAD_DAYS = 2;
 const TARGET_DAYS = 7; // reorders restock to this many days of forecast use
 // shortcut: one holding limit for every batch-tracked item (live crab); set it from Reports' "lost by days held"
 const HOLD_DAYS = 3; // live crab weakens and dies if held longer, so restock only this many days
 const restockDays = i => i.batch_tracked ? HOLD_DAYS : TARGET_DAYS;
 // forecast days of cover per ingredient, from tomorrow (dishes still on the menu only)
-const coverNow = () => daysOfCover(data.ingredients, weekForecast(data.orders, menuItems(), data.ingredients, tomorrowDate(), dayKey), dailyUse(data.orders, menuItems()), LEAD_DAYS, restockDays);
+const coverNow = () => daysOfCover(data.ingredients, weekForecast(data.orders, menuItems(), data.ingredients, tomorrowDate(), dayKey), dailyUse(data.orders, menuItems()), i => i.lead_days ?? LEAD_DAYS, restockDays);
 const pct = n => `${Math.round(n * 100)}%`;
 // Capstone KPIs: crab spoilage and loss per crab sold (selected month), days of cover (now)
 function renderKpis(r) {
-  const crab = r.batch?.[0], stat = (label, val, sub) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-val">${val}</span><span class="stat-sub">${sub}</span></div>`;
+  const crab = r.batch?.[0], stat = (label, val, sub, extra = '') => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-val">${val}</span><span class="stat-sub">${sub}</span>${extra}</div>`;
   const cover = coverNow(), due = cover.filter(i => i.reorder);
   // forecast vs guesswork: the batch-tracked ingredient (crab) first, then the rest
   const fe = forecastError(r.forecasts || []).sort((a, b) => (b.ingredient_id === crab?.ingredient_id) - (a.ingredient_id === crab?.ingredient_id) || b.model?.days - a.model?.days);
@@ -2329,15 +3016,21 @@ function renderKpis(r) {
     <div class="stats kpi-stats">
       ${crab ? stat(`${esc(crab.ingredient)} spoilage`, Number(crab.bought) ? pct(crab.dead / crab.bought) : '—', `${fmt(crab.dead)} of ${fmt(crab.bought)} lost`)
         + stat(`Loss per ${esc(crab.ingredient.toLowerCase())} sold`, Number(crab.sold) ? peso(crab.dead_value / crab.sold) : '—', `${fmt(crab.sold)} sold`) : ''}
-      ${stat('Reorder now', due.length, `under ${LEAD_DAYS + 1} days left`)}
+      ${stat('Reorder now', due.length, data.ingredients.some(i => i.lead_days != null) ? 'within their delivery time' : `under ${LEAD_DAYS + 1} days left`)}
       ${'collected' in r ? stat(`Break-even sales${q('breakeven')}`, !Number(r.expense_total) ? '—' : breakEven === null ? '—' : peso(breakEven),
-        !Number(r.expense_total) ? 'add expenses below' : breakEven === null ? 'no sales yet' : `${pct(Math.min(collected / breakEven, 9.99))} reached`) : ''}
+        !Number(r.expense_total) ? 'add expenses below' : breakEven === null ? 'no sales yet' : `${pct(Math.min(collected / breakEven, 9.99))} reached`,
+        // D88: a thin bar up to the share reached
+        Number(r.expense_total) && breakEven ? `<span class="be-bar" aria-hidden="true"><i style="width:${Math.min(100, collected / breakEven * 100).toFixed(1)}%"></i></span>` : '') : ''}
       ${fe[0] ? stat(`Forecast error · ${esc(fe[0].ingredient)}`, off(fe[0].model), `you ${off(fe[0].staff)} · target ±15%`) : ''}
     </div>
     ${fe.length ? `<h2>${icon('reports')}Forecast vs your estimate · this month</h2><ul class="list shopping">${fe.map(g => `<li><span>${esc(g.ingredient)}<span class="line-sub" style="display:block">Forecast ${lean(g.model) || 'not saved'}${g.staff ? ` · you ${lean(g.staff)}` : ' · no estimates yet'}</span></span>
       <span class="buy-qty${g.model && g.staff ? (g.model.avg <= g.staff.avg ? ' gain' : ' loss') : ''}">${off(g.model)} vs ${off(g.staff)}</span></li>`).join('')}</ul>` : ''}
-    ${cover.length ? `<h2>${icon('calendar')}Days of cover · now${q('cover')}</h2>${calendarStrip(cover.slice(0, 8))}` : ''}`;
+    ${cover.length ? `<h2>${icon('calendar')}Days of cover · now${q('cover')}</h2>${calendarStrip(coverAll ? cover : cover.slice(0, 8))}
+      ${cover.length > 8 && !coverAll ? `<button type="button" class="link-btn" id="cover-all">Show all ${cover.length}</button>` : ''}` : ''}`;
 }
+// F90: Days of cover lists the first 8 until Show all
+let coverAll = false;
+document.getElementById('kpis').addEventListener('click', e => { if (e.target.closest('#cover-all')) { coverAll = true; renderKpis(lastReport); } });
 // Days of cover as a two-week calendar: one square per day from tomorrow, filled while the stock lasts.
 // The first LEAD_DAYS + 1 days are underlined: a row that ends there needs ordering now.
 const CAL_DAYS = 14;
@@ -2345,37 +3038,45 @@ function calendarStrip(items) {
   const start = tomorrowDate(), day = k => { const d = new Date(start); d.setDate(d.getDate() + k); return d; };
   const days = c => c >= CAL_DAYS ? `${CAL_DAYS}+ days` : `${c < 10 ? fmt(Math.round(c * 10) / 10) : Math.round(c)} ${c === 1 ? 'day' : 'days'}`;
   const head = Array.from({ length: CAL_DAYS }, (_, k) => { const d = day(k);
-    return `<span class="${k <= LEAD_DAYS ? 'zone' : ''}">${d.toLocaleDateString([], { weekday: 'narrow' })}<b>${d.getDate()}</b></span>`; }).join('');
+    return `<span class="${k <= LEAD_DAYS ? 'zone' : ''}${d.getDay() % 6 ? '' : ' we'}">${d.toLocaleDateString([], { weekday: 'narrow' })}<b>${d.getDate()}</b></span>`; }).join('');
   const row = i => {
     const od = day(Math.floor(i.cover)), out = od.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
     const outShort = `${od.toLocaleDateString([], { weekday: 'short' })} ${od.getDate()}`;
-    const cells = Array.from({ length: CAL_DAYS }, (_, k) => { const f = Math.max(0, Math.min(1, i.cover - k));
-      return f >= 1 ? `<i class="f" style="--k:${k}"></i>` : f > 0 ? `<i class="p" style="--part:${f.toFixed(2)};--k:${k}"></i>` : '<i></i>'; }).join('');
+    const cells = Array.from({ length: CAL_DAYS }, (_, k) => { const f = Math.max(0, Math.min(1, i.cover - k)), we = day(k).getDay() % 6 ? '' : ' we';
+      return f >= 1 ? `<i class="f${we}" style="--k:${k}"></i>` : f > 0 ? `<i class="p${we}" style="--part:${f.toFixed(2)};--k:${k}"></i>` : `<i class="${we.trim()}"></i>`; }).join('');
     return `<div class="cal-row${i.reorder ? ' low' : ''}" role="listitem" aria-label="${esc(i.name)}: about ${days(i.cover)}${i.cover < CAL_DAYS ? `, runs out around ${out}` : ''}${i.reorder ? ', reorder now' : ''}">
-      <span class="cal-name">${icon(ingIcon(i))}<span>${esc(i.name)}<small>${fmt(i.stock)} ${i.unit} · ~${fmt(i.perDay)}/day</small></span></span>
+      <span class="cal-name">${icon(ingIcon(i))}<span>${esc(i.name)}<small>${amt(i.stock, i.unit)} · ~${amt(i.perDay, i.unit)}/day</small></span></span>
       <span class="cal-days" aria-hidden="true">${cells}</span>
       <span class="cal-left">${days(i.cover)}${i.reorder ? '<small>reorder</small>' : i.cover < CAL_DAYS ? `<small>till ${outShort}</small>` : ''}</span></div>`;
   };
   const fill = calFill; calFill = false;
   return `<div class="cal${fill ? ' fill' : ''}" role="list"><div class="cal-row cal-head" aria-hidden="true"><span></span><span class="cal-days">${head}</span><span></span></div>${items.map(row).join('')}</div>`;
 }
-let lastExps = [];
+let lastExps = [], prevReport = null;
+const netOf = r => Number(r.collected) - Number(r.ingredient_cost) - Number(r.loss_value) - Number(r.expense_total);
+const wholePeso = n => peso(n).replace(/\.\d\d$/, '');
 function renderReport(r, exps) {
   lastExps = exps;
   if (data) renderKpis(r);
-  const row =(label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
-  const net = Number(r.collected) - Number(r.ingredient_cost) - Number(r.loss_value) - Number(r.expense_total);
-  document.getElementById('pnl').innerHTML =
-    row(`Sales at menu prices · ${r.bills} ${r.bills === 1 ? 'bill' : 'bills'}`, peso(r.gross))
-    + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line') : '')
-    + row('Service charge', peso(r.service_charge), 'sub-line')
-    + row('Collected', peso(r.collected), 'grand')
-    + row('Ingredient cost of dishes sold', `−${peso(r.ingredient_cost)}`)
-    + row('Stock losses', `−${peso(r.loss_value)}`)
-    + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, `−${peso(v)}`, 'sub-line')).join('')
-    + row('Expenses', `−${peso(r.expense_total)}`)
-    + row('Net profit', `<span class="${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>`, 'net');
-  document.getElementById('expense-list').innerHTML = exps.map(x => `<li data-expense="${x.id}"><span class="line-name">${EXPENSE_NAMES[x.category]}${x.note ? ` · ${esc(x.note)}` : ''}<span class="line-sub" style="display:block">${new Date(x.spent_on + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></span>
+  const p = prevReport, net = netOf(r);
+  // F79: each line's change from last month, in its own column; worked on the amount as shown, so costs going up show as −
+  const ch = (now, before) => !p ? '' : `<span class="delta">${Math.abs(now - before) < 0.005 ? 'same' : `${now > before ? '+' : '−'}${wholePeso(Math.abs(now - before))}`}</span>`;
+  const row = (label, val, cls = '', now, before) => `<div class="${cls}"><span>${label}</span>${p ? (now === undefined ? '<span></span>' : ch(Number(now), Number(before || 0))) : ''}<span>${val}</span></div>`;
+  // D86: net profit as the big number
+  document.getElementById('pnl-net').innerHTML = `<div class="stat hero"><span class="stat-label">Net profit</span><span class="stat-val ${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>${p ? `<span class="stat-sub">${ch(net, netOf(p)).replace(/<[^>]+>/g, '')} vs last month</span>` : ''}</div>`;
+  const pnl = document.getElementById('pnl');
+  pnl.classList.toggle('cmp', !!p);
+  pnl.innerHTML = (p ? row('', '<span class="cols">This month</span>', 'pnl-cols').replace('<span></span><span>', '<span class="cols">vs last month</span><span>') : '')
+    + row(`Sales at menu prices · ${r.bills} ${r.bills === 1 ? 'bill' : 'bills'}`, peso(r.gross), '', r.gross, p?.gross)
+    + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line', -r.discounts, -p?.discounts) : '')
+    + row('Service charge', peso(r.service_charge), 'sub-line', r.service_charge, p?.service_charge)
+    + row('Collected', peso(r.collected), 'grand', r.collected, p?.collected)
+    + row('Ingredient cost of dishes sold', `−${peso(r.ingredient_cost)}`, '', -r.ingredient_cost, -p?.ingredient_cost)
+    + row('Stock losses', `−${peso(r.loss_value)}`, '', -r.loss_value, -p?.loss_value)
+    + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, `−${peso(v)}`, 'sub-line', -v, -(p?.expenses?.[k] || 0))).join('')
+    + row('Expenses', `−${peso(r.expense_total)}`, '', -r.expense_total, -p?.expense_total)
+    + row('Net profit', `<span class="${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>`, 'net', net, p && netOf(p));
+  document.getElementById('expense-list').innerHTML = exps.map(x => `<li data-expense="${x.id}"><span class="line-name">${EXPENSE_NAMES[x.category]}${x.note ? ` · ${esc(x.note)}` : ''}<span class="line-sub" style="display:block">${new Date(x.spent_on + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })}${x.from_drawer ? ' · from the drawer' : ''}</span></span>
     <span class="buy-qty">${peso(x.amount)}</span><button type="button" class="void" data-del-expense aria-label="Delete this expense">−</button></li>`).join('')
     || '<li><span class="line-name" style="color:var(--label2)">No expenses this month yet.</span></li>';
   // donut: the four costliest losses, the rest as Other
@@ -2387,9 +3088,97 @@ function renderReport(r, exps) {
       <ul class="key">${slices.map(s => `<li><i style="background:${s.color}"></i><span>${esc(s.label)}</span><strong>${Math.round(s.value / (lostTotal || 1) * 100)}%</strong></li>`).join('')}</ul></div>
     <div class="detail"><table>
       <thead><tr><th>Ingredient</th><th>Lost</th><th>Value</th></tr></thead>
-      <tbody>${r.losses.map(l => `<tr><td>${esc(l.ingredient)}${l.dead ? ' <span class="u">(dead)</span>' : ''}</td><td>${fmt(l.qty)} <span class="u">${l.unit}</span></td><td class="makes loss">${peso(l.value)}</td></tr>`).join('')}</tbody>
+      <tbody>${r.losses.map(l => `<tr><td>${esc(l.ingredient)}${l.dead ? ' <span class="u">(dead)</span>' : ''}</td><td>${amt(l.qty, l.unit, true)}</td><td class="makes loss">${peso(l.value)}</td></tr>`).join('')}</tbody>
     </table></div>` : '<p class="footnote" style="margin-top:0">No stock losses recorded this month.</p>';
+  // F84: batch-tracked items (crab) lost, by days held before they died or were thrown out
+  const AGES = [['0', 'Same day'], ['1', '1 day'], ['2', '2 days'], ['3', '3 days'], ['4', '4+ days'], ['unknown', 'Not recorded']];
+  document.getElementById('losses').innerHTML += (r.batch || []).filter(b => Number(b.dead) > 0).map(b => {
+    const cols = AGES.filter(([k]) => k !== 'unknown' || b.dead_by_age?.unknown);
+    return `<div class="detail held"><table><thead><tr><th>${esc(b.ingredient)} lost by days held</th>${cols.map(([, t]) => `<th>${t}</th>`).join('')}</tr></thead>
+      <tbody><tr><td>${b.unit}</td>${cols.map(([k]) => `<td>${fmt(b.dead_by_age?.[k] || 0)}</td>`).join('')}</tr></tbody></table></div>`;
+  }).join('');
 }
+// the month's own lists: takings, sales by day, dishes, cash closings, voids, Senior/PWD discounts, ingredient prices
+const dataTable = (head, rows, foot = '') => `<div class="detail"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ''}</table></div>`;
+const tr = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+const empty = t => `<p class="footnote" style="margin-top:0">${t}</p>`;
+const shortDay = d => new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' });
+async function renderMonthExtras({ month, m0, bills, voids, closings, orders, buys }) {
+  const fail = '<p class="footnote" style="margin-top:0">Could not load this.</p>', row = (l, v) => `<div><span>${l}</span><span>${v}</span></div>`;
+  // F77, F78, F88: takings by payment method, average bill and per guest, service charge and each staff member's share
+  if (!bills) document.getElementById('takings').innerHTML = fail;
+  else {
+    const by = {}, total = bills.reduce((s, b) => s + Number(b.total), 0), guests = bills.reduce((s, b) => s + b.guests, 0);
+    for (const b of bills) for (const p of b.payments) by[p.method] = (by[p.method] || 0) + Number(p.amount);
+    const svc = bills.reduce((s, b) => s + Number(b.service_charge), 0), n = Number(localStorage.getItem('service-staff')) || '';
+    document.getElementById('takings').innerHTML = `<div class="breakdown">
+      ${METHODS.map(([m, name]) => row(name, `<span class="u">${total ? pct((by[m] || 0) / total) : '—'}</span> ${peso(by[m] || 0)}`)).join('')}
+      ${row(`Average bill · ${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}`, bills.length ? peso(total / bills.length) : '—')}
+      ${row(`Average per guest · ${guests} ${guests === 1 ? 'guest' : 'guests'}`, guests ? peso(total / guests) : '—')}
+      ${row('Service charge collected', peso(svc))}
+      <div class="svc-split" data-svc="${svc}"><label for="svc-staff">Split between <input class="field" id="svc-staff" type="number" min="1" step="1" inputmode="numeric" value="${n}" aria-label="Number of staff sharing the service charge"> staff</label><span id="svc-share">${n ? `${peso(svc / n)} each` : '—'}</span></div></div>`;
+  }
+  // F83: sales (collected) for each day of the month
+  if (!bills) document.getElementById('sales-days').innerHTML = fail;
+  else {
+    const days = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(), by = Array(days).fill(0);
+    for (const b of bills) by[new Date(b.closed_at).getDate() - 1] += Number(b.total);
+    const max = Math.max(...by), best = by.indexOf(max), dayName = k => new Date(m0.getFullYear(), m0.getMonth(), k + 1).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    document.getElementById('sales-days').innerHTML = !max ? empty('No bills this month yet.') : `<p class="chart-note">Best day <strong>${dayName(best)}</strong> · ${peso(max)}</p>
+      <div class="days-chart" role="img" aria-label="Sales by day. Best day ${dayName(best)}, ${peso(max)}.">${by.map((v, k) =>
+        `<span title="${dayName(k)}: ${peso(v)}"><i style="height:${(v / max * 100).toFixed(1)}%"${k === best ? ' class="best"' : ''}></i>${k === 0 || (k + 1) % 5 === 0 ? `<b>${k + 1}</b>` : ''}</span>`).join('')}</div>`;
+  }
+  // F81: each dish's portions, sales and gross profit (sales minus ingredient cost)
+  if (!orders) document.getElementById('dishes').innerHTML = fail;
+  else {
+    for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id)?.unit_cost ?? null;
+    const d = dishStats(orders, data.recipes, data.items, data.ingredients), sum = k => d.reduce((s, x) => s + x[k], 0);
+    document.getElementById('dishes').innerHTML = !d.length ? empty('No dishes sold this month yet.') : dataTable(['Dish', 'Sold', 'Sales', 'Gross profit'],
+      d.map(x => tr([esc(x.name), fmt(x.qty), peso(x.sales), `<span class="${x.profit < 0 ? 'loss' : ''}">${peso(x.profit)}</span>`])),
+      tr(['Total', fmt(sum('qty')), peso(sum('sales')), peso(sum('profit'))]));
+  }
+  // F76: each closing's counted and expected cash, and the month's total short or over
+  document.getElementById('closings').innerHTML = !closings ? fail : !closings.length ? empty('No days closed this month yet.') : dataTable(['Day', 'Expected', 'Counted', 'Short / over'],
+    closings.map(c => { const d = new Date(`${c.day}T00:00`); return tr([`${d.toLocaleDateString([], { weekday: 'short' })} ${d.getDate()}`, peso(c.expected_cash), peso(c.counted_cash), closingDiff(c)]); }),
+    tr(['Month', peso(closings.reduce((s, c) => s + Number(c.expected_cash), 0)), peso(closings.reduce((s, c) => s + Number(c.counted_cash), 0)), closingDiff({ difference: closings.reduce((s, c) => s + Number(c.difference), 0) })]));
+  // F87: bills with a Senior/PWD discount (VAT exemption plus the 20%)
+  const disc = bills?.filter(b => b.seniors > 0) || [];
+  document.getElementById('discounts').innerHTML = !bills ? fail : !disc.length ? empty('No Senior/PWD discounts this month.') : dataTable(['Date', 'Table', 'Guests', 'Senior/PWD', 'Discount'],
+    disc.map(b => tr([shortDay(b.closed_at), b.table_no, b.guests, b.seniors, peso(Number(b.vat_removed) + Number(b.discount))])),
+    tr(['Total', '', disc.reduce((s, b) => s + b.guests, 0), disc.reduce((s, b) => s + b.seniors, 0), peso(disc.reduce((s, b) => s + Number(b.vat_removed) + Number(b.discount), 0))]));
+  // F86: each ingredient's last purchase price against its price 30 days before that, biggest rises first
+  if (!buys) document.getElementById('price-changes').innerHTML = fail;
+  else {
+    const rows = data.ingredients.map(i => {
+      const mine = buys.filter(b => b.ingredient_id === i.id && Number(b.qty) > 0), last = mine[0];
+      const old = last && mine.find(b => new Date(b.created_at) <= new Date(last.created_at) - 30 * 864e5);
+      if (!old) return null;
+      const [perLabel, f] = per(i.unit), now = last.total_cost / last.qty * f, then = old.total_cost / old.qty * f;
+      return { i, now, then, change: then > 0 ? (now - then) / then : 0, perLabel };
+    }).filter(Boolean).sort((a, b) => b.change - a.change);
+    document.getElementById('price-changes').innerHTML = !rows.length ? empty('Not enough purchases yet to compare.') : dataTable(['Ingredient', '30 days before', 'Last', 'Change'],
+      rows.map(x => tr([esc(x.i.name), `${pricePeso(x.then)}/${x.perLabel}`, `${pricePeso(x.now)}/${x.perLabel}`, `<span class="${x.change > 0.005 ? 'loss' : x.change < -0.005 ? 'gain' : ''}">${x.change > 0 ? '+' : ''}${pct(x.change)}</span>`])));
+  }
+  // F75: what was voided this month, and by whom
+  if (!voids) document.getElementById('voids').innerHTML = fail;
+  else if (!voids.length) document.getElementById('voids').innerHTML = empty('No voids this month.');
+  else {
+    const who = Object.fromEntries(await Promise.all([...new Set(voids.map(v => v.created_by))].map(async id => [id, await whoName(id)])));
+    const names = Object.fromEntries(data.recipes.map(r => [r.id, r.name]));
+    const why = voids.some(v => v.reason); // F13
+    document.getElementById('voids').innerHTML = dataTable(['When', 'Table', 'Dish', ...(why ? ['Reason'] : []), 'Amount', 'Who'],
+      voids.map(v => tr([`${shortDay(v.created_at)}, ${new Date(v.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, v.table_no,
+        `${v.qty}× ${esc(names[v.recipe_id] || v.recipe_id)}`, ...(why ? [esc(v.reason || '—')] : []), peso(v.qty * Number(v.price ?? 0)), esc(who[v.created_by])])),
+      tr(['Total', '', '', ...(why ? [''] : []), peso(voids.reduce((s, v) => s + v.qty * Number(v.price ?? 0), 0)), '']));
+  }
+}
+// F88: the number of staff is typed once per device; staff logins can be shared, so the accounts don't tell
+document.getElementById('takings').addEventListener('input', e => {
+  if (e.target.id !== 'svc-staff') return;
+  const n = Math.floor(Number(e.target.value)), svc = Number(e.target.closest('[data-svc]').dataset.svc);
+  if (n > 0) localStorage.setItem('service-staff', n); else localStorage.removeItem('service-staff');
+  document.getElementById('svc-share').textContent = n > 0 ? `${peso(svc / n)} each` : '—';
+});
 function renderHeatmap() {
   const grid = salesByHour(data.orders, data.recipes), max = Math.max(...grid.flat());
   const el = document.getElementById('heatmap');
@@ -2412,8 +3201,9 @@ expenseForm.addEventListener('submit', async e => {
   const f = expenseForm, amount = Number(f.amount.value);
   if (!f.date.value || !(amount > 0)) return showToast('Enter a date and an amount', true);
   try {
-    await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: f.date.value, category: f.category.value, amount, note: f.note.value.trim() || null }), headers: { ...headers, Prefer: 'return=minimal' } });
-    f.amount.value = ''; f.note.value = '';
+    await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: f.date.value, category: f.category.value, amount, note: f.note.value.trim() || null, ...(f.from_drawer.checked && { from_drawer: true }) }), headers: { ...headers, Prefer: 'return=minimal' } });
+    if (f.from_drawer.checked) load(); // Close the day expects less cash
+    f.amount.value = ''; f.note.value = ''; f.from_drawer.checked = false;
     showToast(`${EXPENSE_NAMES[f.category.value]} ${peso(amount)} added`);
     if (f.date.value.slice(0, 7) !== monthEl.value) monthEl.value = f.date.value.slice(0, 7);
     loadReport();
@@ -2427,13 +3217,69 @@ document.getElementById('expense-list').addEventListener('click', async e => {
     await api(`expenses?id=eq.${x.id}`, { method: 'DELETE', headers: { ...headers, Prefer: 'return=minimal' } });
     // undo adds it back as a new row with the same details
     showToast('Expense deleted', false, async () => {
-      try { await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: x.spent_on, category: x.category, amount: x.amount, note: x.note }), headers: { ...headers, Prefer: 'return=minimal' } }); }
+      try { await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: x.spent_on, category: x.category, amount: x.amount, note: x.note, ...(x.from_drawer && { from_drawer: true }) }), headers: { ...headers, Prefer: 'return=minimal' } }); }
       catch { showToast('Could not bring it back', true); }
-      loadReport();
+      loadReport(); if (x.from_drawer) load();
     });
   }
   catch { showToast('Could not delete that', true); }
-  loadReport();
+  loadReport(); if (x.from_drawer) load(); // F47: Close the day expects more cash again
+});
+
+// F80: the month's bills, purchases and expenses as three CSV files for the accountant
+const csvCell = v => { const t = String(v ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const csv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'); // the BOM makes Excel read ₱ and ñ right
+const localStamp = d => { const x = new Date(d); return `${x.toLocaleDateString('en-CA')} ${x.toTimeString().slice(0, 5)}`; };
+function saveFile(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.getElementById('report-download').addEventListener('click', async e => {
+  const btn = e.currentTarget, m = monthData;
+  if (!m?.bills) return showToast('Load the report first', true);
+  btn.disabled = true;
+  try {
+    const buys = await api(`purchases?select=created_at,ingredient_id,qty,total_cost&created_at=gte.${m.from}&created_at=lt.${m.to}&order=created_at`);
+    const ym = m.month.slice(0, 7), n2 = x => Number(x || 0).toFixed(2), ing = id => data.ingredients.find(i => i.id === id);
+    const paid = (b, k) => n2(b.payments.filter(p => p.method === k).reduce((s, p) => s + Number(p.amount), 0));
+    const files = [
+      [`bills-${ym}.csv`, csv([['Bill no.', 'Closed', 'Table', 'Guests', 'Senior/PWD', 'Menu prices', 'VAT exemption', 'Senior/PWD discount', 'Service charge', 'Total', 'Cash', 'GCash', 'Card'],
+        ...m.bills.map(b => [b.id, localStamp(b.closed_at), b.table_no, b.guests, b.seniors, n2(b.gross), n2(b.vat_removed), n2(b.discount), n2(b.service_charge), n2(b.total), paid(b, 'cash'), paid(b, 'gcash'), paid(b, 'card')])])],
+      [`purchases-${ym}.csv`, csv([['Date', 'Ingredient', 'Amount', 'Unit', 'Total paid'],
+        ...buys.map(p => [localStamp(p.created_at), ing(p.ingredient_id)?.name || p.ingredient_id, fmt(p.qty), ing(p.ingredient_id)?.unit || '', n2(p.total_cost)])])],
+      [`expenses-${ym}.csv`, csv([['Date', 'Category', 'Amount', 'Note', 'From the drawer'], ...[...lastExps].reverse().map(x => [x.spent_on, EXPENSE_NAMES[x.category] || x.category, n2(x.amount), x.note || '', x.from_drawer ? 'Yes' : ''])])],
+    ];
+    // one at a time: some browsers drop downloads started in the same instant
+    for (const [k, [name, text]] of files.entries()) setTimeout(() => saveFile(name, text), k * 400);
+    showToast(`Downloading ${files.length} files`);
+  } catch { showToast('Could not make the files', true); }
+  finally { btn.disabled = false; }
+});
+// F82: last month's rent, wages, electricity and water again, on the same day this month; already-added ones are skipped
+document.getElementById('repeat-expenses').addEventListener('click', async e => {
+  const btn = e.currentTarget, thisM = monthsAgo(0), lastM = monthsAgo(1);
+  btn.disabled = true;
+  try {
+    const [prev, cur] = await Promise.all([
+      api(`expenses?select=*&category=in.(rent,wages,electricity,water)&spent_on=gte.${lastM}-01&spent_on=lt.${thisM}-01&order=spent_on`),
+      api(`expenses?select=category,amount&category=in.(rent,wages,electricity,water)&spent_on=gte.${thisM}-01`),
+    ]);
+    const have = {}; for (const x of cur) { const k = `${x.category}:${Number(x.amount)}`; have[k] = (have[k] || 0) + 1; }
+    const lastDay = new Date(Number(thisM.slice(0, 4)), Number(thisM.slice(5, 7)), 0).getDate();
+    const rows = prev.filter(x => { const k = `${x.category}:${Number(x.amount)}`; return have[k] > 0 ? (have[k]--, false) : true; })
+      .map(x => ({ spent_on: `${thisM}-${String(Math.min(Number(x.spent_on.slice(8, 10)), lastDay)).padStart(2, '0')}`, category: x.category, amount: x.amount, note: x.note }));
+    if (!rows.length) return showToast(prev.length ? 'Already added this month' : 'No rent, wages, electricity or water last month', !prev.length);
+    const added = await api('expenses', { method: 'POST', body: JSON.stringify(rows), headers: { ...headers, Prefer: 'return=representation' } });
+    monthEl.value = thisM; loadReport();
+    showToast(`Added ${rows.length} ${rows.length === 1 ? 'expense' : 'expenses'} · ${peso(rows.reduce((s, x) => s + Number(x.amount), 0))}`, false, async () => {
+      try { await api(`expenses?id=in.(${added.map(x => x.id).join(',')})`, { method: 'DELETE', headers: { ...headers, Prefer: 'return=minimal' } }); }
+      catch { showToast('Could not take them back', true); }
+      loadReport();
+    });
+  } catch { showToast('Could not add those expenses', true); }
+  finally { btn.disabled = false; }
 });
 
 // --- staff accounts (owner) via the manage-staff server function ---
@@ -2527,7 +3373,7 @@ function swipe(container, selector, dir, action) {
   container.addEventListener('pointercancel', reset);
 }
 swipe(billsEl, '.bill', -1, el => openPay(Number(el.dataset.table)));
-swipe(document.getElementById('stock'), '.inv-row', 1, el => openBuy(el.dataset.id));
+swipe(document.getElementById('stock'), '.inv-row[data-id]', 1, el => openBuy(el.dataset.id));
 
 // --- command palette: ⌘K / Ctrl+K or the Search button ---
 const palette = document.getElementById('palette'), palQ = document.getElementById('palette-q'), palList = document.getElementById('palette-list');
@@ -2544,7 +3390,7 @@ function paletteItems() {
     b && !b.disabled ? b.click() : showToast(`${r.name} can't be added right now`, true);
   } });
   if (role === 'owner') {
-    for (const i of data.ingredients) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${fmt(i.stock)} ${i.unit} now`, run: () => { go('#inventory'); openBuy(i.id); } });
+    for (const i of data.ingredients) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${amt(i.stock, i.unit)} now`, run: () => { go('#inventory'); openBuy(i.id); } });
     items.push({ icon: 'cash', label: 'Close the day', hint: 'Count the cash drawer', run: () => { go('#dashboard'); openCloseDay(); } });
   }
   return items;
@@ -2581,7 +3427,12 @@ document.getElementById('open-palette').addEventListener('click', openPalette);
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); } });
 
 // pick up changes made on other devices, but don't wipe a number someone is typing
-setInterval(() => { if (role && !['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) load(); }, 60000);
+// F16: every 20 s while Order or Billing is open, every 60 s elsewhere
+setInterval(() => {
+  const quick = ['order', 'billing'].includes(document.querySelector('main > section:not([hidden])')?.id);
+  if (Date.now() - loadedAt < (quick ? 20000 : 60000) - 1000) return;
+  if (role && !['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) load();
+}, 20000);
 </script>
 </body>
 </html>
