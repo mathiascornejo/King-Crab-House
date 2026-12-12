@@ -733,12 +733,15 @@
   #report-download { margin-top:0; } #repeat-expenses { margin-top:12px; }
   @media (max-width:500px) { #month-presets { width:100%; } #month-presets .chip { flex:1; } #report-month, #report-download { flex:1 1 100%; width:100%; } } /* D93 */
   #pnl-net .stat { padding:0 0 12px; } #pnl-net .stat-val { font-size:40px; } /* D86 */
-  #pnl.cmp > div { display:grid; grid-template-columns:1fr auto auto; align-items:baseline; } /* F79 */
+  #pnl.cmp { display:grid; grid-template-columns:1fr auto auto; }
+  #pnl.cmp > div { display:grid; grid-column:1 / -1; grid-template-columns:1fr auto auto; grid-template-columns:subgrid; align-items:baseline; } /* F79: one set of columns for every row; older browsers keep their own */
+  @media (max-width:500px) { #pnl .delta, #pnl.cmp > div > span:last-child { padding-left:6px; } } /* shared columns need the room on a phone */
   #pnl .delta, #pnl .cols { font-size:12px; font-weight:500; color:var(--label2); text-align:right; padding-left:12px; white-space:nowrap; }
   #pnl .pnl-cols .cols { text-transform:uppercase; }
   #pnl.cmp > div > span:last-child { min-width:7.5em; }
   .be-bar { display:block; height:4px; background:var(--fill); margin-top:8px; } .be-bar i { display:block; height:100%; background:var(--label); } /* D88 */
   #reports .detail { overflow-x:auto; } #reports .detail tfoot td { font-weight:700; border-top:1px solid var(--label); }
+  #voids th, #voids td { text-align:left; } #voids :is(th, td):is(:nth-child(2), :nth-last-child(2)) { text-align:right; } /* text columns left, table and amount right */
   #reports .detail.held { margin-top:16px; } /* F84 */
   .svc-split label { display:flex; align-items:center; gap:8px; } .svc-split .field { width:64px; height:36px; text-align:center; } /* F88 */
   .chart-note { margin:0 0 8px; font-size:14px; color:var(--label2); } /* F83 */
@@ -1115,7 +1118,7 @@ async function api(path, opts = {}) {
   return t ? JSON.parse(t) : null;
 }
 const fmt = n => +Number(n).toFixed(2);
-const peso = n => `${n < 0 ? '−' : ''}₱${Math.abs(Number(n)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const peso = n => `${Number(n) <= -0.005 ? '−' : ''}₱${Math.abs(Number(n)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 // ingredient costs are stored per g / pc / mL; shown per kg / pc / L
 const PER = { g: ['kg', 1000], pcs: ['pc', 1], mL: ['L', 1000] };
 const per = unit => PER[unit] || [unit, 1];
@@ -3053,7 +3056,7 @@ function calendarStrip(items) {
   return `<div class="cal${fill ? ' fill' : ''}" role="list"><div class="cal-row cal-head" aria-hidden="true"><span></span><span class="cal-days">${head}</span><span></span></div>${items.map(row).join('')}</div>`;
 }
 let lastExps = [], prevReport = null;
-const netOf = r => Number(r.collected) - Number(r.ingredient_cost) - Number(r.loss_value) - Number(r.expense_total);
+const netOf = r => Math.round((Number(r.collected) - Number(r.ingredient_cost) - Number(r.loss_value) - Number(r.expense_total)) * 100) / 100;
 const wholePeso = n => peso(n).replace(/\.\d\d$/, '');
 function renderReport(r, exps) {
   lastExps = exps;
@@ -3071,10 +3074,10 @@ function renderReport(r, exps) {
     + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line', -r.discounts, -p?.discounts) : '')
     + row('Service charge', peso(r.service_charge), 'sub-line', r.service_charge, p?.service_charge)
     + row('Collected', peso(r.collected), 'grand', r.collected, p?.collected)
-    + row('Ingredient cost of dishes sold', `−${peso(r.ingredient_cost)}`, '', -r.ingredient_cost, -p?.ingredient_cost)
-    + row('Stock losses', `−${peso(r.loss_value)}`, '', -r.loss_value, -p?.loss_value)
-    + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, `−${peso(v)}`, 'sub-line', -v, -(p?.expenses?.[k] || 0))).join('')
-    + row('Expenses', `−${peso(r.expense_total)}`, '', -r.expense_total, -p?.expense_total)
+    + row('Ingredient cost of dishes sold', peso(-r.ingredient_cost), '', -r.ingredient_cost, -p?.ingredient_cost)
+    + row('Stock losses', peso(-r.loss_value), '', -r.loss_value, -p?.loss_value)
+    + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, peso(-v), 'sub-line', -v, -(p?.expenses?.[k] || 0))).join('')
+    + row('Expenses', peso(-r.expense_total), '', -r.expense_total, -p?.expense_total)
     + row('Net profit', `<span class="${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>`, 'net', net, p && netOf(p));
   document.getElementById('expense-list').innerHTML = exps.map(x => `<li data-expense="${x.id}"><span class="line-name">${EXPENSE_NAMES[x.category]}${x.note ? ` · ${esc(x.note)}` : ''}<span class="line-sub" style="display:block">${new Date(x.spent_on + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })}${x.from_drawer ? ' · from the drawer' : ''}</span></span>
     <span class="buy-qty">${peso(x.amount)}</span><button type="button" class="void" data-del-expense aria-label="Delete this expense">−</button></li>`).join('')
