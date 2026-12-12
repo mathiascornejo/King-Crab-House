@@ -281,7 +281,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F23 | 5 | 4 | 4 | 5 | 4.50 | Not built: average under 5 | Records help discount claims, but adds a table, a function, ID numbers to protect and typing at the till. |
 | F24 | 3 | 9 | 5 | 3 | 5.00 | Built | The pay-check line and the save checks already catch this; a greyed button hides the reason. |
 | F25 | 4 | 5 | 4 | 3 | 4.00 | Not built: average under 5 | Same printing problem as F15, after payment instead of before. Pick one. Flag: duplicates F15. |
-| F26 | 4 | 8 | 5 | 4 | 5.25 | To build | close_table already returns bill_id and orders store it; helps find a bill in a dispute. |
+| F26 | 4 | 8 | 5 | 4 | 5.25 | Built | close_table already returns bill_id and orders store it; helps find a bill in a dispute. |
 | F27 | 3 | 10 | 4 | 3 | 5.00 | Built on the Bill summary (the app has no printed bill) | Easy math, but only right if the restaurant is VAT-registered; not needed day to day. |
 | F28 | 5 | 9 | 6 | 6 | 6.50 | Built | Shows the pace against last week; data.orders already holds 30 days. |
 | F29 | 5 | 10 | 4 | 5 | 6.00 | Built | Open tables and amount owed are already in memory; the sentence gets longer. |
@@ -325,8 +325,8 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F67 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Rare need; needs update grants on name and category. |
 | F68 | 3 | 9 | 4 | 2 | 4.50 | Not built: average under 5 | The Dashboard's Dishes table already shows portions sold in the last 30 days. Flag: duplicates the Dashboard Dishes table; overlaps F81. |
 | F69 | 5 | 10 | 4 | 5 | 6.00 | Skipped: overlaps F64, which scored higher (7.00) | A helpful price target, but beside markup and F64 the summary gets crowded. Flag: overlaps F64. |
-| F70 | 5 | 10 | 6 | 5 | 6.50 | To build | dailyTotals already computes each day's sales; fits the heading's right side. |
-| F71 | 5 | 6 | 5 | 5 | 5.25 | To build | Useful for disputes; needs bills and payments fetched and names from the staff function. |
+| F70 | 5 | 10 | 6 | 5 | 6.50 | Built | dailyTotals already computes each day's sales; fits the heading's right side. |
+| F71 | 5 | 6 | 5 | 5 | 5.25 | Built | Useful for disputes; needs bills and payments fetched and names from the staff function. |
 | F72 | 3 | 9 | 4 | 3 | 4.75 | Not built: average under 5 | Eight tables and 30 days; filtering by table is rarely needed. |
 | F73 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | Reports covers older months; older order lists are seldom needed. |
 | F74 | 5 | 8 | 5 | 5 | 5.75 | To build | A created_by default on orders is one line; names come from the existing staff function. |
@@ -420,7 +420,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D62 | 2 | 9 | 6 | 4 | 5.25 | Built | A clear ready-to-close signal; small. |
 | D63 | 2 | 10 | 6 | 3 | 5.25 | Built | The indented line style exists; consistency only. |
 | D64 | 2 | 10 | 6 | 3 | 5.25 | Built | Helps on split bills; minor. |
-| D65 | 2 | 10 | 6 | 3 | 5.25 | To build | The table is already bold; a square adds style, little clarity. |
+| D65 | 2 | 10 | 6 | 3 | 5.25 | Built | The table is already bold; a square adds style, little clarity. |
 | D66 | 3 | 10 | 6 | 4 | 5.75 | Built | The ring and Low tag already flag it. |
 | D67 | 3 | 10 | 6 | 5 | 6.00 | Built (in the Stock title's existing ? note, so the title keeps one ?) | The ring is unexplained; a '?' note fits the house rule. |
 | D68 | 4 | 8 | 5 | 4 | 5.25 | Built | A useful number, but tiny inside a 32px ring. |

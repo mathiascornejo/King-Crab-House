@@ -694,6 +694,13 @@
   .none-tag { color:var(--red-text); font-weight:700; font-size:12px; text-transform:uppercase; }
   /* D78: a word instead of a lone tick */
   .saved { width:44px; font-size:13px; font-weight:600; }
+  /* D65: the table number in a bold square */
+  .history .tno { flex:none; display:grid; place-items:center; width:36px; height:36px; margin-top:10px; background:var(--label); color:var(--on-accent); font-weight:800; font-size:17px; font-variant-numeric:tabular-nums; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .history li[data-bill] { cursor:pointer; }
+  .history .day-sum span + span::before { content:" · "; }
+  @media (max-width:500px) { .history .day-sum { display:flex; flex-direction:column; align-items:flex-end; line-height:1.3; } .history .day-sum span + span::before { content:none; } }
+  .history .when .link-btn { font-size:13px; padding:0; margin-top:2px; min-height:0; } /* the whole row is the tap target */
   @media (max-width:500px) { /* a purchase on two lines: name, then amounts; pencil on the right */
     #stock-history li:not(.day-head, .older-row) { display:grid; grid-template-columns:1fr auto; column-gap:10px; }
     #stock-history li > span:last-child { display:contents; }
@@ -1232,7 +1239,7 @@ async function load() {
     const [recipes, items, ingredients, orders] = await Promise.all([
       api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost,estimated)&order=name'),
       // last 30 days for History, plus any older bill that is still open
-      api(`orders?select=id,table_no,created_at,paid_at,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
+      api(`orders?select=id,table_no,created_at,paid_at,bill_id,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
     // costs come from owner-only tables; for staff these embeds are simply empty
     for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
@@ -2144,10 +2151,33 @@ function renderHistory() {
   const prices = Object.fromEntries(data.recipes.map(r => [r.id, Number(r.price)]));
   const total = o => o.order_items.reduce((s, i) => s + i.qty * Number(i.price ?? prices[i.recipe_id] ?? 0), 0);
   document.getElementById('history-list').innerHTML = [...groups].map(([k, orders]) =>
-    `<h2>${icon('history')}<span>${dayLabel(k)}</span><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span></h2>
-      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"><span class="what"><strong>Table ${o.table_no}</strong><br>${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
-        <span class="when">${time(o.created_at)}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}</span></li>`).join('')}</ul>`).join('')
+    // F70: the day's sales at the prices on the orders
+    `<h2>${icon('history')}<span>${dayLabel(k)}</span><span class="day-sum"><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span><span>${peso(orders.reduce((s, o) => s + total(o), 0))}</span></span></h2>
+      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"${o.bill_id ? ` data-bill="${o.bill_id}"` : ''}><span class="tno"><span class="sr">Table </span>${o.table_no}</span><span class="what">${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
+        <span class="when">${time(o.created_at)}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}${o.bill_id ? `<br><button type="button" class="link-btn" aria-haspopup="dialog">Bill no. ${o.bill_id}</button>` : ''}</span></li>`).join('')}</ul>`).join('')
     || emptyHtml('No orders yet', 'Orders from the last 30 days show up here.', '<a class="btn" href="#order">Start an order</a>');
+}
+
+// F71, F26: a paid order opens its bill: discounts, service charge, payments and who took the payment
+document.getElementById('history-list').addEventListener('click', async e => {
+  const li = e.target.closest('li[data-bill]'); if (!li) return;
+  const id = Number(li.dataset.bill);
+  try {
+    const [b] = await api(`bills?select=*,payments(id,method,amount,received)&id=eq.${id}`);
+    if (!b) return showToast('Could not find that bill', true);
+    // the bill's lines, merged the same way as an open bill
+    const bill = openBills(data.orders.filter(o => o.bill_id === id).map(o => ({ ...o, paid_at: null })), data.recipes)[0] || { table_no: b.table_no, lines: [] };
+    const t = { gross: Number(b.gross), vatRemoved: Number(b.vat_removed), discount: Number(b.discount), serviceCharge: Number(b.service_charge), total: Number(b.total) };
+    showReceipt(bill, t, b.payments.sort((x, y) => x.id - y.id), b.seniors, b.guests, id, { who: b.created_by && await whoName(b.created_by), at: b.closed_at });
+  } catch { showToast('Could not load that bill', true); }
+});
+// a person's name for History and Reports, from the Staff list (owner only); "You" or "Staff" when it can't be had
+let staffNames = null;
+async function whoName(id) {
+  if (!id) return 'Unknown';
+  if (id === userId) return 'You';
+  staffNames ??= await staffApi({ action: 'list' }).then(r => Object.fromEntries(r.users.map(u => [u.id, u.name]))).catch(() => ({}));
+  return staffNames[id] || 'Staff';
 }
 
 const menuEl = document.getElementById('menu');
@@ -2469,21 +2499,23 @@ payForm.addEventListener('submit', async e => {
 // summary shown after a bill is closed, with the change to hand back up front
 const receiptDlg = document.getElementById('receipt');
 receiptDlg.querySelector('.cancel').addEventListener('click', () => receiptDlg.close());
-function showReceipt(bill, t, payments, seniors, guests, billId) {
+// past: { who, at } when opened from History; the bill is long paid, so there's no change to hand over
+function showReceipt(bill, t, payments, seniors, guests, billId, past) {
   const NAMES = Object.fromEntries(METHODS);
   const change = payments.reduce((s, p) => s + (p.method === 'cash' ? Number(p.received) - Number(p.amount) : 0), 0);
   const anyCash = payments.some(p => p.method === 'cash');
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
   document.getElementById('receipt-title').textContent = `Table ${bill.table_no} · paid${billId ? ` · bill no. ${billId}` : ''}`;
   document.getElementById('receipt-body').innerHTML = `
-    <div class="change-due${change > 0 ? '' : ' none'}" role="status">
+    ${past ? '' : `<div class="change-due${change > 0 ? '' : ' none'}" role="status">
       <span class="label">${change > 0 ? 'Change to give' : anyCash ? 'Exact cash — no change' : 'Paid by ' + [...new Set(payments.map(p => NAMES[p.method]))].join(' + ')}</span>
       <span class="amount">${change > 0 ? peso(change) : peso(t.total)}</span>
-    </div>
+    </div>`}
     <h2>Payments</h2>
     <div class="breakdown">${payments.map((p, k) => row(
       `${payments.length > 1 ? `Person ${k + 1} · ` : ''}${NAMES[p.method]}${p.method === 'cash' ? ` · received ${peso(p.received)}` : ''}`,
-      p.method === 'cash' && Number(p.received) > Number(p.amount) ? `${peso(p.amount)}<br><span class="u">change ${peso(Number(p.received) - Number(p.amount))}</span>` : peso(p.amount))).join('')}</div>
+      p.method === 'cash' && Number(p.received) > Number(p.amount) ? `${peso(p.amount)}<br><span class="u">change ${peso(Number(p.received) - Number(p.amount))}</span>` : peso(p.amount))).join('')}
+      ${past?.who ? row('Taken by', `${esc(past.who)} · ${new Date(past.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`, 'sub-line') : ''}</div>
     <h2>Bill</h2>
     <div class="breakdown">
       ${bill.lines.map(l => row(`${l.qty}× ${esc(l.name)}`, peso(l.qty * l.price))).join('')}
