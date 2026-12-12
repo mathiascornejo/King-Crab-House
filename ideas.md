@@ -263,12 +263,12 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F5 | 5 | 9 | 5 | 5 | 6.00 | Built | Saves a scroll on every phone order; the checkout bar still shows which table is picked. |
 | F6 | 4 | 9 | 6 | 4 | 5.75 | Skipped: overlaps D53, which scored higher (6.25) | The checkout bar total already updates as the weight is typed; an inline price is a small comfort. Flag: overlaps D53. |
 | F7 | 4 | 8 | 5 | 4 | 5.25 | Skipped: overlaps D37, which scored higher (7.25) | 'N more available' already shows on each row; a warning after sending is rarely acted on. Flag: overlaps D37. |
-| F8 | 7 | 6 | 4 | 7 | 6.00 | To build | Guests moving tables is common and now needs voids and re-orders; one update of table_no does it. |
+| F8 | 7 | 6 | 4 | 7 | 6.00 | Built (live database change waiting) | Guests moving tables is common and now needs voids and re-orders; one update of table_no does it. |
 | F9 | 5 | 5 | 4 | 4 | 4.50 | Not built: average under 5 | Print CSS is easy, but phones printing to a kitchen printer is unreliable and no printer is known. Flag: overlaps F10. |
 | F10 | 6 | 4 | 4 | 5 | 4.75 | Not built: average under 5 | The kitchen gets nothing from the app today, but this needs a device there, a column, a function and a tab. |
 | F11 | 6 | 10 | 6 | 6 | 7.00 | Built | Guests ask the total before paying; one line from billTotals with no seniors. |
 | F12 | 3 | 9 | 5 | 3 | 5.00 | Built | Undo already restores a voided dish; a second tap slows the common case. |
-| F13 | 5 | 6 | 4 | 5 | 5.00 | To build | Helps spot void patterns, but staff do most voids and the idea asks only the owner. |
+| F13 | 5 | 6 | 4 | 5 | 5.00 | Built (live database change waiting) | Helps spot void patterns, but staff do most voids and the idea asks only the owner. |
 | F14 | 6 | 10 | 5 | 6 | 6.75 | Built | Common path from Billing to add dishes; reuses go() and pickTable() that Search already uses. |
 | F15 | 5 | 5 | 4 | 4 | 4.50 | Not built: average under 5 | Bill-out slips are normal here, but printing from phones needs a printer the app knows nothing about. Flag: overlaps F25. |
 | F16 | 5 | 9 | 5 | 5 | 6.00 | Built | One number in setInterval; staff phones see other orders sooner. A full reload every 20 s is heavier but fine. |
@@ -302,7 +302,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F44 | 5 | 8 | 5 | 5 | 5.75 | Built | Tapping outside the pop-up wipes an 11-row count; localStorage keeps it. |
 | F45 | 7 | 8 | 5 | 7 | 6.75 | Built | Today the float must come out before counting; a remembered float box removes daily mental math. |
 | F46 | 5 | 9 | 5 | 5 | 6.00 | Built | Easy share of the closing; useful if someone else checks the books. |
-| F47 | 7 | 5 | 5 | 7 | 6.00 | To build | Drawer payouts for ice or gas make closings look short; needs a column, a close_day change and UI. |
+| F47 | 7 | 5 | 5 | 7 | 6.00 | Built (live database change waiting) | Drawer payouts for ice or gas make closings look short; needs a column, a close_day change and UI. |
 | F48 | 6 | 9 | 5 | 6 | 6.50 | Built | Daily repeat buys; the last purchase is already fetched for Recent purchases. |
 | F49 | 6 | 9 | 6 | 6 | 6.75 | Built | A typo poisons the average price and every dish cost; the preview already works out the unit price. |
 | F50 | 5 | 7 | 4 | 5 | 5.25 | Built | Market prices are quoted per kg; a switch saves math but adds a mode to the form. |
@@ -318,7 +318,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F60 | 4 | 9 | 6 | 4 | 5.75 | Built | A shorter list, but grouping by day helps more; 200 rows is not slow. |
 | F61 | 4 | 9 | 5 | 4 | 5.50 | Built | Easy sum, but Reports is where monthly spending belongs. |
 | F62 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Typos in ingredient names are rare; needs an update grant and a box. |
-| F63 | 5 | 6 | 5 | 5 | 5.25 | To build | The code already marks this shortcut; useful if suppliers differ, needs a column and an edit box. |
+| F63 | 5 | 6 | 5 | 5 | 5.25 | Built (live database change waiting) | The code already marks this shortcut; useful if suppliers differ, needs a column and an edit box. |
 | F64 | 6 | 10 | 5 | 7 | 7.00 | Built | Food cost % is the standard pricing number; cost and price are right there. |
 | F65 | 5 | 9 | 4 | 5 | 5.75 | Built | Shows what drives a dish's cost; simple amount times cost per line. |
 | F66 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | New dishes are rare; copying lines saves a few taps now and then. |
@@ -329,7 +329,7 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F71 | 5 | 6 | 5 | 5 | 5.25 | Built | Useful for disputes; needs bills and payments fetched and names from the staff function. |
 | F72 | 3 | 9 | 4 | 3 | 4.75 | Not built: average under 5 | Eight tables and 30 days; filtering by table is rarely needed. |
 | F73 | 3 | 7 | 5 | 3 | 4.50 | Not built: average under 5 | Reports covers older months; older order lists are seldom needed. |
-| F74 | 5 | 8 | 5 | 5 | 5.75 | To build | A created_by default on orders is one line; names come from the existing staff function. |
+| F74 | 5 | 8 | 5 | 5 | 5.75 | Built (live database change waiting) | A created_by default on orders is one line; names come from the existing staff function. |
 | F75 | 6 | 8 | 5 | 6 | 6.25 | Built | The voids table already records who and when; a monthly list is a key theft check. |
 | F76 | 5 | 9 | 5 | 5 | 6.00 | Built | day_closings is owner-readable; a monthly short-or-over trend is easy and useful. |
 | F77 | 5 | 8 | 5 | 5 | 5.75 | Built | Helps match GCash and card statements; the payments table has it. |

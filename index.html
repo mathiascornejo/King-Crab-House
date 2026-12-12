@@ -699,6 +699,13 @@
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .history li[data-bill] { cursor:pointer; }
   .history .day-sum span + span::before { content:" · "; }
+  /* v5 */
+  .history .when .by { font-size:13px; color:var(--label2); } /* F74 */
+  .bill .list li:has(.void-why) { flex-wrap:wrap; } .void-why { flex-basis:100%; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; padding-bottom:8px; } .void-why .void.confirm { height:36px; } /* F13: reasons on their own row */
+  .move-row { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; } /* F8 */
+  .move-row .field { height:44px; width:auto; } .move-row .btn { height:44px; padding:0 16px; }
+  .form .tick { display:flex; align-items:center; gap:8px; min-height:48px; font-size:15px; cursor:pointer; } /* F47 */
+  .form .tick input { width:20px; height:20px; accent-color:var(--label); margin:0; }
   /* look and read, everywhere */
   #status { border:0; background:none; padding:0; font:inherit; color:var(--label2); cursor:pointer; text-align:left; min-height:24px; } /* F93 */
   #status.offline { color:var(--red-text); font-weight:700; } /* F92 */
@@ -875,6 +882,7 @@
         <option value="water">Water</option><option value="supplies">Supplies</option><option value="repairs">Repairs</option><option value="other">Other</option></select>
       <input class="field" name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ Amount" aria-label="Amount" style="width:120px">
       <input class="field grow" name="note" type="text" maxlength="120" placeholder="Note (optional)" aria-label="Note">
+      <label class="tick" id="drawer-tick" hidden><input type="checkbox" name="from_drawer">Paid from the cash drawer</label>
       <button class="btn" type="submit">Add</button>
     </form>
     <button type="button" class="btn quiet" id="repeat-expenses">Repeat last month</button>
@@ -967,6 +975,9 @@
         <li><label for="edit-price">Average price</label><span class="editor"><span class="peso">₱</span>
           <input id="edit-price" name="price" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-per"></span></span></li>
+        <li id="edit-lead-row" hidden><label for="edit-lead">Delivery time</label><span class="editor">
+          <input id="edit-lead" name="lead" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="2">
+          <span class="unit">days</span></span></li>
         <li><span>Reorder below<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What does reorder below mean?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
       </ul>
       <p class="buy-preview" id="edit-preview" aria-live="polite"></p>
@@ -1081,7 +1092,7 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js?v=2"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
+<script src="calc.js?v=3"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -1299,6 +1310,8 @@ for (const d of document.querySelectorAll('dialog.sheet:not(.palette)')) {
 }
 const status = document.getElementById('status');
 let data, lastReport = null;
+// the v5 database changes in supabase.sql (move a table, void reasons, drawer payouts...) go in together; orders.created_by shows they're in
+const hasV5 = () => data.orders.length > 0 && 'created_by' in data.orders[0];
 status.addEventListener('click', () => { status.textContent = 'Updating…'; load(); }); // F93
 
 let loadedAt = 0;
@@ -1309,7 +1322,7 @@ async function load() {
     const [recipes, items, ingredients, orders] = await Promise.all([
       api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost,estimated)&order=name'),
       // last 30 days for History, plus any older bill that is still open
-      api(`orders?select=id,table_no,created_at,paid_at,bill_id,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
+      api(`orders?select=*,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
     // costs come from owner-only tables; for staff these embeds are simply empty
     for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
@@ -1321,15 +1334,18 @@ async function load() {
       const t = start.toISOString(), today = start.toLocaleDateString('en-CA'); // YYYY-MM-DD, local
       const y = new Date(start); y.setDate(y.getDate() - 1); const yday = y.toLocaleDateString('en-CA');
       const crabs = ingredients.filter(i => i.batch_tracked).map(i => encodeURIComponent(i.id)).join(',');
-      const [bills, payments, closing, saved, voids, month, buys, deaths] = await Promise.all([
+      const [bills, payments, closing, saved, voids, month, buys, deaths, payouts] = await Promise.all([
         api(`bills?select=*&closed_at=gte.${t}`), api(`payments?select=*&created_at=gte.${t}`), api(`day_closings?select=*&day=gte.${yday}`),
         api(`forecasts?select=ingredient_id,staff&day=eq.${tomorrowISO()}`).catch(() => []),
         api(`voids?select=recipe_id,qty,price&created_at=gte.${t}`).catch(() => []),
         api('rpc/monthly_report', { method: 'POST', body: JSON.stringify({ month: `${today.slice(0, 7)}-01` }) }).catch(() => null),
         crabs ? api(`purchases?select=id,ingredient_id,qty,created_at&ingredient_id=in.(${crabs})&order=created_at.desc&limit=200`).catch(() => []) : [],
         crabs ? api(`stock_adjustments?select=purchase_id,change&reason=eq.dead&ingredient_id=in.(${crabs})`).catch(() => []) : [],
+        // F47: today's expenses paid from the drawer; null until the database has the column
+        api(`expenses?select=amount&from_drawer=is.true&spent_on=eq.${today}`).then(r => r.reduce((s, x) => s + Number(x.amount), 0)).catch(() => null),
       ]);
-      takings = { bills, payments, closing: closing.find(c => c.day === today) || null, yesterday: closing.find(c => c.day === yday) || null, voids, month, buys, deaths };
+      takings = { bills, payments, closing: closing.find(c => c.day === today) || null, yesterday: closing.find(c => c.day === yday) || null, voids, month, buys, deaths, payouts };
+      document.getElementById('drawer-tick').hidden = payouts === null;
       for (const s of saved) if (s.staff !== null) guesses[s.ingredient_id] = Number(s.staff);
     }
     data = { recipes, items, ingredients, orders, takings, guesses };
@@ -1600,7 +1616,8 @@ function openCloseDay() {
   const s = takingsSummary(), open = openBills(data.orders, data.recipes), owed = open.reduce((t, b) => t + b.total, 0);
   document.getElementById('close-day-summary').innerHTML = `<div><span>Cash sales</span><span>${peso(s.cash)}</span></div>
     <div><span>GCash</span><span>${peso(s.gcash)}</span></div><div><span>Card</span><span>${peso(s.card)}</span></div>
-    <div class="grand"><span>Cash that should be in the drawer</span><span>${peso(s.cash)}</span></div>
+    ${payouts() ? `<div><span>Paid out from the drawer</span><span>−${peso(payouts())}</span></div>` : ''}
+    <div class="grand"><span>Cash that should be in the drawer</span><span>${peso(s.cash - payouts())}</span></div>
     ${open.length ? `<div class="loss"><span>${open.length === 1 ? `Table ${open[0].table_no} is` : `Tables ${open.map(b => b.table_no).join(', ')} are`} still open, not paid yet</span><span>${peso(owed)}</span></div>` : ''}`;
   const row = (d, k) => `<li class="denom">
     ${d.kind === 'bill' ? `<span class="note-pic" style="background:${d.c};color:${d.t}" aria-hidden="true">${d.v}</span>`
@@ -1646,9 +1663,10 @@ document.getElementById('cash-count').addEventListener('input', e => {
   localStorage.setItem('float', e.target.value); updateCloseDiff();
 });
 const drawerFloat = () => Number(document.getElementById('close-float')?.value) || 0;
+const payouts = () => data.takings.payouts || 0; // F47
 // Expected and counted side by side; the float comes off the count first. Over shows in ink, green is kept for balanced.
 function updateCloseDiff() {
-  const expected = takingsSummary().cash, v = closeForm.counted.value, flt = drawerFloat(), counted = Number(v) - flt, diff = counted - expected;
+  const expected = takingsSummary().cash - payouts(), v = closeForm.counted.value, flt = drawerFloat(), counted = Number(v) - flt, diff = counted - expected;
   const result = v === '' ? '<p class="result">Count all the cash in the drawer.</p>'
     : Math.abs(diff) < 0.005 ? '<p class="result gain">Balanced</p>' : `<p class="result${diff < 0 ? ' loss' : ''}">${diff < 0 ? 'Short' : 'Over'} by ${peso(Math.abs(diff))}</p>`;
   document.getElementById('close-day-diff').innerHTML = `<div><span class="stat-label">Expected</span><span class="big">${peso(expected)}</span></div>
@@ -1664,7 +1682,7 @@ closeForm.addEventListener('submit', async e => {
   if (closeForm.counted.value === '' || !(Number(closeForm.counted.value) >= 0)) return showToast('Enter the cash counted', true);
   if (counted < 0) return showToast('The count is less than the starting float', true);
   try {
-    const r = await api('rpc/close_day', { method: 'POST', body: JSON.stringify({ counted_cash: counted }) });
+    const r = await api('rpc/close_day', { method: 'POST', body: JSON.stringify({ counted_cash: counted, ...(data.takings.payouts !== null && { less_payouts: true }) }) });
     closeDlg.close(); justClosed = true; localStorage.removeItem(DRAWER);
     done(Number(r.difference) === 0 ? 'Day closed · cash balanced' : `Day closed · ${r.difference < 0 ? 'short' : 'over'} ${peso(Math.abs(r.difference))}`);
     await load();
@@ -1996,6 +2014,8 @@ function openEdit(id) {
   editForm.count.value = fmt(invIng.stock);
   editForm.price.value = fmt(invIng.cost * f);
   editForm.waste.value = ''; document.getElementById('edit-waste-unit').textContent = invIng.unit;
+  document.getElementById('edit-lead-row').hidden = !('lead_days' in invIng); // F63, once the database has it
+  editForm.lead.value = invIng.lead_days ?? ''; editForm.lead.placeholder = LEAD_DAYS;
   const c = coverNow().find(x => x.id === invIng.id);
   document.getElementById('edit-level').textContent = c ? `~${fmt(Math.ceil(c.reorderAt * 100) / 100)} ${invIng.unit}` : 'Not used yet';
   updateEditPreview();
@@ -2081,10 +2101,13 @@ editForm.addEventListener('submit', async e => {
   e.preventDefault();
   const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = submitButtons(editForm);
   if (editForm.count.value === '' || editForm.price.value === '' || !(count >= 0) || !(price >= 0)) return showToast('Count and price must be 0 or more', true);
+  const lead = editForm.lead.value === '' ? null : Number(editForm.lead.value);
+  if (lead !== null && !(Number.isInteger(lead) && lead >= 0 && lead <= 30)) return showToast('Delivery time must be 0 to 30 days', true);
   btn.disabled = true;
   try {
     const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, new_stock: count === fmt(invIng.stock) ? Number(invIng.stock) : count, new_cost: price / per(invIng.unit)[1], new_min: null }) });
     Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
+    if ('lead_days' in invIng && lead !== invIng.lead_days) invIng.lead_days = await api('rpc/set_lead_days', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, days: lead }) });
     edit.close();
     showToast(`${invIng.name} updated`);
     afterInventoryChange();
@@ -2220,11 +2243,41 @@ function renderTableBill() {
   const el = document.getElementById('table-bill'), b = table && openBills(data.orders, data.recipes).find(x => x.table_no === table);
   el.hidden = !b;
   if (b) el.innerHTML = `Already on table ${table}'s bill: ${b.lines.map(l => `<strong>${l.qty}×</strong> ${esc(l.name)}`).join(', ')} · <strong>${peso(b.total)}</strong> so far`
-    + (roundOf(b).length ? `<button type="button" class="btn quiet" id="another-round">Another round</button>` : '');
+    + (roundOf(b).length ? `<button type="button" class="btn quiet" id="another-round">Another round</button>` : '')
+    + (hasV5() ? moveRow() : '');
+}
+// F8: move this table's open bill to another table; onto a table with an open bill, the two bills merge
+function moveRow() {
+  const busy = new Set(openBills(data.orders, data.recipes).map(x => x.table_no)), others = [1, 2, 3, 4, 5, 6, 7, 8].filter(n => n !== table);
+  const pick = others.find(n => !busy.has(n)) ?? others[0];
+  return `<span class="move-row"><label for="move-to">Move to</label><select class="field" id="move-to">${others.map(n => `<option value="${n}"${n === pick ? ' selected' : ''}>Table ${n}${busy.has(n) ? ' · merge bills' : ''}</option>`).join('')}</select>
+    <button type="button" class="btn quiet" id="move-go">Move</button></span>`;
 }
 // F3: one more of each drink already on the bill, skipping any sold out or out of stock
 const roundOf = b => b.lines.map(l => data.recipes.find(r => r.id === l.recipe_id)).filter(r => r?.category === 'drinks' && !r.archived_at && !isSoldOut(r));
-document.getElementById('table-bill').addEventListener('click', e => {
+async function moveTable(from, to) {
+  await api('rpc/move_table', { method: 'POST', body: JSON.stringify({ from_no: from, to_no: to }) });
+  if (table === from) { table = to; saveDraft(); } // the order being built goes along
+  await load();
+}
+document.getElementById('table-bill').addEventListener('change', e => {
+  if (e.target.id === 'move-to') { const go = document.getElementById('move-go'); go.classList.remove('confirm'); go.textContent = 'Move'; }
+});
+document.getElementById('table-bill').addEventListener('click', async e => {
+  const go = e.target.closest('#move-go');
+  if (go) {
+    const from = table, to = Number(document.getElementById('move-to').value), merge = openBills(data.orders, data.recipes).some(x => x.table_no === to);
+    // merging can't be split again, so it takes a second tap
+    if (merge && !go.classList.contains('confirm')) { go.classList.add('confirm'); go.textContent = `Tap again to merge into table ${to}`; return; }
+    go.disabled = true;
+    try {
+      await moveTable(from, to);
+      showToast(merge ? `Table ${from} merged into table ${to}` : `Moved table ${from} to table ${to}`, false, merge ? null : async () => {
+        try { await moveTable(to, from); } catch { showToast('Could not move it back', true); }
+      });
+    } catch { go.disabled = false; showToast('Could not move that table', true); }
+    return;
+  }
   if (!e.target.closest('#another-round')) return;
   const b = openBills(data.orders, data.recipes).find(x => x.table_no === table), left = Object.fromEntries(meals.map(m => [m.id, m.servings]));
   const added = roundOf(b).filter(r => (left[r.id] || 0) > (cart[r.id] || 0));
@@ -2254,7 +2307,7 @@ function renderHistory() {
     // F70: the day's sales at the prices on the orders
     `<h2>${icon('history')}<span>${dayLabel(k)}</span><span class="day-sum"><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span><span>${peso(orders.reduce((s, o) => s + total(o), 0))}</span></span></h2>
       <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"${o.bill_id ? ` data-bill="${o.bill_id}"` : ''}><span class="tno"><span class="sr">Table </span>${o.table_no}</span><span class="what">${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
-        <span class="when">${time(o.created_at)}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}${o.bill_id ? `<br><button type="button" class="link-btn" aria-haspopup="dialog">Bill no. ${o.bill_id}</button>` : ''}</span></li>`).join('')}</ul>`).join('')
+        <span class="when">${time(o.created_at)}${o.created_by ? `<br><span class="by">${esc(whoNow(o.created_by))}</span>` : ''}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}${o.bill_id ? `<br><button type="button" class="link-btn" aria-haspopup="dialog">Bill no. ${o.bill_id}</button>` : ''}</span></li>`).join('')}</ul>`).join('')
     || emptyHtml('No orders yet', 'Orders from the last 30 days show up here.', '<a class="btn" href="#order">Start an order</a>');
 }
 
@@ -2272,7 +2325,14 @@ document.getElementById('history-list').addEventListener('click', async e => {
   } catch { showToast('Could not load that bill', true); }
 });
 // a person's name for History and Reports, from the Staff list (owner only); "You" or "Staff" when it can't be had
-let staffNames = null;
+let staffNames = null, staffNamesLoading = null;
+// F74: the same, without waiting; History draws again once the Staff list is in
+function whoNow(id) {
+  if (id === userId) return 'You';
+  if (staffNames) return staffNames[id] || 'Staff';
+  if (role === 'owner') staffNamesLoading ??= whoName(id).then(renderHistory);
+  return '…';
+}
 async function whoName(id) {
   if (!id) return '—'; // older records don't say who
   if (id === userId) return 'You';
@@ -2451,12 +2511,17 @@ billsEl.addEventListener('click', async e => {
   if (add) { go('#order'); return pickTable(Number(add.dataset.table)); }
   const v = e.target.closest('.void');
   if (!v) return;
-  if (!v.classList.contains('confirm')) { v.classList.add('confirm'); v.textContent = 'Tap again to void'; return; } // F12
+  if (!v.classList.contains('confirm')) {
+    if (!hasV5()) { v.classList.add('confirm'); v.textContent = 'Tap again to void'; return; } // F12
+    // F13: the second tap is the reason
+    v.insertAdjacentHTML('afterend', `<span class="void-why" role="group" aria-label="Why void it?">${VOID_WHY.map(w => `<button type="button" class="void confirm" data-table="${v.dataset.table}" data-recipe="${v.dataset.recipe}" data-why="${w}">${w}</button>`).join('')}</span>`);
+    const first = v.nextElementSibling.querySelector('button'); v.remove(); first.focus(); return;
+  }
   // the second tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
   const table_no = Number(v.dataset.table), recipe_id = v.dataset.recipe, name = data.recipes.find(r => r.id === recipe_id)?.name || 'item';
   v.disabled = true;
   try {
-    await api('rpc/void_item', { method: 'POST', body: JSON.stringify({ table_no, recipe_id, qty: 1 }) });
+    await api('rpc/void_item', { method: 'POST', body: JSON.stringify({ table_no, recipe_id, qty: 1, ...(v.dataset.why && { reason: v.dataset.why }) }) });
     const li = v.closest('li');
     if (/^1×/.test(li.querySelector('.line-name').textContent)) await collapse(li);
     showToast(`Removed 1 ${name} from table ${table_no}`, false, async () => {
@@ -2468,6 +2533,7 @@ billsEl.addEventListener('click', async e => {
   await load();
 });
 
+const VOID_WHY = ['Wrong dish', 'Changed mind', 'Kitchen mistake'];
 // pay dialog: guests, Senior/PWD, service charge, split, method and change
 const payDlg = document.getElementById('pay'), payForm = document.getElementById('pay-form');
 const SERVICE_RATE = 0.10;
@@ -2926,14 +2992,14 @@ function renderReportData() {
   if (lastExtras) renderMonthExtras(lastExtras);
   renderHeatmap();
 }
-// shortcut: one supplier lead time for every ingredient; add a per-ingredient lead time if suppliers differ
+// delivery time for ingredients that don't have their own (F63: set in the Edit pop-up)
 const LEAD_DAYS = 2;
 const TARGET_DAYS = 7; // reorders restock to this many days of forecast use
 // shortcut: one holding limit for every batch-tracked item (live crab); set it from Reports' "lost by days held"
 const HOLD_DAYS = 3; // live crab weakens and dies if held longer, so restock only this many days
 const restockDays = i => i.batch_tracked ? HOLD_DAYS : TARGET_DAYS;
 // forecast days of cover per ingredient, from tomorrow (dishes still on the menu only)
-const coverNow = () => daysOfCover(data.ingredients, weekForecast(data.orders, menuItems(), data.ingredients, tomorrowDate(), dayKey), dailyUse(data.orders, menuItems()), LEAD_DAYS, restockDays);
+const coverNow = () => daysOfCover(data.ingredients, weekForecast(data.orders, menuItems(), data.ingredients, tomorrowDate(), dayKey), dailyUse(data.orders, menuItems()), i => i.lead_days ?? LEAD_DAYS, restockDays);
 const pct = n => `${Math.round(n * 100)}%`;
 // Capstone KPIs: crab spoilage and loss per crab sold (selected month), days of cover (now)
 function renderKpis(r) {
@@ -2950,7 +3016,7 @@ function renderKpis(r) {
     <div class="stats kpi-stats">
       ${crab ? stat(`${esc(crab.ingredient)} spoilage`, Number(crab.bought) ? pct(crab.dead / crab.bought) : '—', `${fmt(crab.dead)} of ${fmt(crab.bought)} lost`)
         + stat(`Loss per ${esc(crab.ingredient.toLowerCase())} sold`, Number(crab.sold) ? peso(crab.dead_value / crab.sold) : '—', `${fmt(crab.sold)} sold`) : ''}
-      ${stat('Reorder now', due.length, `under ${LEAD_DAYS + 1} days left`)}
+      ${stat('Reorder now', due.length, data.ingredients.some(i => i.lead_days != null) ? 'within their delivery time' : `under ${LEAD_DAYS + 1} days left`)}
       ${'collected' in r ? stat(`Break-even sales${q('breakeven')}`, !Number(r.expense_total) ? '—' : breakEven === null ? '—' : peso(breakEven),
         !Number(r.expense_total) ? 'add expenses below' : breakEven === null ? 'no sales yet' : `${pct(Math.min(collected / breakEven, 9.99))} reached`,
         // D88: a thin bar up to the share reached
@@ -3010,7 +3076,7 @@ function renderReport(r, exps) {
     + Object.entries(r.expenses).map(([k, v]) => row(EXPENSE_NAMES[k] || k, `−${peso(v)}`, 'sub-line', -v, -(p?.expenses?.[k] || 0))).join('')
     + row('Expenses', `−${peso(r.expense_total)}`, '', -r.expense_total, -p?.expense_total)
     + row('Net profit', `<span class="${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>`, 'net', net, p && netOf(p));
-  document.getElementById('expense-list').innerHTML = exps.map(x => `<li data-expense="${x.id}"><span class="line-name">${EXPENSE_NAMES[x.category]}${x.note ? ` · ${esc(x.note)}` : ''}<span class="line-sub" style="display:block">${new Date(x.spent_on + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></span>
+  document.getElementById('expense-list').innerHTML = exps.map(x => `<li data-expense="${x.id}"><span class="line-name">${EXPENSE_NAMES[x.category]}${x.note ? ` · ${esc(x.note)}` : ''}<span class="line-sub" style="display:block">${new Date(x.spent_on + 'T00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })}${x.from_drawer ? ' · from the drawer' : ''}</span></span>
     <span class="buy-qty">${peso(x.amount)}</span><button type="button" class="void" data-del-expense aria-label="Delete this expense">−</button></li>`).join('')
     || '<li><span class="line-name" style="color:var(--label2)">No expenses this month yet.</span></li>';
   // donut: the four costliest losses, the rest as Other
@@ -3099,10 +3165,11 @@ async function renderMonthExtras({ month, m0, bills, voids, closings, orders, bu
   else {
     const who = Object.fromEntries(await Promise.all([...new Set(voids.map(v => v.created_by))].map(async id => [id, await whoName(id)])));
     const names = Object.fromEntries(data.recipes.map(r => [r.id, r.name]));
-    document.getElementById('voids').innerHTML = dataTable(['When', 'Table', 'Dish', 'Amount', 'Who'],
+    const why = voids.some(v => v.reason); // F13
+    document.getElementById('voids').innerHTML = dataTable(['When', 'Table', 'Dish', ...(why ? ['Reason'] : []), 'Amount', 'Who'],
       voids.map(v => tr([`${shortDay(v.created_at)}, ${new Date(v.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, v.table_no,
-        `${v.qty}× ${esc(names[v.recipe_id] || v.recipe_id)}`, peso(v.qty * Number(v.price ?? 0)), esc(who[v.created_by])])),
-      tr(['Total', '', '', peso(voids.reduce((s, v) => s + v.qty * Number(v.price ?? 0), 0)), '']));
+        `${v.qty}× ${esc(names[v.recipe_id] || v.recipe_id)}`, ...(why ? [esc(v.reason || '—')] : []), peso(v.qty * Number(v.price ?? 0)), esc(who[v.created_by])])),
+      tr(['Total', '', '', ...(why ? [''] : []), peso(voids.reduce((s, v) => s + v.qty * Number(v.price ?? 0), 0)), '']));
   }
 }
 // F88: the number of staff is typed once per device; staff logins can be shared, so the accounts don't tell
@@ -3134,8 +3201,9 @@ expenseForm.addEventListener('submit', async e => {
   const f = expenseForm, amount = Number(f.amount.value);
   if (!f.date.value || !(amount > 0)) return showToast('Enter a date and an amount', true);
   try {
-    await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: f.date.value, category: f.category.value, amount, note: f.note.value.trim() || null }), headers: { ...headers, Prefer: 'return=minimal' } });
-    f.amount.value = ''; f.note.value = '';
+    await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: f.date.value, category: f.category.value, amount, note: f.note.value.trim() || null, ...(f.from_drawer.checked && { from_drawer: true }) }), headers: { ...headers, Prefer: 'return=minimal' } });
+    if (f.from_drawer.checked) load(); // Close the day expects less cash
+    f.amount.value = ''; f.note.value = ''; f.from_drawer.checked = false;
     showToast(`${EXPENSE_NAMES[f.category.value]} ${peso(amount)} added`);
     if (f.date.value.slice(0, 7) !== monthEl.value) monthEl.value = f.date.value.slice(0, 7);
     loadReport();
@@ -3149,13 +3217,13 @@ document.getElementById('expense-list').addEventListener('click', async e => {
     await api(`expenses?id=eq.${x.id}`, { method: 'DELETE', headers: { ...headers, Prefer: 'return=minimal' } });
     // undo adds it back as a new row with the same details
     showToast('Expense deleted', false, async () => {
-      try { await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: x.spent_on, category: x.category, amount: x.amount, note: x.note }), headers: { ...headers, Prefer: 'return=minimal' } }); }
+      try { await api('expenses', { method: 'POST', body: JSON.stringify({ spent_on: x.spent_on, category: x.category, amount: x.amount, note: x.note, ...(x.from_drawer && { from_drawer: true }) }), headers: { ...headers, Prefer: 'return=minimal' } }); }
       catch { showToast('Could not bring it back', true); }
-      loadReport();
+      loadReport(); if (x.from_drawer) load();
     });
   }
   catch { showToast('Could not delete that', true); }
-  loadReport();
+  loadReport(); if (x.from_drawer) load(); // F47: Close the day expects more cash again
 });
 
 // F80: the month's bills, purchases and expenses as three CSV files for the accountant
@@ -3181,7 +3249,7 @@ document.getElementById('report-download').addEventListener('click', async e => 
         ...m.bills.map(b => [b.id, localStamp(b.closed_at), b.table_no, b.guests, b.seniors, n2(b.gross), n2(b.vat_removed), n2(b.discount), n2(b.service_charge), n2(b.total), paid(b, 'cash'), paid(b, 'gcash'), paid(b, 'card')])])],
       [`purchases-${ym}.csv`, csv([['Date', 'Ingredient', 'Amount', 'Unit', 'Total paid'],
         ...buys.map(p => [localStamp(p.created_at), ing(p.ingredient_id)?.name || p.ingredient_id, fmt(p.qty), ing(p.ingredient_id)?.unit || '', n2(p.total_cost)])])],
-      [`expenses-${ym}.csv`, csv([['Date', 'Category', 'Amount', 'Note'], ...[...lastExps].reverse().map(x => [x.spent_on, EXPENSE_NAMES[x.category] || x.category, n2(x.amount), x.note || ''])])],
+      [`expenses-${ym}.csv`, csv([['Date', 'Category', 'Amount', 'Note', 'From the drawer'], ...[...lastExps].reverse().map(x => [x.spent_on, EXPENSE_NAMES[x.category] || x.category, n2(x.amount), x.note || '', x.from_drawer ? 'Yes' : ''])])],
     ];
     // one at a time: some browsers drop downloads started in the same instant
     for (const [k, [name, text]] of files.entries()) setTimeout(() => saveFile(name, text), k * 400);

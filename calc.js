@@ -149,6 +149,7 @@ function weekForecast(orders, items, ingredients, start, dayKey) {
 // Days of cover: walk forward from week[0] taking each day's forecast use until stock runs out (the week repeats;
 // a weekday with no history yet uses the flat daily average `fallback`). Reorder when it drops below lead time
 // + 1 safety day: reorderAt (the forecast low-stock level) is the use over those days. Capped at `max` days.
+// `leadDays` can be a function of the ingredient (each one's own delivery time).
 // buy = forecast use over the next `target` days − stock;
 // `target` can be a function of the ingredient (e.g. fewer days for live crab, which dies if held too long).
 // Lowest cover first.
@@ -166,8 +167,9 @@ function daysOfCover(ingredients, week, fallback, leadDays, target = 7, max = 60
     let upcoming = 0, reorderAt = 0;
     const days = typeof target === 'function' ? target(i) : target;
     for (let d = 0; d < days; d++) upcoming += useOn(d);
-    for (let d = 0; d < leadDays + 1; d++) reorderAt += useOn(d);
-    return { ...i, perDay: weekly / 7, cover, reorderAt, reorder: cover < leadDays + 1,
+    const lead = typeof leadDays === 'function' ? leadDays(i) : leadDays;
+    for (let d = 0; d < lead + 1; d++) reorderAt += useOn(d);
+    return { ...i, perDay: weekly / 7, cover, reorderAt, reorder: cover < lead + 1,
       buy: roundBuy(i, upcoming - Math.max(Number(i.stock), 0)) };
   }).filter(Boolean).sort((a, b) => a.cover - b.cover);
 }

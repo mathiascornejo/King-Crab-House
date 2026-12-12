@@ -109,6 +109,9 @@ assert.deepStrictEqual(dc.map(i => [i.id, i.cover, i.reorder]), [['rice', 2, tru
 const wk = [2, 9, 9, 2, 2, 2, 2].map(n => ({ days: 2, need: { crab: n } }));
 assert.strictEqual(daysOfCover([{ id: 'crab', stock: 20 }], wk, { crab: 5 }, 2)[0].cover, 3);
 assert.strictEqual(daysOfCover([{ id: 'crab', stock: 15 }], wk, { crab: 5 }, 2)[0].reorder, true);
+// F63: a per-ingredient delivery time; 15 crab is 2.x days, so a 1-day delivery doesn't need ordering yet
+assert.strictEqual(daysOfCover([{ id: 'crab', stock: 15, lead_days: 1 }], wk, { crab: 5 }, i => i.lead_days ?? 2)[0].reorder, false);
+assert.strictEqual(daysOfCover([{ id: 'crab', stock: 15, lead_days: null }], wk, { crab: 5 }, i => i.lead_days ?? 2)[0].reorder, true);
 assert.ok(Math.abs(daysOfCover([{ id: 'crab', stock: 15 }], wk, {}, 2)[0].cover - (2 + 4 / 9)) < 1e-9);
 assert.strictEqual(daysOfCover([{ id: 'crab', stock: 1e6 }], wk, {}, 2)[0].cover, 60); // capped
 // buy: next 7 days' forecast (2+9+9+2+2+2+2 = 28) − stock 15 = 13; reorder level = next 3 days (2+9+9 = 20)
