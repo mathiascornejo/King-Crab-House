@@ -18,7 +18,7 @@
     --font:"Inter Tight", system-ui, -apple-system, sans-serif;
     --bg:#FFF1E8; --card:#FFF1E8; --fill:rgba(58,20,0,.07); --label:#3A1400; --label2:#7A4A30;
     --sep:rgba(58,20,0,.18); --bar:#FFF1E8; --on-accent:#FFFFFF;
-    --green:#2E6B2F; --orange:#C98500; --red:#B83C00; --blue:#3A1400; --blue-fill:#B83C00; --green-text:#2E6B2F; --red-text:#A33400;
+    --green:#2E6B2F; --orange:#C98500; --orange-text:#8A5A00; /* D1: amber text, 5.4:1 on the peach */ --red:#B83C00; --blue:#3A1400; --blue-fill:#B83C00; --green-text:#2E6B2F; --red-text:#A33400;
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; } /* .login/.segmented set display, which would otherwise override hidden */
@@ -46,7 +46,7 @@
   .tile { container-type:inline-size; }
   .count { margin-top:auto; font:700 clamp(26px, 20cqw, 40px)/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
   .count small { font:500 15px/1 -apple-system, system-ui, sans-serif; color:var(--label2); margin-left:4px; letter-spacing:0; }
-  .ok .count { color:var(--green); } .low .count { color:var(--orange); } .out .count { color:var(--red); }
+  .ok .count { color:var(--green); } .low .count { color:var(--orange-text); } .out .count { color:var(--red); }
   .list { background:var(--card); border-radius:10px; margin:0; padding:0; list-style:none; overflow:hidden; }
   .list li { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; position:relative; }
   .list li + li::before { content:""; position:absolute; top:0; left:16px; right:0; border-top:.5px solid var(--sep); }
@@ -62,8 +62,8 @@
   .unit { color:var(--label2); width:34px; font-size:15px; }
 
   /* meal detail sheet: bottom sheet on phones, centered card on wider screens */
-  .sheet { border:0; padding:0; background:var(--bg); color:var(--label); width:min(520px, 100%); max-height:85vh; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
-  .sheet::backdrop { background:rgba(0,0,0,.4); }
+  .sheet { border:0; padding:0; background:var(--bg); color:var(--label); width:min(520px, 100%); max-height:85vh; border-radius:14px; box-shadow:0 20px 60px rgba(58,20,0,.3); }
+  .sheet::backdrop { background:rgba(58,20,0,.4); }
   .sheet[open] { animation:rise .25s ease-out; }
   @keyframes rise { from { transform:translateY(24px); opacity:0; } }
   .sheet-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 4px; position:sticky; top:0; background:var(--bg); }
@@ -186,7 +186,7 @@
   .bills-total strong { color:var(--label); font-size:20px; font-variant-numeric:tabular-nums; }
   .history .when { text-align:right; }
   .paid-tag { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--green); }
-  .open-tag { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--orange); }
+  .open-tag { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--orange-text); }
 
   /* daily profit */
   .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
@@ -242,7 +242,7 @@
   .part .change { flex-basis:100%; font-size:13px; color:var(--label2); }
   .check { display:flex; align-items:center; gap:10px; }
   .check input { width:22px; height:22px; accent-color:var(--blue-fill); }
-  .low-tag { color:var(--orange); font-weight:700; font-size:12px; text-transform:uppercase; margin-left:6px; }
+  .low-tag { color:var(--orange-text); font-weight:700; font-size:12px; text-transform:uppercase; margin-left:6px; }
   .shopping li { justify-content:space-between; gap:12px; }
   .shopping .buy-qty { font-weight:600; font-variant-numeric:tabular-nums; }
   .history-list { margin:0; padding:0; list-style:none; font-size:14px; }
@@ -257,13 +257,13 @@
 
   /* v3: sold out, batches, forecast, reports */
   .tile.soldout { opacity:.6; }
-  .demo-tag { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; vertical-align:middle; color:var(--orange); background:color-mix(in srgb, var(--orange) 14%, transparent); padding:4px 8px; border-radius:6px; }
+  .demo-tag { display:inline-block; white-space:nowrap; font-size:13px; font-weight:600; vertical-align:middle; color:var(--orange-text); background:color-mix(in srgb, var(--orange) 14%, transparent); padding:4px 8px; border-radius:6px; }
   .tile .soldout-tag, .soldout-tag { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--red-text); }
   .soldout-btn { width:100%; height:44px; margin-top:14px; font-size:17px; }
   .soldout-btn.on { background:var(--fill); color:var(--label); }
   .batch { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; }
   .batch .first { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--green-text); margin-left:6px; }
-  .batch .old { color:var(--orange); font-weight:600; }
+  .batch .old { color:var(--orange-text); font-weight:600; }
   .batch .dead-form { flex-basis:100%; display:flex; gap:8px; align-items:center; }
   .batch .dead-form input { width:90px; }
   .report-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; }
@@ -296,7 +296,7 @@
 
   /* --- Swiss Ledger layer: square corners, ink rules, one typeface --- */
   .btn, .finish, .step, .count, .count small, .stat-val, .change-due .amount, .sheet-head button, .floor-label, .tbl text, .inv-btn, .remove, .void, .chip { font-family:var(--font); }
-  .tile, .list, .stat, .detail, .breakdown, .form, .recipe, .bill, .floor, .heat, .sheet, .btn, .finish, .field, .step, .inv-btn, .chip, .toast, .segmented, .change-due, .void.confirm, .demo-tag, .badge { border-radius:0; }
+  .tile, .list, .stat, .detail, .breakdown, .form, .recipe, .bill, .floor, .heat, .sheet, .btn, .finish, .field, .step, .inv-btn, .chip, .toast, .segmented, .change-due, .void, .remove, .void.confirm, .demo-tag, .badge { border-radius:0; }
   .bar { background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:3px solid var(--label); }
   h1 { font-size:24px; font-weight:800; letter-spacing:-.02em; }
   h1 .dot { color:var(--red); }
@@ -699,6 +699,29 @@
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .history li[data-bill] { cursor:pointer; }
   .history .day-sum span + span::before { content:" · "; }
+  /* look and read, everywhere */
+  #status { border:0; background:none; padding:0; font:inherit; color:var(--label2); cursor:pointer; text-align:left; min-height:24px; } /* F93 */
+  #status.offline { color:var(--red-text); font-weight:700; } /* F92 */
+  main.loading > section { display:none; } main.loading::before { content:"Loading…"; display:block; margin-top:24px; color:var(--label2); } /* D7 */
+  .toast > .ic { width:18px; height:18px; margin-right:-6px; } /* D6 */
+  .sheet .peso + input { text-align:right; } /* D18 */
+  .sheet-foot { display:none; } /* D17 */
+  .pw-wrap { position:relative; display:block; } .pw-wrap .field { width:100%; padding-right:72px; } /* F96 */
+  .pw-show { position:absolute; right:0; top:0; height:48px; padding:0 14px; border:0; background:none; color:var(--blue); font:600 15px var(--font); cursor:pointer; }
+  @media (hover:hover) and (pointer:fine) {
+    .link-btn:hover, .signout:not(.icon-btn):hover, #open-palette:hover .btn-text, #status:hover, .pw-show:hover { text-decoration:underline; text-underline-offset:3px; } /* D11 */
+    #stock .inv-row[data-id]:hover, .history .list > li:hover, #stock-history li:not(.day-head, .older-row):hover { background:color-mix(in srgb, var(--label) 5%, var(--bg)); } /* D19 */
+  }
+  .bar { transition:transform .25s ease-out; }
+  @media (max-width:500px) {
+    h2 { margin-top:32px; } h2 > .ic { width:32px; height:32px; padding:7px; } /* D10 */
+    .bar.tuck { transform:translateY(var(--tuck)); } /* D14 */
+    #open-palette .btn-text { display:none; } #open-palette { min-width:44px; justify-content:center; } /* D15 */
+    .sheet-foot { display:block; position:sticky; bottom:0; background:var(--bg); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--sep); }
+    .sheet-foot .btn.wide { margin-top:0; }
+    .login { place-items:start center; padding-top:12vh; } /* D96 */
+    .segmented a[aria-current] .ic { color:var(--red); } /* D99 */
+  }
   /* Reports */
   #report-download { margin-top:0; } #repeat-expenses { margin-top:12px; }
   @media (max-width:500px) { #month-presets { width:100%; } #month-presets .chip { flex:1; } #report-month, #report-download { flex:1 1 100%; width:100%; } } /* D93 */
@@ -766,16 +789,17 @@
   <symbol id="i-calendar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3.5L22 20H2zM12 10v4.5M12 17.5v.01"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></symbol>
 </svg>
 <header class="bar">
   <div class="bar-inner">
     <div class="title-row"><h1>King Crab House<span class="dot">.</span></h1>
-      <div class="meta"><span id="status" role="status">Loading…</span><span class="who" id="who"></span><button type="button" class="signout icon-btn" id="open-palette" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search <kbd>⌘K</kbd></button><button type="button" class="signout" id="staff-link" hidden>Staff</button><button type="button" class="signout" id="signout" hidden>Sign out</button></div></div>
+      <div class="meta"><button type="button" id="status" aria-live="polite">Loading…</button><span class="who" id="who"></span><button type="button" class="signout icon-btn" id="open-palette" aria-label="Search" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="btn-text">Search</span> <kbd>⌘K</kbd></button><button type="button" class="signout" id="staff-link" hidden>Staff</button><button type="button" class="signout" id="signout" hidden>Sign out</button></div></div>
     <nav class="segmented" aria-label="Sections"><a href="#dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"/></svg>Dashboard</a><a href="#order"><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Order</a><a href="#billing"><svg class="ic" aria-hidden="true"><use href="#i-billing"/></svg>Billing</a><a href="#history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>History</a><a href="#inventory"><svg class="ic" aria-hidden="true"><use href="#i-inventory"/></svg>Inventory</a><a href="#portions"><svg class="ic" aria-hidden="true"><use href="#i-portions"/></svg>Portions</a><a href="#reports"><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg>Reports</a><span class="tab-ink" aria-hidden="true"></span></nav>
   </div>
 </header>
-<main>
+<main class="loading">
   <section id="dashboard">
     <div id="profit"></div>
     <div id="meals"></div>
@@ -1048,10 +1072,10 @@
 <div popover class="help" id="help-lowlevel"><strong>Reorder below</strong>About 3 days of use. When stock drops below it, the item shows as Low and goes on the shopping list.</div>
 <div class="login" id="login" hidden>
   <form id="login-form">
-    <h1>King Crab House</h1>
+    <h1>King Crab House<span class="dot">.</span></h1>
     <p>Sign in with your name</p>
     <input class="field" name="username" type="text" autocomplete="username" autocapitalize="words" spellcheck="false" required maxlength="60" placeholder="Your name" aria-label="Your name">
-    <input class="field" name="password" type="password" autocomplete="current-password" required placeholder="Password" aria-label="Password">
+    <span class="pw-wrap"><input class="field" name="password" type="password" autocomplete="current-password" required placeholder="Password" aria-label="Password"><button type="button" class="pw-show" id="pw-show" aria-label="Show password">Show</button></span>
     <p class="error" id="login-error" role="alert"></p>
     <button class="btn" type="submit">Sign in</button>
   </form>
@@ -1084,6 +1108,13 @@ const peso = n => `${n < 0 ? '−' : ''}₱${Math.abs(Number(n)).toLocaleString(
 // ingredient costs are stored per g / pc / mL; shown per kg / pc / L
 const PER = { g: ['kg', 1000], pcs: ['pc', 1], mL: ['L', 1000] };
 const per = unit => PER[unit] || [unit, 1];
+// D3: menu and unit prices drop ".00" when whole (₱650, ₱250/pc); bills and totals keep centavos via peso()
+const pricePeso = n => peso(n).replace(/\.00$/, '');
+// D4: 1,000 g or more reads as kg, 1,000 mL or more as L; edit boxes and their previews stay in g and mL
+const amt = (n, unit, wrap = false) => {
+  const big = { g: 'kg', mL: 'L' }[unit], k = big && Math.abs(Number(n)) >= 1000, v = fmt(k ? n / 1000 : n), u = k ? big : unit;
+  return wrap ? `${v} <span class="u">${u}</span>` : `${v} ${u}`;
+};
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 // "?" next to a term opens its plain-language explanation (popovers at the end of <body>)
@@ -1268,6 +1299,7 @@ for (const d of document.querySelectorAll('dialog.sheet:not(.palette)')) {
 }
 const status = document.getElementById('status');
 let data, lastReport = null;
+status.addEventListener('click', () => { status.textContent = 'Updating…'; load(); }); // F93
 
 let loadedAt = 0;
 async function load() {
@@ -1301,13 +1333,19 @@ async function load() {
       for (const s of saved) if (s.staff !== null) guesses[s.ingredient_id] = Number(s.staff);
     }
     data = { recipes, items, ingredients, orders, takings, guesses };
+    document.querySelector('main').classList.remove('loading'); // D7
     renderStock(); renderMeals(); renderOrder(); renderHistory(); renderRecipes(); renderBills(); renderProfit(); drawFloor();
     tabCount('#billing', openBills(orders, recipes).length);
     tabCount('#inventory', coverNow().filter(i => i.reorder && i.buy > 0).length);
     if (role === 'owner') { loadStockHistory(); saveModelForecast(); renderReportData(); }
-    status.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    status.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    status.classList.remove('offline'); status.hidden = role !== 'owner';
     if (staggerNext) { staggerNext = false; stagger(); }
-  } catch (e) { status.hidden = false; status.textContent = 'No connection. Check the Wi-Fi, then reload the page.'; console.error(e); }
+  } catch (e) {
+    // F92: say so in red and try again every 10 s
+    status.hidden = false; status.classList.add('offline'); status.textContent = "No connection. Orders won't send."; console.error(e);
+    clearTimeout(load.retry); load.retry = setTimeout(load, 10000);
+  }
 }
 
 // F17: open tables on the Billing tab, items to reorder on the Inventory tab
@@ -1315,7 +1353,9 @@ function tabCount(hash, n) {
   const a = document.querySelector(`.segmented a[href="${hash}"]`);
   let c = a.querySelector('.tab-count');
   if (!c) { c = document.createElement('span'); c.className = 'tab-count'; a.append(c); }
+  const was = c.textContent;
   c.textContent = n || ''; c.hidden = !n;
+  if (String(was).length !== c.textContent.length && shownTab) moveInk(false); // the tab got wider or narrower: move the underline with it
   a.setAttribute('aria-label', `${a.textContent.replace(/\d+$/, '').trim()}${n ? `, ${n}` : ''}`);
 }
 // items deleted in Portions stay in data.recipes so past orders and bills still show their names
@@ -1416,7 +1456,7 @@ function oldCrabsHtml() {
   for (const d of t.deaths || []) if (d.purchase_id) dead[d.purchase_id] = (dead[d.purchase_id] || 0) - Number(d.change);
   return data.ingredients.filter(i => i.batch_tracked).map(i => {
     const n = batchesOnHand(i.stock, (t.buys || []).filter(p => p.ingredient_id === i.id), dead).batches.filter(b => ageDays(b.created_at) >= 2).reduce((s, b) => s + b.left, 0);
-    return n ? `<p class="closed-note loss"><strong>${fmt(n)} ${i.unit}</strong> of ${esc(i.name.toLowerCase())} ${n === 1 ? 'is' : 'are'} 2 or more days old. Use or sell ${n === 1 ? 'it' : 'them'} first.</p>` : '';
+    return n ? `<p class="closed-note loss"><strong>${amt(n, i.unit)}</strong> of ${esc(i.name.toLowerCase())} ${n === 1 ? 'is' : 'are'} 2 or more days old. Use or sell ${n === 1 ? 'it' : 'them'} first.</p>` : '';
   }).join('');
 }
 // F42: "See more" stays open across the 60-second refresh
@@ -1460,15 +1500,15 @@ function lowStockHtml() {
   const days = c => c >= 60 ? '60+ days' : `${c < 10 ? c.toFixed(1) : Math.round(c)} day${c === 1 ? '' : 's'}`;
   const total = low.reduce((s, i) => s + i.buy * i.cost, 0); // F35: at the average price paid
   return `<h2>${icon('inventory')}Running low · shopping list</h2><ul class="list shopping">${low.map(i => `<li><button type="button" class="shop-row" data-buy="${esc(i.id)}" data-qty="${i.buy}" aria-label="Add stock: ${esc(i.name)}, buy ${fmt(i.buy)} ${i.unit}">
-    <span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">${fmt(i.stock)} ${i.unit} · <span class="${i.cover < 1 ? 'loss' : ''}">~${days(i.cover)} left</span></span></span></span>
-    <span class="buy-qty loss">Buy ${fmt(i.buy)} ${i.unit}${i.cost ? `<span class="line-sub" style="display:block">~${peso(i.buy * i.cost)}</span>` : ''}</span></button></li>`).join('')}
+    <span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">${amt(i.stock, i.unit)} · <span class="${i.cover < 1 ? 'loss' : ''}">~${days(i.cover)} left</span></span></span></span>
+    <span class="buy-qty loss">Buy ${amt(i.buy, i.unit)}${i.cost ? `<span class="line-sub" style="display:block">~${peso(i.buy * i.cost)}</span>` : ''}</span></button></li>`).join('')}
     <li class="shop-total"><span>About ${peso(total)} at the average price paid</span><button type="button" class="link-btn" id="share-shopping">Share</button></li></ul>`;
 }
 // F33: the shopping list as plain text
 function shoppingText() {
   const low = coverNow().filter(i => i.reorder && i.buy > 0);
   return `Shopping list · ${new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}\n`
-    + low.map(i => `- ${i.name}: ${fmt(i.buy)} ${i.unit}${i.cost ? ` (~${peso(i.buy * i.cost)})` : ''}`).join('\n')
+    + low.map(i => `- ${i.name}: ${amt(i.buy, i.unit)}${i.cost ? ` (~${peso(i.buy * i.cost)})` : ''}`).join('\n')
     + `\nAbout ${peso(low.reduce((s, i) => s + i.buy * i.cost, 0))} in all`;
 }
 document.getElementById('profit-more').addEventListener('click', e => {
@@ -1510,8 +1550,8 @@ function forecastHtml() {
   const prepHtml = prep.length ? `<h2>${icon('platters')}Prep for tomorrow</h2><ul class="list shopping">${prep.map(d => `<li><span>${esc(d.r.name)}</span><span class="buy-qty">~${Math.round(d.qty)} ${Math.round(d.qty) === 1 ? 'portion' : 'portions'}</span></li>`).join('')}
     <li class="shop-total"><span>Expected sales</span><span>~${peso(prep.reduce((s, d) => s + d.qty * each(d), 0))}</span></li></ul>` : '';
   return `${guessHtml(day)}<h2>${icon('calendar')}Tomorrow (${day}) · forecast${q('forecast')}</h2>
-    ${rows.length ? `<ul class="list shopping">${rows.map(i => `<li><span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">Have ${fmt(i.stock)} ${i.unit}</span></span></span>
-      <span class="buy-qty">Expect ~${fmt(i.need)} ${i.unit}</span></li>`).join('')}</ul>` : ''}${prepHtml}`;
+    ${rows.length ? `<ul class="list shopping">${rows.map(i => `<li><span class="shop-name">${icon(ingIcon(i))}<span>${esc(i.name)}<span class="line-sub" style="display:block">Have ${amt(i.stock, i.unit)}</span></span></span>
+      <span class="buy-qty">Expect ~${amt(i.need, i.unit)}</span></li>`).join('')}</ul>` : ''}${prepHtml}`;
 }
 async function saveModelForecast() {
   const f = forecastBuy(data.orders, menuItems(), data.ingredients, tomorrowDate(), 4, dayKey);
@@ -1647,8 +1687,8 @@ function openMeal(r) {
       <tbody>${r.lines.map(l => `
         <tr class="${l.portions === r.servings ? 'limiting' : ''}">
           <td>${esc(l.name)}${l.portions === r.servings ? '<span class="badge">Limits</span>' : ''}</td>
-          <td>${fmt(l.qty)} <span class="u">${l.unit}</span></td>
-          <td>${fmt(l.stock)} <span class="u">${l.unit}</span></td>
+          <td>${amt(l.qty, l.unit, true)}</td>
+          <td>${amt(l.stock, l.unit, true)}</td>
           <td class="makes"><span class="mbar" style="--w:${Math.round(Math.min(l.portions, most) / most * 100)}" aria-hidden="true"></span>${l.portions}</td>
         </tr>`).join('')}
       </tbody></table></div>
@@ -1686,6 +1726,19 @@ function moveInk(slide) {
   const nav = a.parentElement;
   if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft + a.offsetWidth / 2 - nav.clientWidth / 2, behavior: slide && !reduceMotion() ? 'smooth' : 'auto' });
 }
+// D14: on phones the title row slides away while scrolling down and comes back on the way up; the tabs stay
+{
+  const bar = document.querySelector('.bar'), nav = bar.querySelector('.segmented');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) < 6) return;
+    const down = y > lastY && y > nav.offsetTop;
+    lastY = y;
+    if (down) bar.style.setProperty('--tuck', `${-nav.offsetTop}px`);
+    bar.classList.toggle('tuck', down);
+  }, { passive: true });
+}
 // tab widths change once the font loads and when the window resizes
 document.fonts.ready.then(() => moveInk(false));
 addEventListener('resize', () => moveInk(false));
@@ -1699,6 +1752,7 @@ function showTab() {
   };
   apply();
   moveInk(shownTab !== null && shownTab !== tab);
+  if (shownTab !== null && shownTab !== tab) scrollTo(0, 0); // F94
   if (tab === 'reports' && shownTab !== 'reports') calFill = true;
   shownTab = tab;
   if (tab === 'reports' && role === 'owner') loadReport();
@@ -1734,8 +1788,8 @@ function renderStock() {
     const [perLabel, f] = per(i.unit), c = cover[i.id];
     return `<li class="inv-row${used.has(i.id) ? '' : ' unused'}" data-id="${i.id}" data-swipe-label="Add stock">${gauge(i, c)}
       <span class="inv-name">${icon(ingIcon(i))}<span>${esc(i.name)}${lastBought[i.id] ? `<span class="line-sub">bought ${ago(lastBought[i.id])}</span>` : ''}</span></span>
-      <span class="inv-meta"><span class="stock${c?.reorder ? ' low' : ''}" data-k="stock:${i.id}">${fmt(i.stock)} ${i.unit}${c?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
-        <span class="cost">${peso(Number(i.cost || 0) * f)}/${perLabel}${i.estimated ? '<span class="est-tag">estimate</span>' : ''}</span></span>
+      <span class="inv-meta"><span class="stock${c?.reorder ? ' low' : ''}" data-k="stock:${i.id}">${amt(i.stock, i.unit)}${c?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
+        <span class="cost">${pricePeso(Number(i.cost || 0) * f)}/${perLabel}${i.estimated ? '<span class="est-tag">estimate</span>' : ''}</span></span>
       <button type="button" class="inv-btn add" data-act="buy" aria-haspopup="dialog" aria-label="Add stock of ${esc(i.name)}">+</button>
       <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit count and price of ${esc(i.name)}">${PENCIL}</button></li>`;
   }).join('');
@@ -1754,7 +1808,7 @@ function openBuy(id) {
   const [perLabel, f] = per(invIng.unit);
   document.getElementById('buy-title').textContent = invIng.name;
   document.getElementById('buy-unit').textContent = invIng.unit;
-  document.getElementById('buy-now').innerHTML = `In stock: <strong>${fmt(invIng.stock)} ${invIng.unit}</strong> · Average paid: ${peso(invIng.cost * f)}/${perLabel}`;
+  document.getElementById('buy-now').innerHTML = `In stock: <strong>${amt(invIng.stock, invIng.unit)}</strong> · Average paid: ${pricePeso(invIng.cost * f)}/${perLabel}`;
   buyForm.reset(); lastBuy = null; document.getElementById('buy-same').hidden = true;
   document.getElementById('buy-mode-unit').textContent = `Per ${perLabel}`; setBuyMode(false); updateBuyPreview();
   buy.showModal();
@@ -1798,7 +1852,7 @@ document.getElementById('batch-list').addEventListener('click', async e => {
       invIng.stock = Number(r.stock);
       showToast(`Logged ${fmt(qty)} dead ${invIng.name.toLowerCase()} · ${peso(qty * invIng.cost)} lost`);
       afterInventoryChange(); loadBatches(invIng);
-      document.getElementById('buy-now').innerHTML = document.getElementById('buy-now').innerHTML.replace(/<strong>[^<]*<\/strong>/, `<strong>${fmt(invIng.stock)} ${invIng.unit}</strong>`);
+      document.getElementById('buy-now').innerHTML = document.getElementById('buy-now').innerHTML.replace(/<strong>[^<]*<\/strong>/, `<strong>${amt(invIng.stock, invIng.unit)}</strong>`);
     } catch { showToast('Could not log that', true); }
   }
 });
@@ -1809,8 +1863,8 @@ async function loadPurchaseHistory(ing) {
     const rows = await api(`purchases?select=qty,total_cost,created_at&ingredient_id=eq.${encodeURIComponent(ing.id)}&order=created_at.desc&limit=10`);
     if (invIng !== ing) return; // another ingredient was opened meanwhile
     lastBuy = rows[0] || null; document.getElementById('buy-same').hidden = !lastBuy;
-    el.innerHTML = rows.map(p => `<li><span>${new Date(p.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${fmt(p.qty)} ${ing.unit}</span>
-      <span>${peso(p.total_cost)} · <strong>${peso(p.total_cost / p.qty * f)}/${perLabel}</strong></span></li>`).join('') || '<li>No purchases recorded yet.</li>';
+    el.innerHTML = rows.map(p => `<li><span>${new Date(p.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${amt(p.qty, ing.unit)}</span>
+      <span>${peso(p.total_cost)} · <strong>${pricePeso(p.total_cost / p.qty * f)}/${perLabel}</strong></span></li>`).join('') || '<li>No purchases recorded yet.</li>';
   } catch { el.innerHTML = '<li>Could not load purchases.</li>'; }
 }
 // every stock purchase, newest first; Edit fixes a miscounted purchase
@@ -1851,7 +1905,7 @@ purchaseDlg.querySelector('.cancel').addEventListener('click', () => purchaseDlg
 purchaseDlg.addEventListener('click', e => { if (e.target === purchaseDlg) purchaseDlg.close(); });
 purchaseForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const qty = Number(purchaseForm.qty.value), total = Number(purchaseForm.cost.value), btn = purchaseForm.querySelector('[type="submit"]');
+  const qty = Number(purchaseForm.qty.value), total = Number(purchaseForm.cost.value), btn = submitButtons(purchaseForm);
   if (!(qty > 0) || !(total >= 0) || purchaseForm.cost.value === '') return showToast('Amount must be above 0 and total paid 0 or more', true);
   btn.disabled = true;
   try {
@@ -1894,7 +1948,7 @@ function renderStockHistory() {
     day = d;
     const [perLabel, f] = ing ? per(ing.unit) : [];
     return `${head}<li><span class="hist-name">${ing ? icon(ingIcon(ing)) : ''}${esc(name)}</span>
-      <span><span>${fmt(p.qty)} ${ing?.unit || ''} · <strong>${peso(p.total_cost)}</strong>${ing && Number(p.qty) > 0 ? ` · ${peso(p.total_cost / p.qty * f)}/${perLabel}` : ''}</span>
+      <span><span>${amt(p.qty, ing?.unit || '')} · <strong>${peso(p.total_cost)}</strong>${ing && Number(p.qty) > 0 ? ` · ${pricePeso(p.total_cost / p.qty * f)}/${perLabel}` : ''}</span>
         <button type="button" class="inv-btn edit" data-n="${n}" aria-haspopup="dialog" aria-label="Edit the ${esc(name)} purchase of ${d}">${PENCIL}</button></span></li>`;
   }).join('') + (older && !showOlder ? '<li class="older-row"><button type="button" class="link-btn" id="show-older">Show older</button></li>' : '')
     || '<li>No purchases recorded yet.</li>';
@@ -1926,11 +1980,11 @@ function updateBuyPreview() {
   if (!(qty > 0) || buyForm.cost.value === '') return void (el.innerHTML = '');
   const unit = total / qty * f, avg = invIng.cost * f, off = avg > 0 ? (unit - avg) / avg : 0;
   // F49: a price far from the average is usually a typo
-  el.innerHTML = (buyUnit ? `That's ${peso(total)} in total.` : `That's ${peso(unit)}/${perLabel}.`)
+  el.innerHTML = (buyUnit ? `That's ${peso(total)} in total.` : `That's ${pricePeso(unit)}/${perLabel}.`)
     + (Math.abs(off) > .25 ? ` <span class="loss">${Math.round(Math.abs(off) * 100)}% ${off > 0 ? 'above' : 'below'} the average paid. Check the amounts.</span>` : '')
     // D70: before → after, one line each
     + `<br>Stock ${fmt(invIng.stock)} → <strong>${fmt(Number(invIng.stock) + qty)} ${invIng.unit}</strong>`
-    + `<br>Average ${peso(avg)} → <strong>${peso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>`;
+    + `<br>Average ${peso(avg)} → <strong>${pricePeso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>`;
 }
 
 function openEdit(id) {
@@ -1951,7 +2005,7 @@ function updateEditPreview() {
   const [perLabel, f] = per(invIng.unit), count = Number(editForm.count.value), price = Number(editForm.price.value);
   const changes = [];
   if (editForm.count.value !== '' && count !== fmt(invIng.stock)) changes.push(`Count ${fmt(invIng.stock)} → <strong>${fmt(count)} ${invIng.unit}</strong>`);
-  if (editForm.price.value !== '' && price !== fmt(invIng.cost * f)) changes.push(`Price ${peso(invIng.cost * f)} → <strong>${peso(price)}/${perLabel}</strong>`);
+  if (editForm.price.value !== '' && price !== fmt(invIng.cost * f)) changes.push(`Price ${pricePeso(invIng.cost * f)} → <strong>${pricePeso(price)}/${perLabel}</strong>`);
   document.getElementById('edit-preview').innerHTML = changes.join('<br>') || 'No changes yet.';
 }
 
@@ -1990,7 +2044,7 @@ countDlg.querySelector('.cancel').addEventListener('click', () => countDlg.close
 countDlg.addEventListener('click', e => { if (e.target === countDlg) countDlg.close(); });
 countForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const ch = countChanges(), btn = countForm.querySelector('[type="submit"]');
+  const ch = countChanges(), btn = submitButtons(countForm);
   if (ch.some(c => !(c.v >= 0))) return showToast('Counts must be 0 or more', true);
   if (!ch.length) return countDlg.close();
   btn.disabled = true;
@@ -2010,7 +2064,7 @@ countForm.addEventListener('submit', async e => {
 
 buyForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const qty = Number(buyForm.qty.value), total = Math.round(buyTotal() * 100) / 100, btn = buyForm.querySelector('[type="submit"]');
+  const qty = Number(buyForm.qty.value), total = Math.round(buyTotal() * 100) / 100, btn = submitButtons(buyForm);
   if (!(qty > 0) || !(total >= 0) || buyForm.cost.value === '') return showToast('Enter the amount bought and what you paid', true);
   btn.disabled = true;
   try {
@@ -2025,7 +2079,7 @@ buyForm.addEventListener('submit', async e => {
 
 editForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = editForm.querySelector('[type="submit"]');
+  const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = submitButtons(editForm);
   if (editForm.count.value === '' || editForm.price.value === '' || !(count >= 0) || !(price >= 0)) return showToast('Count and price must be 0 or more', true);
   btn.disabled = true;
   try {
@@ -2096,7 +2150,8 @@ floor.addEventListener('click', e => {
   pickTable(Number(g.dataset.n));
   if (!phone()) return;
   const bill = document.getElementById('table-bill'), to = bill.hidden ? document.getElementById('menu') : bill;
-  scrollTo({ top: to.getBoundingClientRect().top + scrollY - document.querySelector('.bar').offsetHeight - 12, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  const bar = document.querySelector('.bar'); // scrolling down tucks the title row away (D14), leaving the tabs
+  scrollTo({ top: to.getBoundingClientRect().top + scrollY - (bar.offsetHeight - bar.querySelector('.segmented').offsetTop) - 12, behavior: reduceMotion() ? 'auto' : 'smooth' });
 });
 floor.addEventListener('keydown', e => {
   const g = e.target.closest('.tbl'); if (!g) return;
@@ -2121,11 +2176,18 @@ async function shareText(text) {
   try { await navigator.clipboard.writeText(text); showToast('Copied'); } catch { showToast('Could not copy', true); }
 }
 // undo: optional function; adds an Undo button and keeps the toast up 5 s
+// D17: on phones, pop-ups that save get a full-width button at the bottom, within thumb reach
+for (const f of document.querySelectorAll('dialog.sheet form')) {
+  const top = f.querySelector('.sheet-head [type="submit"]');
+  if (top && !f.querySelector('.sheet-body [type="submit"]')) f.insertAdjacentHTML('beforeend', `<div class="sheet-foot"><button type="submit" class="btn wide">${top.textContent}</button></div>`);
+}
+// a form's submit buttons (top, and bottom on phones) go off and on together
+const submitButtons = form => ({ set disabled(v) { for (const b of form.querySelectorAll('[type="submit"]')) b.disabled = v; } });
 function showToast(msg, err, undo) {
-  toast.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button" class="undo">${icon('undo')}Undo</button><i class="timer"></i>` : ''}`;
+  toast.innerHTML = `${icon(err ? 'alert' : 'check')}<span>${esc(msg)}</span>${undo ? `<button type="button" class="undo">${icon('undo')}Undo</button><i class="timer"></i>` : ''}`;
   toast.className = `toast show${err ? ' err' : ''}${undo ? ' has-undo' : ''}`;
   toast.onclick = undo ? e => { if (e.target.closest('.undo')) { toast.className = 'toast'; clearTimeout(showToast.t); undo(); } } : null;
-  clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.className = 'toast', undo ? 5000 : 3000);
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.className = 'toast', undo || err ? 5000 : 3000); // D98: errors need reading time
 }
 
 function renderOrder() {
@@ -2137,7 +2199,7 @@ function renderOrder() {
     const n = cart[r.id] || 0;
     const perKg = r.pricing === 'per_kg', soldOut = isSoldOut(r);
     const note = (notes[r.id] || '').trim();
-    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${peso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
+    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${pricePeso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
       <span class="editor">
         <button type="button" class="step" data-id="${r.id}" data-dir="-1" aria-label="Remove one ${esc(r.name)}" ${n ? '' : 'disabled'}>−</button>
         <span class="qty ${n ? '' : 'zero'}" data-k="qty:${r.id}" aria-label="${n} in order">${n}</span>
@@ -2372,7 +2434,7 @@ function renderBills() {
   const fixed = id => data.recipes.find(r => r.id === id)?.pricing !== 'per_kg';
   billsEl.innerHTML = bills.map(b => `<article class="bill" data-table="${b.table_no}" data-swipe-label="Take payment">
       <header><h3>Table ${b.table_no} <span class="mins-tag${mins(b) >= 60 ? ' late' : ''}">${hm(mins(b))}</span></h3><span class="since">${b.orders} ${b.orders === 1 ? 'order' : 'orders'} · since ${time(b.since)}</span></header>
-      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name"><strong>${l.qty}×</strong> ${esc(l.name)}${l.qty > 1 && fixed(l.recipe_id) ? `<span class="each">${peso(l.price)} each</span>` : ''}${l.notes ? `<span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
+      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name"><strong>${l.qty}×</strong> ${esc(l.name)}${l.qty > 1 && fixed(l.recipe_id) ? `<span class="each">${pricePeso(l.price)} each</span>` : ''}${l.notes ? `<span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
         <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}">${peso(l.qty * l.price)}</span>
         <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
       <footer><span>Total</span><strong data-k="bill:${b.table_no}">${peso(b.total)}</strong></footer>
@@ -2522,7 +2584,7 @@ payForm.addEventListener('submit', async e => {
   const sum = payments.reduce((s, p) => s + Number(p.amount), 0);
   if (Math.abs(sum - payTotals.total) >= 0.01) return showToast('Payments must add up to the total', true);
   if (payments.some(p => p.method === 'cash' && Number(p.received) < Number(p.amount))) return showToast('Cash received is less than the amount', true);
-  const btn = payForm.querySelector('[type="submit"]');
+  const btn = submitButtons(payForm);
   btn.disabled = true;
   try {
     const r = await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: svcRate(), payments }) });
@@ -2579,7 +2641,7 @@ const refreshAll = () => { renderMeals(); renderOrder(); renderRecipes(); };
 function recipeSub(r) {
   const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price), each = r.pricing !== 'per_kg' && cost > 0 && price > 0;
   // D77: each figure is a column, lined up across dishes on a computer
-  return `<span class="col">Cost <span class="cost-val">${peso(cost)}</span></span><span class="col">Price ${peso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}</span>`
+  return `<span class="col">Cost <span class="cost-val">${peso(cost)}</span></span><span class="col">Price ${pricePeso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}</span>`
     + (each ? `<span class="col">Markup <span class="${price >= cost ? 'gain' : 'loss'}">${Math.round((price - cost) / cost * 100)}%</span></span>`
       // F64: food cost as a share of the price; above 40% the dish is too cheap for what goes in it
       + `<span class="col">Food cost <span class="${cost / price > .4 ? 'loss' : ''}">${Math.round(cost / price * 100)}%</span></span>` : '');
@@ -2796,9 +2858,15 @@ sb.auth.onAuthStateChange((event, session) => {
   if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(event)) setTimeout(() => startSession(session));
 });
 
+// F96: Show reveals the typed password
+document.getElementById('pw-show').addEventListener('click', e => {
+  const pw = document.getElementById('login-form').password, show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  e.currentTarget.textContent = show ? 'Hide' : 'Show'; e.currentTarget.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
+});
 document.getElementById('login-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const f = e.target, btn = f.querySelector('button');
+  const f = e.target, btn = f.querySelector('[type="submit"]');
   loginError.textContent = ''; btn.disabled = true; btn.textContent = 'Signing in…';
   const email = emailFromName(f.username.value);
   if (!email) { btn.disabled = false; btn.textContent = 'Sign in'; loginError.textContent = 'Type your name.'; return; }
@@ -2911,7 +2979,7 @@ function calendarStrip(items) {
     const cells = Array.from({ length: CAL_DAYS }, (_, k) => { const f = Math.max(0, Math.min(1, i.cover - k)), we = day(k).getDay() % 6 ? '' : ' we';
       return f >= 1 ? `<i class="f${we}" style="--k:${k}"></i>` : f > 0 ? `<i class="p${we}" style="--part:${f.toFixed(2)};--k:${k}"></i>` : `<i class="${we.trim()}"></i>`; }).join('');
     return `<div class="cal-row${i.reorder ? ' low' : ''}" role="listitem" aria-label="${esc(i.name)}: about ${days(i.cover)}${i.cover < CAL_DAYS ? `, runs out around ${out}` : ''}${i.reorder ? ', reorder now' : ''}">
-      <span class="cal-name">${icon(ingIcon(i))}<span>${esc(i.name)}<small>${fmt(i.stock)} ${i.unit} · ~${fmt(i.perDay)}/day</small></span></span>
+      <span class="cal-name">${icon(ingIcon(i))}<span>${esc(i.name)}<small>${amt(i.stock, i.unit)} · ~${amt(i.perDay, i.unit)}/day</small></span></span>
       <span class="cal-days" aria-hidden="true">${cells}</span>
       <span class="cal-left">${days(i.cover)}${i.reorder ? '<small>reorder</small>' : i.cover < CAL_DAYS ? `<small>till ${outShort}</small>` : ''}</span></div>`;
   };
@@ -2954,7 +3022,7 @@ function renderReport(r, exps) {
       <ul class="key">${slices.map(s => `<li><i style="background:${s.color}"></i><span>${esc(s.label)}</span><strong>${Math.round(s.value / (lostTotal || 1) * 100)}%</strong></li>`).join('')}</ul></div>
     <div class="detail"><table>
       <thead><tr><th>Ingredient</th><th>Lost</th><th>Value</th></tr></thead>
-      <tbody>${r.losses.map(l => `<tr><td>${esc(l.ingredient)}${l.dead ? ' <span class="u">(dead)</span>' : ''}</td><td>${fmt(l.qty)} <span class="u">${l.unit}</span></td><td class="makes loss">${peso(l.value)}</td></tr>`).join('')}</tbody>
+      <tbody>${r.losses.map(l => `<tr><td>${esc(l.ingredient)}${l.dead ? ' <span class="u">(dead)</span>' : ''}</td><td>${amt(l.qty, l.unit, true)}</td><td class="makes loss">${peso(l.value)}</td></tr>`).join('')}</tbody>
     </table></div>` : '<p class="footnote" style="margin-top:0">No stock losses recorded this month.</p>';
   // F84: batch-tracked items (crab) lost, by days held before they died or were thrown out
   const AGES = [['0', 'Same day'], ['1', '1 day'], ['2', '2 days'], ['3', '3 days'], ['4', '4+ days'], ['unknown', 'Not recorded']];
@@ -3023,7 +3091,7 @@ async function renderMonthExtras({ month, m0, bills, voids, closings, orders, bu
       return { i, now, then, change: then > 0 ? (now - then) / then : 0, perLabel };
     }).filter(Boolean).sort((a, b) => b.change - a.change);
     document.getElementById('price-changes').innerHTML = !rows.length ? empty('Not enough purchases yet to compare.') : dataTable(['Ingredient', '30 days before', 'Last', 'Change'],
-      rows.map(x => tr([esc(x.i.name), `${peso(x.then)}/${x.perLabel}`, `${peso(x.now)}/${x.perLabel}`, `<span class="${x.change > 0.005 ? 'loss' : x.change < -0.005 ? 'gain' : ''}">${x.change > 0 ? '+' : ''}${pct(x.change)}</span>`])));
+      rows.map(x => tr([esc(x.i.name), `${pricePeso(x.then)}/${x.perLabel}`, `${pricePeso(x.now)}/${x.perLabel}`, `<span class="${x.change > 0.005 ? 'loss' : x.change < -0.005 ? 'gain' : ''}">${x.change > 0 ? '+' : ''}${pct(x.change)}</span>`])));
   }
   // F75: what was voided this month, and by whom
   if (!voids) document.getElementById('voids').innerHTML = fail;
@@ -3254,7 +3322,7 @@ function paletteItems() {
     b && !b.disabled ? b.click() : showToast(`${r.name} can't be added right now`, true);
   } });
   if (role === 'owner') {
-    for (const i of data.ingredients) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${fmt(i.stock)} ${i.unit} now`, run: () => { go('#inventory'); openBuy(i.id); } });
+    for (const i of data.ingredients) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${amt(i.stock, i.unit)} now`, run: () => { go('#inventory'); openBuy(i.id); } });
     items.push({ icon: 'cash', label: 'Close the day', hint: 'Count the cash drawer', run: () => { go('#dashboard'); openCloseDay(); } });
   }
   return items;

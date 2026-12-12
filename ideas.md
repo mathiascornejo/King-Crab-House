@@ -347,35 +347,35 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | F89 | 2 | 7 | 5 | 2 | 4.00 | Not built: average under 5 | Table time matters little with eight tables; open bills already show minutes. |
 | F90 | 3 | 10 | 4 | 3 | 5.00 | Built | Inventory rings already cover every ingredient; the first 8 are the urgent ones. |
 | F91 | 5 | 6 | 5 | 5 | 5.25 | Skipped: overlaps F75, which scored higher (6.25) | Per-person accountability; needs created_by joins and names from the staff function. Flag: overlaps F75. |
-| F92 | 5 | 9 | 6 | 5 | 6.25 | To build | load() already shows a no-connection line; red and faster retry are small upgrades. |
-| F93 | 4 | 10 | 5 | 4 | 5.75 | To build | Trivial, and handy right after another phone sends an order. |
-| F94 | 5 | 10 | 6 | 5 | 6.50 | To build | Sections are hidden, so the old scroll position carries over to the new tab; one scrollTo fixes it. |
+| F92 | 5 | 9 | 6 | 5 | 6.25 | Built | load() already shows a no-connection line; red and faster retry are small upgrades. |
+| F93 | 4 | 10 | 5 | 4 | 5.75 | Built | Trivial, and handy right after another phone sends an order. |
+| F94 | 5 | 10 | 6 | 5 | 6.50 | Built | Sections are hidden, so the old scroll position carries over to the new tab; one scrollTo fixes it. |
 | F95 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Staff rarely use search on phones; nice for the owner on a computer. |
-| F96 | 4 | 10 | 5 | 4 | 5.75 | To build | Common sign-in help on phones; tiny change. |
+| F96 | 4 | 10 | 5 | 4 | 5.75 | Built | Common sign-in help on phones; tiny change. |
 | F97 | 5 | 7 | 5 | 5 | 5.50 | Skipped: overlaps F80, which scored higher (6.00) | A one-file backup guards against losing the database; overlaps the CSV export. Flag: overlaps F80. |
 | F98 | 3 | 8 | 5 | 3 | 4.75 | Not built: average under 5 | Print CSS is easy, but the owner rarely needs paper reports. |
 | F99 | 3 | 9 | 5 | 3 | 5.00 | Built | Quick notes already cover the common cases; recent notes add a few chips. |
 | F100 | 4 | 9 | 5 | 4 | 5.50 | Built | Quick cash buttons already cut typing errors; a warning helps now and then. |
-| D1 | 5 | 10 | 7 | 7 | 7.25 | To build | Amber #C98500 on peach is about 2.8:1, too faint for Open and Low tags; one colour variable. |
-| D2 | 1 | 10 | 6 | 3 | 5.00 | To build | A warmer backdrop matches the palette; few will notice. |
-| D3 | 3 | 8 | 7 | 6 | 6.00 | To build | '.00' is noise on menu and unit prices; needs a second formatter at several call sites. |
-| D4 | 4 | 6 | 7 | 5 | 5.50 | To build | Easier to read, but many display spots change while edit boxes stay in grams, which can confuse. |
+| D1 | 5 | 10 | 7 | 7 | 7.25 | Built | Amber #C98500 on peach is about 2.8:1, too faint for Open and Low tags; one colour variable. |
+| D2 | 1 | 10 | 6 | 3 | 5.00 | Built | A warmer backdrop matches the palette; few will notice. |
+| D3 | 3 | 8 | 7 | 6 | 6.00 | Built | '.00' is noise on menu and unit prices; needs a second formatter at several call sites. |
+| D4 | 4 | 6 | 7 | 5 | 5.50 | Built | Easier to read, but many display spots change while edit boxes stay in grams, which can confuse. |
 | D5 | 2 | 8 | 6 | 3 | 4.75 | Not built: average under 5 | Correct and small; units are stored raw, so every display needs a helper. |
-| D6 | 2 | 9 | 6 | 4 | 5.25 | To build | Icons tell errors from success at a glance; needs a new alert icon. |
-| D7 | 3 | 9 | 6 | 4 | 5.50 | To build | The header already says Loading; the blank page is brief except on slow Wi-Fi. |
-| D8 | 2 | 10 | 7 | 5 | 6.00 | To build | Round void and remove buttons break the square-corner look; two selectors. |
-| D9 | 2 | 10 | 6 | 4 | 5.50 | To build | Seconds add noise; one options argument. |
-| D10 | 2 | 9 | 6 | 5 | 5.50 | To build | Big titles with 44px gaps take much of a phone screen; CSS only. |
-| D11 | 1 | 10 | 6 | 3 | 5.00 | To build | A small desktop cue; CSS only. |
+| D6 | 2 | 9 | 6 | 4 | 5.25 | Built | Icons tell errors from success at a glance; needs a new alert icon. |
+| D7 | 3 | 9 | 6 | 4 | 5.50 | Built | The header already says Loading; the blank page is brief except on slow Wi-Fi. |
+| D8 | 2 | 10 | 7 | 5 | 6.00 | Built | Round void and remove buttons break the square-corner look; two selectors. |
+| D9 | 2 | 10 | 6 | 4 | 5.50 | Built | Seconds add noise; one options argument. |
+| D10 | 2 | 9 | 6 | 5 | 5.50 | Built | Big titles with 44px gaps take much of a phone screen; CSS only. |
+| D11 | 1 | 10 | 6 | 3 | 5.00 | Built | A small desktop cue; CSS only. |
 | D12 | 1 | 10 | 6 | 2 | 4.75 | Not built: average under 5 | On-brand but rarely seen. |
 | D13 | 1 | 10 | 6 | 2 | 4.75 | Not built: average under 5 | Slight desktop polish; CSS only. |
-| D14 | 3 | 7 | 6 | 4 | 5.00 | To build | Frees space on phones, but a moving header can confuse staff mid-service. Flag: conflicts with D45. |
-| D15 | 2 | 9 | 6 | 4 | 5.25 | To build | Frees header room on phones; needs an aria-label. |
+| D14 | 3 | 7 | 6 | 4 | 5.00 | Built | Frees space on phones, but a moving header can confuse staff mid-service. Flag: conflicts with D45. |
+| D15 | 2 | 9 | 6 | 4 | 5.25 | Built | Frees header room on phones; needs an aria-label. |
 | D16 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | Pop-up titles are short dish and ingredient names; rarely matters. |
-| D17 | 6 | 8 | 6 | 6 | 6.50 | To build | Close bill sits top-right, hard to reach one-handed; Close the day already has a bottom button. |
-| D18 | 2 | 10 | 6 | 3 | 5.25 | To build | Matches the ledger rows; minor. |
-| D19 | 1 | 10 | 6 | 3 | 5.00 | To build | Helps follow rows on a computer; CSS only. |
-| D20 | 1 | 10 | 6 | 3 | 5.00 | To build | Consistent brand mark; one span. |
+| D17 | 6 | 8 | 6 | 6 | 6.50 | Built | Close bill sits top-right, hard to reach one-handed; Close the day already has a bottom button. |
+| D18 | 2 | 10 | 6 | 3 | 5.25 | Built | Matches the ledger rows; minor. |
+| D19 | 1 | 10 | 6 | 3 | 5.00 | Built | Helps follow rows on a computer; CSS only. |
+| D20 | 1 | 10 | 6 | 3 | 5.00 | Built | Consistent brand mark; one span. |
 | D21 | 2 | 7 | 6 | 3 | 4.50 | Not built: average under 5 | Only 8 results show, each with an icon and hint; headings add little. |
 | D22 | 3 | 10 | 6 | 4 | 5.75 | Built | The read-back already bolds quantities; bills and History would scan faster. |
 | D23 | 3 | 10 | 6 | 4 | 5.75 | Built | Low counts are already red, and a red rule clashes with the red hover rule. |
@@ -451,8 +451,8 @@ Passed: 162 · To build: 153 · Skipped as overlaps: 9 · Below 5: 38
 | D93 | 2 | 10 | 6 | 4 | 5.50 | Built | Tidier phone layout; CSS only. |
 | D94 | 1 | 10 | 6 | 2 | 4.75 | Not built: average under 5 | The note under the table already names the busiest hour. |
 | D95 | 1 | 10 | 6 | 3 | 5.00 | Built | Clearer wording; a one-word change. |
-| D96 | 3 | 9 | 6 | 4 | 5.50 | To build | Stops the keyboard covering Sign in on small phones. |
+| D96 | 3 | 9 | 6 | 4 | 5.50 | Built | Stops the keyboard covering Sign in on small phones. |
 | D97 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | The fields already wrap to full width on phones. |
-| D98 | 4 | 10 | 5 | 5 | 6.00 | To build | Errors like 'Could not close that bill' need reading time; one number. |
-| D99 | 1 | 10 | 6 | 3 | 5.00 | To build | The red underline already marks the current tab. |
+| D98 | 4 | 10 | 5 | 5 | 6.00 | Built | Errors like 'Could not close that bill' need reading time; one number. |
+| D99 | 1 | 10 | 6 | 3 | 5.00 | Built | The red underline already marks the current tab. |
 | D100 | 1 | 10 | 5 | 2 | 4.50 | Not built: average under 5 | The tap area is already 44px; only the mark looks bigger. |
