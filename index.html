@@ -1095,7 +1095,7 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js?v=3"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
+<script src="calc.js?v=5"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -2345,14 +2345,16 @@ async function whoName(id) {
 
 const menuEl = document.getElementById('menu');
 const stepBtn = (id, dir) => menuEl.querySelector(`.step[data-id="${id}"][data-dir="${dir}"]`);
+// every − offers Undo, which adds that one back (and its note and weight, if it was the last one)
 function bump(id, dir) {
   const n = (cart[id] || 0) + dir;
   if (n > 0) cart[id] = n;
-  else {
+  if (dir < 0) {
     const kept = { note: notes[id], weight: weights[id] }, name = data.recipes.find(r => r.id === id)?.name;
-    delete cart[id]; delete notes[id]; delete weights[id];
-    showToast(`Removed ${name} from the order`, false, () => {
-      cart[id] = 1; if (kept.note) notes[id] = kept.note; if (kept.weight) weights[id] = kept.weight;
+    if (n <= 0) { delete cart[id]; delete notes[id]; delete weights[id]; }
+    showToast(n > 0 ? `Removed 1 ${name} · ${n} left` : `Removed ${name} from the order`, false, () => {
+      cart[id] = (cart[id] || 0) + 1;
+      if (n <= 0) { if (kept.note) notes[id] = kept.note; if (kept.weight) weights[id] = kept.weight; }
       renderOrder();
     });
   }
@@ -2501,7 +2503,7 @@ function renderBills() {
         <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}">${peso(l.qty * l.price)}</span>
         <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
       <footer><span>Total</span><strong data-k="bill:${b.table_no}">${peso(b.total)}</strong></footer>
-      <p class="with-service">${peso(billTotals(b.total, 1, 0, SERVICE_RATE).total)} with service</p>
+      <p class="with-service">${peso(billTotals(b.total, 0, SERVICE_RATE).total)} with service</p>
       <div class="bill-actions"><button type="button" class="btn quiet add-items" data-table="${b.table_no}">Add items</button><button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button></div>
     </article>`).join('') || emptyHtml('All tables are settled', 'New orders show up here by table.', '<a class="btn" href="#order">Start an order</a>');
   const all = bills.reduce((s, b) => s + b.total, 0);
@@ -2555,13 +2557,12 @@ function openPay(tableNo) {
 function updatePay(resplit) {
   const guests = Math.max(1, Math.floor(Number(payForm.guests.value) || 1));
   const seniors = Math.min(guests, Math.max(0, Math.floor(Number(payForm.seniors.value) || 0)));
-  payTotals = billTotals(payBill.total, guests, seniors, svcRate());
+  payTotals = billTotals(payBill.total, seniorItems(payBill.lines, seniors), svcRate());
   for (const c of payForm.querySelectorAll('[data-guests]')) c.setAttribute('aria-pressed', Number(c.dataset.guests) === guests);
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
   document.getElementById('pay-breakdown').innerHTML =
-    row('Subtotal (VAT included)', peso(payTotals.gross))
-    + (payTotals.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(payTotals.vatRemoved)}`, 'sub-line') : '')
-    + (payTotals.discount ? row('20% Senior/PWD discount', `−${peso(payTotals.discount)}`, 'sub-line') : '')
+    row('Subtotal', peso(payTotals.gross))
+    + (payTotals.discount ? row(`20% Senior/PWD discount · ${seniors}`, `−${peso(payTotals.discount)}`, 'sub-line') : '')
     + (payTotals.serviceCharge ? row(`Service charge 10%${q('service')}`, peso(payTotals.serviceCharge)) : '')
     + row('Total', peso(payTotals.total), 'grand');
   if (resplit) {
@@ -2669,6 +2670,7 @@ payForm.addEventListener('submit', async e => {
 const receiptDlg = document.getElementById('receipt');
 receiptDlg.querySelector('.cancel').addEventListener('click', () => receiptDlg.close());
 // past: { who, at } when opened from History; the bill is long paid, so there's no change to hand over
+// t.vatRemoved is only set on bills from before the restaurant counted as VAT-exempt
 function showReceipt(bill, t, payments, seniors, guests, billId, past) {
   const NAMES = Object.fromEntries(METHODS);
   const change = payments.reduce((s, p) => s + (p.method === 'cash' ? Number(p.received) - Number(p.amount) : 0), 0);
@@ -2688,12 +2690,11 @@ function showReceipt(bill, t, payments, seniors, guests, billId, past) {
     <h2>Bill</h2>
     <div class="breakdown">
       ${bill.lines.map(l => row(`${l.qty}× ${esc(l.name)}`, peso(l.qty * l.price))).join('')}
-      ${row('Subtotal (VAT included)', peso(t.gross))}
+      ${row('Subtotal', peso(t.gross))}
       ${t.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(t.vatRemoved)}`) : ''}
-      ${t.discount ? row('20% Senior/PWD discount', `−${peso(t.discount)}`) : ''}
+      ${t.discount ? row(`20% Senior/PWD discount · ${seniors}`, `−${peso(t.discount)}`) : ''}
       ${t.serviceCharge ? row('Service charge 10%', peso(t.serviceCharge)) : ''}
       ${row('Total', peso(t.total), 'grand')}
-      ${row('12% VAT included', peso(vatIncluded(t.gross, guests, seniors)), 'sub-line')}
     </div>`;
   receiptDlg.showModal();
   receiptDlg.querySelector('.cancel').focus();
@@ -2835,10 +2836,19 @@ recipesEl.addEventListener('click', async e => {
   const btn = e.target.closest('.remove');
   if (!btn) return;
   const r = btn.closest('.recipe').dataset.id, i = btn.dataset.ing;
+  const line = data.items.find(it => it.recipe_id === r && it.ingredient_id === i);
+  const name = data.ingredients.find(x => x.id === i)?.name || 'Ingredient';
   try {
     await api(lineUrl(r, i), { method: 'DELETE', headers: { ...headers, Prefer: 'return=minimal' } });
-    data.items = data.items.filter(it => !(it.recipe_id === r && it.ingredient_id === i));
+    data.items = data.items.filter(it => it !== line);
     refreshAll();
+    // Undo puts the same ingredient and amount back
+    showToast(`${name} removed from ${data.recipes.find(x => x.id === r)?.name || 'the recipe'}`, false, async () => {
+      try {
+        await api('recipe_ingredients', { method: 'POST', body: JSON.stringify({ recipe_id: r, ingredient_id: i, qty: Number(line.qty) }), headers: { ...headers, Prefer: 'return=minimal' } });
+        data.items.push(line); refreshAll();
+      } catch { showToast(`Couldn't put ${name} back. Add it again.`, true); }
+    });
   } catch { showToast('Could not remove that ingredient', true); }
 });
 

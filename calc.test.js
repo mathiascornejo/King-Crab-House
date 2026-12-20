@@ -1,6 +1,6 @@
 // Run: node calc.test.js
 const assert = require('assert');
-const { computeServings, recipeCost, openBills, dailyTotals, billTotals, vatIncluded, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
+const { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
 
 const ingredients = [
   { id: 'crab', name: 'Crab', unit: 'pcs', stock: 7 },
@@ -45,14 +45,21 @@ const days = dailyTotals([
 assert.deepStrictEqual(days.map(d => [d.day, d.orders, d.sales, d.cost, d.profit]),
   [['2026-10-29', 2, 230, 90, 140], ['2026-10-28', 1, 100, 30, 70]]);
 
-// bill: ₱1,120 for 4 guests, 1 senior → share 280 → 250 VAT-exempt (30 VAT off) → 50 discount → 1,040
-assert.deepStrictEqual(billTotals(1120, 4, 1, 0), { gross: 1120, vatRemoved: 30, discount: 50, serviceCharge: 0, total: 1040 });
-assert.strictEqual(billTotals(1120, 4, 1, 0.1).total, 1144);           // + 10% of 1,040
-assert.deepStrictEqual(billTotals(650, 1, 0, 0), { gross: 650, vatRemoved: 0, discount: 0, serviceCharge: 0, total: 650 });
-assert.strictEqual(billTotals(1000, 3, 1, 0).total, 904.77);           // share 333.33: VAT 35.71, discount 59.52
-assert.strictEqual(vatIncluded(1120, 1, 0), 120);                      // 1,120 = 1,000 + 12% VAT
-assert.strictEqual(vatIncluded(1120, 4, 1), 90);                       // the senior's 280 share carries none
-assert.strictEqual(vatIncluded(650, 1, 0), 69.64);
+// Senior/PWD items: one dish and one drink each, priciest first; drinks come from the menu category
+const crabMenu = [{ id: 'crab', price: 800 }, { id: 'plat', price: 450 }, { id: 'coke', price: 60, category: 'drinks' }, { id: 'tea', price: 90, category: 'drinks' }];
+const [table] = openBills([{ table_no: 2, created_at: '2026-10-29T02:00:00Z', paid_at: null, order_items: [
+  { recipe_id: 'crab', qty: 1, price: 800 }, { recipe_id: 'plat', qty: 2, price: 450 }, { recipe_id: 'coke', qty: 3, price: 60 }, { recipe_id: 'tea', qty: 1, price: 90 }] }], crabMenu);
+assert.strictEqual(seniorItems(table.lines, 0), 0);
+assert.strictEqual(seniorItems(table.lines, 1), 800 + 90);              // crab + tea
+assert.strictEqual(seniorItems(table.lines, 2), 800 + 450 + 90 + 60);   // + a platter and a coke
+assert.strictEqual(seniorItems(table.lines, 9), table.total);           // more Senior/PWD than items: everything, once
+assert.strictEqual(seniorItems([{ price: 500, qty: 2, drink: false }], 1), 500); // a line of 2 counts as 2 dishes
+
+// bill: ₱1,120 with ₱280 of Senior/PWD items → 20% off them = 56 → 1,064 (no VAT: the restaurant is VAT-exempt)
+assert.deepStrictEqual(billTotals(1120, 280, 0), { gross: 1120, discount: 56, serviceCharge: 0, total: 1064 });
+assert.strictEqual(billTotals(1120, 280, 0.1).total, 1170.4);          // + 10% of 1,064
+assert.deepStrictEqual(billTotals(650, 0, 0), { gross: 650, discount: 0, serviceCharge: 0, total: 650 });
+assert.strictEqual(billTotals(1000, 333.33, 0).total, 933.33);         // discount 66.67 (rounded)
 
 // split adds up exactly
 assert.deepStrictEqual(splitEven(100, 3), [33.34, 33.33, 33.33]);

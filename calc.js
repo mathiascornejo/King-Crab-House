@@ -31,7 +31,7 @@ function openBills(orders, recipes) {
     if (o.created_at < bill.since) bill.since = o.created_at;
     for (const i of o.order_items) {
       const price = Number(i.price ?? menu[i.recipe_id]?.price ?? 0);
-      const line = bill.lines[`${i.recipe_id}@${price}`] ||= { recipe_id: i.recipe_id, name: menu[i.recipe_id]?.name || i.recipe_id, price, qty: 0 };
+      const line = bill.lines[`${i.recipe_id}@${price}`] ||= { recipe_id: i.recipe_id, name: menu[i.recipe_id]?.name || i.recipe_id, price, qty: 0, drink: menu[i.recipe_id]?.category === 'drinks' };
       line.qty += i.qty;
       if (i.note) (line.notes ||= []).push(i.note);
       bill.total += i.qty * price;
@@ -59,19 +59,20 @@ function dailyTotals(orders, recipes, items, ingredients, dayKey = d => new Date
 }
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 
-// Bill with Senior/PWD and service charge — same formula as close_table() in the database.
-// The Senior/PWD share (seniors/guests of the bill) is VAT-exempt (price / 1.12), then 20% off.
-function billTotals(gross, guests, seniors, serviceRate) {
-  const share = gross * seniors / guests;
-  const vatRemoved = round2(share - share / 1.12);
-  const discount = round2(share / 1.12 * 0.20);
-  const serviceCharge = round2((gross - vatRemoved - discount) * serviceRate);
-  return { gross, vatRemoved, discount, serviceCharge, total: round2(gross - vatRemoved - discount + serviceCharge) };
+// Senior/PWD: each one gets one dish and one drink off the bill, priciest first — same rule as close_table() in the database.
+// Returns the menu prices of those items. lines: open-bill lines { price, qty, drink }.
+function seniorItems(lines, seniors) {
+  const top = drink => lines.filter(l => l.drink === drink).flatMap(l => Array(l.qty).fill(l.price))
+    .sort((a, b) => b - a).slice(0, seniors).reduce((s, p) => s + p, 0);
+  return top(false) + top(true);
 }
 
-// The 12% VAT inside a bill's menu prices; the Senior/PWD share is VAT-exempt, so it carries none.
-function vatIncluded(gross, guests, seniors) {
-  return round2((gross - gross * seniors / guests) * 12 / 112);
+// Bill with Senior/PWD and service charge — same formula as close_table() in the database.
+// The restaurant is VAT-exempt, so the discount is simply 20% off the Senior/PWD items' menu prices (seniorItems).
+function billTotals(gross, seniorTotal, serviceRate) {
+  const discount = round2(seniorTotal * 0.20);
+  const serviceCharge = round2((gross - discount) * serviceRate);
+  return { gross, discount, serviceCharge, total: round2(gross - discount + serviceCharge) };
 }
 
 // Split an amount into n parts that add up exactly to the centavo (earlier parts get the extra centavos).
@@ -228,4 +229,4 @@ function salesByHour(orders, recipes) {
   }
   return grid;
 }
-if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, billTotals, vatIncluded, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };
+if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };
