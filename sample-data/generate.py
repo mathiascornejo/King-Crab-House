@@ -170,7 +170,7 @@ for d in DAYS:
                 rid = random.choices(DRINK + PLATTER, [0.2, 0.1, 0.1, 0.1, 0.27, 0.23])[0]
                 if can_make(rid, lines.get(rid, 0) + extra.get(rid, 0) + 1): extra[rid] += 1
             if extra: rounds.append(dict(extra))
-        bill_id = nid('bills'); gross = Decimal(0); order_time = t; last_order = t
+        bill_id = nid('bills'); gross = Decimal(0); order_time = t; last_order = t; first_item = len(items)
         for k, rnd in enumerate(rounds):
             if k: order_time = t + timedelta(minutes=random.randint(20, 45)); last_order = order_time
             oid = nid('orders')
@@ -199,8 +199,10 @@ for d in DAYS:
         if paid > NOW: paid = NOW - timedelta(minutes=random.randint(5, 20))
         for o in orders:
             if o[4] == bill_id: o[3] = paid
-        share = gross * seniors / guests
-        vat = r2(share - share / Decimal('1.12')); disc = r2(share / Decimal('1.12') * Decimal('0.20'))
+        # Senior/PWD: one dish and one drink each, priciest first (seniorItems in calc.js)
+        units = [(x[1] in DRINK, x[3]) for x in items[first_item:] for _ in range(x[2])]
+        ex = sum((sum(sorted((p for dr, p in units if dr == k), reverse=True)[:seniors], Decimal(0)) for k in (False, True)), Decimal(0))
+        vat = Decimal(0); disc = r2(ex * Decimal('0.20'))                 # VAT-exempt restaurant: 20% off, no VAT
         svc = r2((gross - vat - disc) * SERVICE); total = r2(gross - vat - disc + svc)
         bills.append((bill_id, table, guests, seniors, gross, vat, disc, svc, total, paid))
         methods = [random.choices(['cash', 'gcash', 'card'], [0.45, 0.35, 0.20])[0]]

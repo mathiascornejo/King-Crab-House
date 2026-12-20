@@ -577,8 +577,8 @@ create table if not exists bills (
   table_no       int not null,
   guests         int not null check (guests >= 1),
   seniors        int not null default 0 check (seniors >= 0),
-  gross          numeric not null,              -- menu prices, VAT-inclusive
-  vat_removed    numeric not null default 0,    -- VAT exemption on the Senior/PWD share
+  gross          numeric not null,              -- menu prices
+  vat_removed    numeric not null default 0,    -- VAT exemption on Senior/PWD items; 0 since the restaurant is VAT-exempt
   discount       numeric not null default 0,    -- 20% Senior/PWD discount
   service_charge numeric not null default 0,
   total          numeric not null,
@@ -673,11 +673,12 @@ exception when check_violation then
 end $$;
 
 -- close_table: works out the bill (same formula as billTotals in calc.js) and records the payments.
--- Senior/PWD: their share (seniors/guests of the bill) is VAT-exempt (price / 1.12) and then 20% off.
+-- Senior/PWD: each one gets one dish and one drink, priciest first (seniorItems in calc.js), 20% off.
+-- The restaurant is VAT-exempt, so there is no VAT to take off (vat_removed stays 0).
 drop function if exists close_table(int);
 create or replace function close_table(table_no int, guests int, seniors int, service_rate numeric, payments jsonb) returns jsonb
 language plpgsql security definer set search_path = demo as $$
-declare g numeric; share numeric; vat numeric; disc numeric; svc numeric; tot numeric; paid numeric; bid bigint;
+declare g numeric; ex numeric; disc numeric; svc numeric; tot numeric; paid numeric; bid bigint;
 begin
   if app_role() not in ('owner', 'staff') then
     raise exception 'Not signed in';
@@ -693,11 +694,16 @@ begin
   if g is null then
     raise exception 'No open bill for this table';
   end if;
-  share := g * seniors / guests;
-  vat   := round(share - share / 1.12, 2);
-  disc  := round(share / 1.12 * 0.20, 2);
-  svc   := round((g - vat - disc) * service_rate, 2);
-  tot   := round(g - vat - disc + svc, 2);
+  -- every unit on the bill, ranked by price within dishes and within drinks; the top `seniors` of each are discounted
+  select coalesce(sum(u.price), 0) into ex from (
+    select oi.price, row_number() over (partition by r.category = 'drinks' order by oi.price desc nulls last) n
+    from orders o join order_items oi on oi.order_id = o.id join recipes r on r.id = oi.recipe_id
+      cross join generate_series(1, oi.qty)
+    where o.table_no = close_table.table_no and o.paid_at is null) u
+  where u.n <= close_table.seniors;
+  disc  := round(ex * 0.20, 2);
+  svc   := round((g - disc) * service_rate, 2);
+  tot   := round(g - disc + svc, 2);
   if jsonb_typeof(payments) <> 'array' or jsonb_array_length(payments) not between 1 and 20 then
     raise exception 'Add at least one payment';
   end if;
@@ -715,15 +721,15 @@ begin
   if abs(paid - tot) > 0.05 then
     raise exception 'Payments add up to % but the bill is %', paid, tot;
   end if;
-  insert into bills (table_no, guests, seniors, gross, vat_removed, discount, service_charge, total)
-    values (close_table.table_no, guests, seniors, g, vat, disc, svc, tot) returning id into bid;
+  insert into bills (table_no, guests, seniors, gross, discount, service_charge, total)
+    values (close_table.table_no, guests, seniors, g, disc, svc, tot) returning id into bid;
   insert into payments (bill_id, method, amount, received, change)
     select bid, p->>'method', (p->>'amount')::numeric,
            case when p->>'method' = 'cash' then (p->>'received')::numeric else (p->>'amount')::numeric end,
            case when p->>'method' = 'cash' then (p->>'received')::numeric - (p->>'amount')::numeric else 0 end
     from jsonb_array_elements(payments) p;
   update orders o set paid_at = now(), bill_id = bid where o.table_no = close_table.table_no and o.paid_at is null;
-  return jsonb_build_object('bill_id', bid, 'gross', g, 'vat_removed', vat, 'discount', disc, 'service_charge', svc, 'total', tot);
+  return jsonb_build_object('bill_id', bid, 'gross', g, 'discount', disc, 'service_charge', svc, 'total', tot);
 end $$;
 revoke execute on function close_table(int, int, int, numeric, jsonb) from public, anon;
 grant execute on function close_table(int, int, int, numeric, jsonb) to authenticated;
