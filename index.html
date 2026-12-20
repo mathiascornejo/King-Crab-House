@@ -702,8 +702,6 @@
   /* v5 */
   .history .when .by { font-size:13px; color:var(--label2); } /* F74 */
   .bill .list li:has(.void-why) { flex-wrap:wrap; } .void-why { flex-basis:100%; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; padding-bottom:8px; } .void-why .void.confirm { height:36px; } /* F13: reasons on their own row */
-  .move-row { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; } /* F8 */
-  .move-row .field { height:44px; width:auto; } .move-row .btn { height:44px; padding:0 16px; }
   .form .tick { display:flex; align-items:center; gap:8px; min-height:48px; font-size:15px; cursor:pointer; } /* F47 */
   .form .tick input { width:20px; height:20px; accent-color:var(--label); margin:0; }
   /* look and read, everywhere */
@@ -737,6 +735,7 @@
   #pnl.cmp > div { display:grid; grid-column:1 / -1; grid-template-columns:1fr auto auto; grid-template-columns:subgrid; align-items:baseline; } /* F79: one set of columns for every row; older browsers keep their own */
   #pnl .delta, #pnl .cols { font-size:12px; font-weight:500; color:var(--label2); text-align:right; padding-left:12px; white-space:nowrap; }
   #pnl .pnl-cols .cols { text-transform:uppercase; }
+  #takings .pct { display:inline-block; min-width:4ch; text-align:right; } /* 5% and 100% take the same room, so the amounts line up */
   #pnl.cmp > div > span:last-child { min-width:7.5em; }
   @media (max-width:500px) { #pnl .delta, #pnl.cmp > div > span:last-child { padding-left:6px; } } /* shared columns need the room on a phone; keep this after the 12px rule above */
   .be-bar { display:block; height:4px; background:var(--fill); margin-top:8px; } .be-bar i { display:block; height:100%; background:var(--label); } /* D88 */
@@ -978,9 +977,6 @@
         <li><label for="edit-price">Average price</label><span class="editor"><span class="peso">₱</span>
           <input id="edit-price" name="price" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-per"></span></span></li>
-        <li id="edit-lead-row" hidden><label for="edit-lead">Delivery time</label><span class="editor">
-          <input id="edit-lead" name="lead" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="2">
-          <span class="unit">days</span></span></li>
         <li><span>Reorder below<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What does reorder below mean?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
       </ul>
       <p class="buy-preview" id="edit-preview" aria-live="polite"></p>
@@ -2017,8 +2013,6 @@ function openEdit(id) {
   editForm.count.value = fmt(invIng.stock);
   editForm.price.value = fmt(invIng.cost * f);
   editForm.waste.value = ''; document.getElementById('edit-waste-unit').textContent = invIng.unit;
-  document.getElementById('edit-lead-row').hidden = !('lead_days' in invIng); // F63, once the database has it
-  editForm.lead.value = invIng.lead_days ?? ''; editForm.lead.placeholder = LEAD_DAYS;
   const c = coverNow().find(x => x.id === invIng.id);
   document.getElementById('edit-level').textContent = c ? `~${fmt(Math.ceil(c.reorderAt * 100) / 100)} ${invIng.unit}` : 'Not used yet';
   updateEditPreview();
@@ -2104,13 +2098,10 @@ editForm.addEventListener('submit', async e => {
   e.preventDefault();
   const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = submitButtons(editForm);
   if (editForm.count.value === '' || editForm.price.value === '' || !(count >= 0) || !(price >= 0)) return showToast('Count and price must be 0 or more', true);
-  const lead = editForm.lead.value === '' ? null : Number(editForm.lead.value);
-  if (lead !== null && !(Number.isInteger(lead) && lead >= 0 && lead <= 30)) return showToast('Delivery time must be 0 to 30 days', true);
   btn.disabled = true;
   try {
     const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, new_stock: count === fmt(invIng.stock) ? Number(invIng.stock) : count, new_cost: price / per(invIng.unit)[1], new_min: null }) });
     Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
-    if ('lead_days' in invIng && lead !== invIng.lead_days) invIng.lead_days = await api('rpc/set_lead_days', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, days: lead }) });
     edit.close();
     showToast(`${invIng.name} updated`);
     afterInventoryChange();
@@ -2246,41 +2237,11 @@ function renderTableBill() {
   const el = document.getElementById('table-bill'), b = table && openBills(data.orders, data.recipes).find(x => x.table_no === table);
   el.hidden = !b;
   if (b) el.innerHTML = `Already on table ${table}'s bill: ${b.lines.map(l => `<strong>${l.qty}×</strong> ${esc(l.name)}`).join(', ')} · <strong>${peso(b.total)}</strong> so far`
-    + (roundOf(b).length ? `<button type="button" class="btn quiet" id="another-round">Another round</button>` : '')
-    + (hasV5() ? moveRow() : '');
-}
-// F8: move this table's open bill to another table; onto a table with an open bill, the two bills merge
-function moveRow() {
-  const busy = new Set(openBills(data.orders, data.recipes).map(x => x.table_no)), others = [1, 2, 3, 4, 5, 6, 7, 8].filter(n => n !== table);
-  const pick = others.find(n => !busy.has(n)) ?? others[0];
-  return `<span class="move-row"><label for="move-to">Move to</label><select class="field" id="move-to">${others.map(n => `<option value="${n}"${n === pick ? ' selected' : ''}>Table ${n}${busy.has(n) ? ' · merge bills' : ''}</option>`).join('')}</select>
-    <button type="button" class="btn quiet" id="move-go">Move</button></span>`;
+    + (roundOf(b).length ? `<button type="button" class="btn quiet" id="another-round">Another round</button>` : '');
 }
 // F3: one more of each drink already on the bill, skipping any sold out or out of stock
 const roundOf = b => b.lines.map(l => data.recipes.find(r => r.id === l.recipe_id)).filter(r => r?.category === 'drinks' && !r.archived_at && !isSoldOut(r));
-async function moveTable(from, to) {
-  await api('rpc/move_table', { method: 'POST', body: JSON.stringify({ from_no: from, to_no: to }) });
-  if (table === from) { table = to; saveDraft(); } // the order being built goes along
-  await load();
-}
-document.getElementById('table-bill').addEventListener('change', e => {
-  if (e.target.id === 'move-to') { const go = document.getElementById('move-go'); go.classList.remove('confirm'); go.textContent = 'Move'; }
-});
 document.getElementById('table-bill').addEventListener('click', async e => {
-  const go = e.target.closest('#move-go');
-  if (go) {
-    const from = table, to = Number(document.getElementById('move-to').value), merge = openBills(data.orders, data.recipes).some(x => x.table_no === to);
-    // merging can't be split again, so it takes a second tap
-    if (merge && !go.classList.contains('confirm')) { go.classList.add('confirm'); go.textContent = `Tap again to merge into table ${to}`; return; }
-    go.disabled = true;
-    try {
-      await moveTable(from, to);
-      showToast(merge ? `Table ${from} merged into table ${to}` : `Moved table ${from} to table ${to}`, false, merge ? null : async () => {
-        try { await moveTable(to, from); } catch { showToast('Could not move it back', true); }
-      });
-    } catch { go.disabled = false; showToast('Could not move that table', true); }
-    return;
-  }
   if (!e.target.closest('#another-round')) return;
   const b = openBills(data.orders, data.recipes).find(x => x.table_no === table), left = Object.fromEntries(meals.map(m => [m.id, m.servings]));
   const added = roundOf(b).filter(r => (left[r.id] || 0) > (cart[r.id] || 0));
@@ -3079,7 +3040,7 @@ function renderReport(r, exps) {
   document.getElementById('pnl-net').innerHTML = `<div class="stat hero"><span class="stat-label">Net profit</span><span class="stat-val ${net > 0 ? 'gain' : net < 0 ? 'loss' : ''}">${peso(net)}</span>${p ? `<span class="stat-sub">${ch(net, netOf(p)).replace(/<[^>]+>/g, '')} vs last month</span>` : ''}</div>`;
   const pnl = document.getElementById('pnl');
   pnl.classList.toggle('cmp', !!p);
-  pnl.innerHTML = (p ? row('', '<span class="cols">This month</span>', 'pnl-cols').replace('<span></span><span>', '<span class="cols">vs last month</span><span>') : '')
+  pnl.innerHTML = (p ? '<div class="pnl-cols"><span></span><span class="cols">vs last month</span><span><span class="cols">This month</span></span></div>' : '')
     + row(`Sales at menu prices · ${r.bills} ${r.bills === 1 ? 'bill' : 'bills'}`, peso(r.gross), '', r.gross, p?.gross)
     + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line', -r.discounts, -p?.discounts) : '')
     + row('Service charge', peso(r.service_charge), 'sub-line', r.service_charge, p?.service_charge)
@@ -3125,7 +3086,7 @@ async function renderMonthExtras({ month, m0, bills, voids, closings, orders, bu
     for (const b of bills) for (const p of b.payments) by[p.method] = (by[p.method] || 0) + Number(p.amount);
     const svc = bills.reduce((s, b) => s + Number(b.service_charge), 0), n = Number(localStorage.getItem('service-staff')) || '';
     document.getElementById('takings').innerHTML = `<div class="breakdown">
-      ${METHODS.map(([m, name]) => row(name, `<span class="u">${total ? pct((by[m] || 0) / total) : '—'}</span> ${peso(by[m] || 0)}`)).join('')}
+      ${METHODS.map(([m, name]) => row(name, `${peso(by[m] || 0)} | <span class="pct">${total ? pct((by[m] || 0) / total) : '—'}</span>`)).join('')}
       ${row(`Average bill · ${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}`, bills.length ? peso(total / bills.length) : '—')}
       ${row(`Average per guest · ${guests} ${guests === 1 ? 'guest' : 'guests'}`, guests ? peso(total / guests) : '—')}
       ${row('Service charge collected', peso(svc))}
