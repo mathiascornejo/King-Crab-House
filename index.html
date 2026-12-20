@@ -735,7 +735,7 @@
   #pnl.cmp > div { display:grid; grid-column:1 / -1; grid-template-columns:1fr auto auto; grid-template-columns:subgrid; align-items:baseline; } /* F79: one set of columns for every row; older browsers keep their own */
   #pnl .delta, #pnl .cols { font-size:12px; font-weight:500; color:var(--label2); text-align:right; padding-left:12px; white-space:nowrap; }
   #pnl .pnl-cols .cols { text-transform:uppercase; }
-  #takings .pct { display:inline-block; min-width:4ch; text-align:right; } /* 5% and 100% take the same room, so the amounts line up */
+  #takings .pct { display:inline-block; min-width:5ch; text-align:right; } /* room for "100%" (the % sign is wider than a digit), so every line matches */
   #pnl.cmp > div > span:last-child { min-width:7.5em; }
   @media (max-width:500px) { #pnl .delta, #pnl.cmp > div > span:last-child { padding-left:6px; } } /* shared columns need the room on a phone; keep this after the 12px rule above */
   .be-bar { display:block; height:4px; background:var(--fill); margin-top:8px; } .be-bar i { display:block; height:100%; background:var(--label); } /* D88 */
