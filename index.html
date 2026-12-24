@@ -622,6 +622,7 @@
   /* D53: a wider weight box with kg after it */
   .item-extra .weight { flex:0 1 200px; } .item-extra .unit { margin-left:8px; }
   /* crab dishes: pieces and total price side by side, labels above */
+  #edit-name { flex:0 1 240px; min-width:0; }
   .crab-order:not(:last-child) { padding-bottom:2px; } .crab-order label { flex:1 1 0; min-width:0; padding:0; font-size:13px; font-weight:400; color:var(--label2); } .crab-order .field { width:100%; margin-top:4px; }
   /* F3: Another round */
   .table-bill #another-round { display:block; margin-top:10px; height:44px; padding:0 16px; }
@@ -969,6 +970,9 @@
     <div class="sheet-body">
       <h2>Edit</h2>
       <ul class="list">
+        <li><label for="edit-name">Name</label><input class="field" id="edit-name" name="name" type="text" maxlength="80"></li>
+        <li><label for="edit-type">Quantity type</label><span class="editor">
+          <select class="field" id="edit-type" name="unit"><option value="g">g (grams)</option><option value="pcs">pcs (pieces)</option><option value="mL">mL (millilitres)</option></select></span></li>
         <li><span class="label-q"><label for="edit-count">Count</label><button type="button" class="q" popovertarget="help-count" aria-label="What happens when the count goes down?">?</button></span><span class="editor">
           <input id="edit-count" name="count" type="number" min="0" step="any" inputmode="decimal">
           <span class="unit" id="edit-unit"></span></span></li>
@@ -981,6 +985,8 @@
         <li><span>Reorder below<button type="button" class="q" popovertarget="help-lowlevel" aria-label="What does reorder below mean?">?</button></span><span class="buy-qty" id="edit-level" style="margin-left:auto"></span></li>
       </ul>
       <p class="buy-preview" id="edit-preview" aria-live="polite"></p>
+      <button type="button" class="link-btn danger" id="edit-delete">Delete ingredient</button>
+      <p class="buy-preview loss" id="edit-used" aria-live="polite"></p>
     </div>
   </form>
 </dialog>
@@ -1371,6 +1377,9 @@ function tabCount(hash, n) {
 }
 // items deleted in Portions stay in data.recipes so past orders and bills still show their names
 const onMenu = () => data.recipes.filter(r => !r.archived_at);
+// ingredients deleted in Inventory stay in data.ingredients so past purchases still show their names; one that a dish on the menu uses is always listed
+const dishesWith = id => onMenu().filter(r => data.items.some(it => it.recipe_id === r.id && it.ingredient_id === id));
+const onShelf = () => data.ingredients.filter(i => !i.archived_at || dishesWith(i.id).length);
 // recipe lines of dishes still on the menu, so forecasts ignore deleted dishes' past sales; crab as really sold
 const menuItems = () => { const on = new Set(onMenu().map(r => r.id)); return crabAsSold(data.orders, data.items.filter(it => on.has(it.recipe_id))); };
 // crab dishes are ordered with the crab pieces and a total price typed in, instead of the menu price
@@ -1468,7 +1477,7 @@ const closingDiff = c => { const d = Number(c.difference);
 function oldCrabsHtml() {
   const t = data.takings, dead = {};
   for (const d of t.deaths || []) if (d.purchase_id) dead[d.purchase_id] = (dead[d.purchase_id] || 0) - Number(d.change);
-  return data.ingredients.filter(i => i.batch_tracked).map(i => {
+  return onShelf().filter(i => i.batch_tracked).map(i => {
     const n = batchesOnHand(i.stock, (t.buys || []).filter(p => p.ingredient_id === i.id), dead).batches.filter(b => ageDays(b.created_at) >= 2).reduce((s, b) => s + b.left, 0);
     return n ? `<p class="closed-note loss"><strong>${amt(n, i.unit)}</strong> of ${esc(i.name.toLowerCase())} ${n === 1 ? 'is' : 'are'} 2 or more days old. Use or sell ${n === 1 ? 'it' : 'them'} first.</p>` : '';
   }).join('');
@@ -1535,7 +1544,7 @@ const tomorrowISO = () => tomorrowDate().toLocaleDateString('en-CA');
 // Save tomorrow's model forecast so Reports can measure its error; same numbers every load, so saving again is harmless.
 // The manager's own guess for tomorrow, compared later with the model in Reports (forecast vs guesswork).
 function guessHtml(day) {
-  const tracked = data.ingredients.filter(i => i.batch_tracked);
+  const tracked = onShelf().filter(i => i.batch_tracked);
   return tracked.length ? `<h2>${icon('calendar')}Tomorrow (${day}) · your estimate</h2><ul class="list">${tracked.map(i => `<li><label for="guess-${i.id}">${esc(i.name)} you expect to use</label>
     <span class="editor"><input id="guess-${i.id}" data-guess="${i.id}" type="number" min="0" step="any" inputmode="decimal" placeholder="—" value="${data.guesses?.[i.id] ?? ''}">
     <span class="unit">${i.unit}</span></span></li>`).join('')}</ul>` : '';
@@ -1795,9 +1804,9 @@ function renderStock() {
   const cover = Object.fromEntries(coverNow().map(c => [c.id, c]));
   const used = new Set(data.items.map(l => l.ingredient_id));
   // F52: what needs reordering comes first; the rest keep name order (sort is stable)
-  const rows = [...data.ingredients].sort((a, b) => !!cover[b.id]?.reorder - !!cover[a.id]?.reorder);
+  const shelf = onShelf(), rows = [...shelf].sort((a, b) => !!cover[b.id]?.reorder - !!cover[a.id]?.reorder);
   // F51: everything on hand at the average price paid
-  document.getElementById('stock-value').textContent = `${peso(data.ingredients.reduce((s, i) => s + Math.max(Number(i.stock), 0) * i.cost, 0))} on hand`;
+  document.getElementById('stock-value').textContent = `${peso(shelf.reduce((s, i) => s + Math.max(Number(i.stock), 0) * i.cost, 0))} on hand`;
   // D73: column headings, shown on a computer only
   document.getElementById('stock').innerHTML = `<li class="inv-row inv-head" aria-hidden="true"><span class="inv-meta"><span class="stock">Stock</span><span class="cost">Average price</span></span><span class="inv-btn add"></span><span class="inv-btn edit"></span></li>`
     + rows.map(i => {
@@ -1807,7 +1816,7 @@ function renderStock() {
       <span class="inv-meta"><span class="stock${c?.reorder ? ' low' : ''}" data-k="stock:${i.id}">${amt(i.stock, i.unit)}${c?.reorder ? '<span class="low-tag">Low</span>' : ''}</span>
         <span class="cost">${pricePeso(Number(i.cost || 0) * f)}/${perLabel}${i.estimated ? '<span class="est-tag">estimate</span>' : ''}</span></span>
       <button type="button" class="inv-btn add" data-act="buy" aria-haspopup="dialog" aria-label="Add stock of ${esc(i.name)}">+</button>
-      <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit count and price of ${esc(i.name)}">${PENCIL}</button></li>`;
+      <button type="button" class="inv-btn edit" data-act="edit" aria-haspopup="dialog" aria-label="Edit ${esc(i.name)}">${PENCIL}</button></li>`;
   }).join('');
 }
 
@@ -2003,24 +2012,32 @@ function updateBuyPreview() {
     + `<br>Average ${peso(avg)} → <strong>${pricePeso(blendedCost(invIng, qty, total) * f)}/${perLabel}</strong>`;
 }
 
+let editUnit = 'g'; // the unit the pop-up's price box is in
+// the average price per g / pc / mL; an untouched box keeps the exact saved price, not its rounded text
+const editCost = () => { const f = per(editUnit)[1], v = Number(editForm.price.value); return v === fmt(invIng.cost * f) ? Number(invIng.cost) : v / f; };
 function openEdit(id) {
   invIng = data.ingredients.find(i => i.id === id);
-  const [perLabel, f] = per(invIng.unit);
   document.getElementById('edit-title').textContent = invIng.name;
-  document.getElementById('edit-unit').textContent = invIng.unit;
-  document.getElementById('edit-per').textContent = `/${perLabel}`;
+  editForm.elements.name.value = invIng.name;
+  editForm.unit.value = editUnit = invIng.unit;
+  editForm.unit.disabled = id === 'crab'; // orders take crab off stock by the piece
+  document.getElementById('edit-used').textContent = '';
   editForm.count.value = fmt(invIng.stock);
-  editForm.price.value = fmt(invIng.cost * f);
-  editForm.waste.value = ''; document.getElementById('edit-waste-unit').textContent = invIng.unit;
+  editForm.price.value = fmt(invIng.cost * per(editUnit)[1]);
+  editForm.waste.value = '';
   const c = coverNow().find(x => x.id === invIng.id);
   document.getElementById('edit-level').textContent = c ? `~${fmt(Math.ceil(c.reorderAt * 100) / 100)} ${invIng.unit}` : 'Not used yet';
   updateEditPreview();
   edit.showModal(); editForm.count.focus(); editForm.count.select();
 }
 function updateEditPreview() {
-  const [perLabel, f] = per(invIng.unit), count = Number(editForm.count.value), price = Number(editForm.price.value);
+  const [perLabel, f] = per(editUnit), count = Number(editForm.count.value), price = Number(editForm.price.value), name = editForm.elements.name.value.trim();
+  document.getElementById('edit-unit').textContent = document.getElementById('edit-waste-unit').textContent = editUnit;
+  document.getElementById('edit-per').textContent = `/${perLabel}`;
   const changes = [];
-  if (editForm.count.value !== '' && count !== fmt(invIng.stock)) changes.push(`Count ${fmt(invIng.stock)} → <strong>${fmt(count)} ${invIng.unit}</strong>`);
+  if (name && name !== invIng.name) changes.push(`Name ${esc(invIng.name)} → <strong>${esc(name)}</strong>`);
+  if (editUnit !== invIng.unit) changes.push(`Quantity type ${invIng.unit} → <strong>${editUnit}</strong>. The numbers stay the same, so check the amounts in your dishes.`);
+  if (editForm.count.value !== '' && count !== fmt(invIng.stock)) changes.push(`Count ${fmt(invIng.stock)} → <strong>${fmt(count)} ${editUnit}</strong>`);
   if (editForm.price.value !== '' && price !== fmt(invIng.cost * f)) changes.push(`Price ${pricePeso(invIng.cost * f)} → <strong>${pricePeso(price)}/${perLabel}</strong>`);
   document.getElementById('edit-preview').innerHTML = changes.join('<br>') || 'No changes yet.';
 }
@@ -2038,6 +2055,8 @@ editForm.addEventListener('input', e => {
   // F55: the amount thrown out sets the new count; typing a count clears it
   if (e.target.name === 'waste') editForm.count.value = editForm.waste.value === '' ? fmt(invIng.stock) : fmt(Math.max(0, Number(invIng.stock) - Number(editForm.waste.value)));
   if (e.target.name === 'count') editForm.waste.value = '';
+  // same price per g / pc / mL, shown for the new unit (per kg, pc or L)
+  if (e.target.name === 'unit') { const cost = editCost(); editUnit = editForm.unit.value; if (editForm.price.value !== '') editForm.price.value = fmt(cost * per(editUnit)[1]); }
   updateEditPreview();
 });
 const afterInventoryChange = () => { renderStock(); renderMeals(); renderOrder(); renderRecipes(); renderProfit(); };
@@ -2050,7 +2069,7 @@ function updateCountPreview() {
   document.getElementById('count-preview').innerHTML = countChanges().map(c => `${esc(c.ing.name)} ${fmt(c.ing.stock)} → <strong>${fmt(c.v)} ${c.ing.unit}</strong>`).join('<br>') || 'No changes yet.';
 }
 document.getElementById('count-open').addEventListener('click', () => {
-  document.getElementById('count-list').innerHTML = data.ingredients.map(i => `<li><label for="c-${i.id}">${esc(i.name)}</label><span class="editor">
+  document.getElementById('count-list').innerHTML = onShelf().map(i => `<li><label for="c-${i.id}">${esc(i.name)}</label><span class="editor">
     <input id="c-${i.id}" type="number" min="0" step="any" inputmode="decimal" data-id="${i.id}" value="${fmt(i.stock)}"><span class="unit">${i.unit}</span></span></li>`).join('');
   updateCountPreview();
   countDlg.showModal();
@@ -2093,17 +2112,48 @@ buyForm.addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 
-editForm.addEventListener('submit', async e => {
-  e.preventDefault();
-  const count = Number(editForm.count.value), price = Number(editForm.price.value), btn = submitButtons(editForm);
-  if (editForm.count.value === '' || editForm.price.value === '' || !(count >= 0) || !(price >= 0)) return showToast('Count and price must be 0 or more', true);
+async function patchIngredient(ing, change) {
+  await api(`ingredients?id=eq.${encodeURIComponent(ing.id)}`, { method: 'PATCH', body: JSON.stringify(change), headers: { ...headers, Prefer: 'return=minimal' } });
+  Object.assign(ing, change); data.ingredients.sort((a, b) => a.name.localeCompare(b.name));
+}
+// delete an ingredient (Undo brings it back), once no dish on the menu uses it
+document.getElementById('edit-delete').addEventListener('click', async e => {
+  const btn = e.currentTarget, ing = invIng, dishes = dishesWith(ing.id);
+  if (dishes.length) {
+    const note = document.getElementById('edit-used');
+    note.textContent = `${ing.name} is still used in ${dishes.map(r => r.name).join(', ')}. Remove it from ${dishes.length === 1 ? 'that dish' : 'those dishes'} in Portions first.`;
+    return note.scrollIntoView({ block: 'center' }); // clear of the Save button
+  }
   btn.disabled = true;
   try {
-    const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, new_stock: count === fmt(invIng.stock) ? Number(invIng.stock) : count, new_cost: price / per(invIng.unit)[1], new_min: null }) });
-    Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
+    await patchIngredient(ing, { archived_at: new Date().toISOString() });
+    edit.close(); afterInventoryChange();
+    showToast(`${ing.name} deleted from inventory`, false, async () => {
+      try { await patchIngredient(ing, { archived_at: null }); afterInventoryChange(); }
+      catch { showToast('Could not bring it back', true); }
+    });
+  } catch { showToast('Could not delete that ingredient', true); }
+  finally { btn.disabled = false; }
+});
+
+editForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const count = Number(editForm.count.value), price = Number(editForm.price.value), name = editForm.elements.name.value.trim(), btn = submitButtons(editForm);
+  if (!name) return showToast('Enter a name', true);
+  if (onShelf().some(i => i !== invIng && i.name.toLowerCase() === name.toLowerCase())) return showToast(`${name} is already in inventory`, true);
+  if (editForm.count.value === '' || editForm.price.value === '' || !(count >= 0) || !(price >= 0)) return showToast('Count and price must be 0 or more', true);
+  const stock = count === fmt(invIng.stock) ? Number(invIng.stock) : count, cost = editCost(), renamed = name !== invIng.name || editUnit !== invIng.unit;
+  btn.disabled = true;
+  try {
+    if (renamed) await patchIngredient(invIng, { name, unit: editUnit });
+    // a new name or unit alone doesn't confirm an estimated price
+    if (!renamed || stock !== Number(invIng.stock) || cost !== Number(invIng.cost)) {
+      const r = await api('rpc/edit_inventory', { method: 'POST', body: JSON.stringify({ ingredient_id: invIng.id, new_stock: stock, new_cost: cost, new_min: null }) });
+      Object.assign(invIng, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
+    }
     edit.close();
     showToast(`${invIng.name} updated`);
-    afterInventoryChange();
+    afterInventoryChange(); if (renamed) loadStockHistory();
   } catch { showToast('Could not save that change', true); }
   finally { btn.disabled = false; }
 });
@@ -2697,7 +2747,7 @@ function renderRecipes() {
   const byId = Object.fromEntries(data.ingredients.map(i => [i.id, i]));
   const card = r => {
     const lines = data.items.filter(it => it.recipe_id === r.id);
-    const unused = data.ingredients.filter(i => !lines.some(l => l.ingredient_id === i.id));
+    const unused = onShelf().filter(i => !lines.some(l => l.ingredient_id === i.id));
     const cost = recipeCost(r.id, data.items, data.ingredients);
     return `<details class="recipe" data-id="${r.id}" data-k="recipe:${r.id}" data-anim="enter" ${openRecipes.has(r.id) ? 'open' : ''}>
       <summary>${esc(r.name)}${lines.length ? '' : '<span class="none-tag">No ingredients</span>'}<span class="sub">${recipeSub(r)}</span></summary>
@@ -2864,9 +2914,18 @@ document.getElementById('new-item').addEventListener('submit', async e => {
 document.getElementById('new-ingredient').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, name = f.elements.name.value.trim();
-  const ing = { id: slug(name), name, unit: f.unit.value };
   if (!name) return;
-  if (data.ingredients.some(i => i.id === ing.id || i.name.toLowerCase() === name.toLowerCase())) return showToast(`${name} is already in inventory`, true);
+  const same = i => i.name.toLowerCase() === name.toLowerCase(), old = data.ingredients.find(same), id = slug(name);
+  if (onShelf().some(same)) return showToast(`${name} is already in inventory`, true);
+  if (old) {
+    try {
+      await patchIngredient(old, { archived_at: null });
+      f.reset(); afterInventoryChange();
+      return showToast(`${old.name} is back in inventory, with its old count of ${amt(old.stock, old.unit)}`);
+    } catch { return showToast('Could not add that ingredient', true); }
+  }
+  // a renamed ingredient keeps its first id, so that id can be taken
+  const ing = { id: data.ingredients.some(i => i.id === id) ? `${id}_${Date.now()}` : id, name, unit: f.unit.value };
   try {
     await api('ingredients', { method: 'POST', body: JSON.stringify(ing), headers: { ...headers, Prefer: 'return=minimal' } });
     data.ingredients.push({ ...ing, stock: 0, cost: 0 }); data.ingredients.sort((a, b) => a.name.localeCompare(b.name));
@@ -3378,7 +3437,7 @@ function paletteItems() {
     b && !b.disabled ? b.click() : showToast(`${r.name} can't be added right now`, true);
   } });
   if (role === 'owner') {
-    for (const i of data.ingredients) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${amt(i.stock, i.unit)} now`, run: () => { go('#inventory'); openBuy(i.id); } });
+    for (const i of onShelf()) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${amt(i.stock, i.unit)} now`, run: () => { go('#inventory'); openBuy(i.id); } });
     items.push({ icon: 'cash', label: 'Close the day', hint: 'Count the cash drawer', run: () => { go('#dashboard'); openCloseDay(); } });
   }
   return items;
