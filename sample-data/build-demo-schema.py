@@ -23,7 +23,7 @@ set local search_path = demo;
 
 -- the current menu, recipes and costs instead of supabase.sql's starter menu
 delete from demo.recipe_ingredients; delete from demo.ingredient_costs; delete from demo.recipes; delete from demo.ingredients;
-insert into demo.ingredients (id, name, unit, stock, min_stock, batch_tracked) select id, name, unit, 0, 0, batch_tracked from public.ingredients;
+insert into demo.ingredients (id, name, unit, stock, min_stock, batch_tracked, archived_at) select id, name, unit, 0, 0, batch_tracked, archived_at from public.ingredients;
 insert into demo.recipes (id, name, category, price, pricing, archived_at) select id, name, category, price, pricing, archived_at from public.recipes;
 insert into demo.recipe_ingredients (recipe_id, ingredient_id, qty) select recipe_id, ingredient_id, qty from public.recipe_ingredients;
 insert into demo.ingredient_costs (ingredient_id, cost, estimated) select ingredient_id, cost, estimated from public.ingredient_costs;

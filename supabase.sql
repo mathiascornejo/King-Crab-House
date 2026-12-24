@@ -1260,3 +1260,27 @@ grant execute on function set_lead_days(text, int) to authenticated;
 -- orders from before this change stay blank.
 alter table orders add column if not exists created_by uuid;
 alter table orders alter column created_by set default auth.uid();
+
+-- Owner renames an ingredient or changes its unit (the numbers stay as they are), or deletes it in Inventory.
+-- Deleting hides it rather than removing the row, so past purchases, losses and reports keep it.
+alter table ingredients add column if not exists archived_at timestamptz;
+grant update (name, unit, archived_at) on ingredients to authenticated;
+drop policy if exists "owner edit ingredient" on ingredients;
+create policy "owner edit ingredient" on ingredients for update to authenticated
+  using (app_role() = 'owner')
+  with check (app_role() = 'owner' and length(trim(name)) between 1 and 80 and unit in ('pcs', 'g', 'mL'));
+create or replace function check_ingredient() returns trigger language plpgsql set search_path = public as $$
+declare dishes text;
+begin
+  if new.id = 'crab' and new.unit <> 'pcs' then  -- orders take crab off stock by the piece
+    raise exception 'Crab is counted in pieces';
+  end if;
+  select string_agg(r.name, ', ' order by r.name) into dishes from recipe_ingredients ri join recipes r on r.id = ri.recipe_id
+    where ri.ingredient_id = new.id and r.archived_at is null;
+  if new.archived_at is not null and dishes is not null then
+    raise exception 'is still used in: %', dishes;
+  end if;
+  return new;
+end $$;
+drop trigger if exists ingredients_check on ingredients;
+create trigger ingredients_check before update of unit, archived_at on ingredients for each row execute function check_ingredient();
