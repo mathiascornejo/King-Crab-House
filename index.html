@@ -2702,7 +2702,7 @@ function renderRecipes() {
     return `<details class="recipe" data-id="${r.id}" data-k="recipe:${r.id}" data-anim="enter" ${openRecipes.has(r.id) ? 'open' : ''}>
       <summary>${esc(r.name)}${lines.length ? '' : '<span class="none-tag">No ingredients</span>'}<span class="sub">${recipeSub(r)}</span></summary>
       <ul class="list">
-        ${usesCrab(r.id) ? '<li><span>Price</span><span class="unit" style="margin-left:auto">Typed in on each order</span></li>' : `<li><label for="p-${r.id}">Menu price</label>
+        ${usesCrab(r.id) ? '' : `<li><label for="p-${r.id}">Menu price</label>
           <span class="editor"><span class="peso">₱</span>
             <input id="p-${r.id}" class="price-input" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" value="${fmt(r.price)}">
             <select class="field pricing-input" aria-label="How ${esc(r.name)} is priced">
