@@ -1087,7 +1087,7 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js?v=6"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
+<script src="calc.js?v=7"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -1317,11 +1317,11 @@ async function load() {
     const [recipes, items, ingredients, orders] = await Promise.all([
       api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost,estimated)&order=name'),
       // last 30 days for History, plus any older bill that is still open
-      api(`orders?select=*,order_items(recipe_id,qty,price,pieces,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
+      api(`orders?select=*,order_items(recipe_id,line,qty,price,pieces,note),order_item_costs(recipe_id,line,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
     // costs come from owner-only tables; for staff these embeds are simply empty
     for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
-    for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id)?.unit_cost ?? null;
+    for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id && c.line === it.line)?.unit_cost ?? null;
     // owner-only: today's bills, payments and closing for the Dashboard takings panel
     let takings = { bills: [], payments: [], closing: null }, guesses = {};
     if (role === 'owner') {
@@ -2109,13 +2109,15 @@ editForm.addEventListener('submit', async e => {
 });
 
 // --- ordering ---
-const cart = {}, notes = {}, weights = {}, pieces = {}, totals = {}; // recipe_id -> qty / note text / total kg for per-kg items / crabs and total price for crab dishes
+const cart = {}, notes = {}, weights = {}, pieces = {}, totals = {}; // recipe_id -> qty / note text / total kg for per-kg items / a list with the crabs, and one with the price, of each crab dish
 let table = null;
 // F2: the order being built stays on this device until it is sent, so a reload or a dropped connection doesn't lose it
 const DRAFT = 'order-draft';
 { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
-  if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); Object.assign(pieces, d.pieces); Object.assign(totals, d.totals); table = d.table; } }
-const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights, pieces, totals }));
+  if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); Object.assign(pieces, d.crabPieces); Object.assign(totals, d.crabTotals); table = d.table; } }
+const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights, crabPieces: pieces, crabTotals: totals }));
+// what's typed for each crab dish of a kind in the order, one entry per dish
+const crabRows = id => Array.from({ length: cart[id] || 0 }, (_, i) => ({ pieces: pieces[id]?.[i] ?? '', total: totals[id]?.[i] ?? '' }));
 
 // Floor plan: kitchen along the top, entrance at the bottom, 8 tables in two rows.
 // Odd tables are round 2-seaters, even tables are square 4-seaters.
@@ -2209,7 +2211,7 @@ function showToast(msg, err, undo) {
 function renderOrder() {
   // how many more of each meal fit once the cart's ingredients are set aside
   const used = {};
-  for (const it of data.items) used[it.ingredient_id] = (used[it.ingredient_id] || 0) + (it.ingredient_id === 'crab' && Number(pieces[it.recipe_id]) || (cart[it.recipe_id] || 0) * Number(it.qty));
+  for (const it of data.items) used[it.ingredient_id] = (used[it.ingredient_id] || 0) + (it.ingredient_id === 'crab' ? crabRows(it.recipe_id).reduce((s, c) => s + (Number(c.pieces) || Number(it.qty)), 0) : (cart[it.recipe_id] || 0) * Number(it.qty));
   const left = computeServings(onMenu(), data.items, data.ingredients.map(i => ({ ...i, stock: Number(i.stock) - (used[i.id] || 0) })));
   const item = r => {
     const n = cart[r.id] || 0;
@@ -2223,10 +2225,10 @@ function renderOrder() {
         <button type="button" class="step note-btn${note ? ' has-note' : ''}" data-note-for="${r.id}" aria-haspopup="dialog" aria-label="${note ? 'Edit' : 'Add'} note for ${esc(r.name)}" ${n ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 4h14v12H9l-4 4V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </span>${n && perKg ? `<span class="item-extra" data-k="extra:${r.id}" data-anim="enter">
         <input class="field weight" data-weight="${r.id}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Total weight" aria-label="Total weight in kg for ${esc(r.name)}" value="${weights[r.id] ?? ''}"><span class="unit">kg</span>
-      </span>` : ''}${n && crab ? `<span class="item-extra crab-order" data-k="extra:${r.id}" data-anim="enter">
-        <label>Crab pieces<input class="field" data-pieces="${r.id}" type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="Crab pieces for ${esc(r.name)}" value="${pieces[r.id] ?? ''}"></label>
-        <label>Total price ₱<input class="field" data-total="${r.id}" type="number" min="0" max="999999" step="0.01" inputmode="decimal" aria-label="Total price in pesos for ${esc(r.name)}" value="${totals[r.id] ?? ''}"></label>
-      </span>` : ''}</li>`;
+      </span>` : ''}${crab ? crabRows(r.id).map((c, i) => `<span class="item-extra crab-order" data-k="extra:${r.id}:${i}" data-anim="enter">
+        <label>Crab Pieces (#)<input class="field" data-pieces="${r.id}" data-n="${i}" type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="Crab pieces for ${esc(r.name)} ${i + 1}" value="${esc(c.pieces)}"></label>
+        <label>Total Price (₱)<input class="field" data-total="${r.id}" data-n="${i}" type="number" min="0" max="999999" step="0.01" inputmode="decimal" aria-label="Total price in pesos for ${esc(r.name)} ${i + 1}" value="${esc(c.total)}"></label>
+      </span>`).join('') : ''}</li>`;
   };
   document.getElementById('menu').innerHTML = MENU_SECTIONS.map(([cat, title]) => {
     const rows = left.filter(r => r.category === cat);
@@ -2251,9 +2253,9 @@ document.getElementById('table-bill').addEventListener('click', async e => {
   renderOrder();
   showToast(added.length ? `Added ${added.map(r => r.name).join(', ')}` : 'Not enough stock for another round', !added.length);
 });
-// crab dishes cost the total typed in; per-kg items are priced by the weight entered; fixed items by count
+// crab dishes cost the totals typed in; per-kg items are priced by the weight entered; fixed items by count
 const byKg = r => r.pricing === 'per_kg' && !usesCrab(r.id);
-const lineTotal = r => usesCrab(r.id) ? (cart[r.id] ? Number(totals[r.id] || 0) : 0) : byKg(r) ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
+const lineTotal = r => usesCrab(r.id) ? crabRows(r.id).reduce((s, c) => s + Number(c.total), 0) : byKg(r) ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
 function renderCartSummary() {
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : '<span class="loss">Pick a table</span> · ')
@@ -2310,18 +2312,18 @@ async function whoName(id) {
 const menuEl = document.getElementById('menu');
 const stepBtn = (id, dir) => menuEl.querySelector(`.step[data-id="${id}"][data-dir="${dir}"]`);
 // every − offers Undo, which adds that one back (and its note and weight, if it was the last one)
-// changing the number of a crab dish clears its pieces and total price, so an old total can't be sent for a new count
+// each crab dish has its own pieces and total price; − takes off the last one's
 function bump(id, dir) {
-  const n = (cart[id] || 0) + dir, crab = { pieces: pieces[id], total: totals[id] };
-  delete pieces[id]; delete totals[id];
+  const n = (cart[id] || 0) + dir, crab = { pieces: pieces[id]?.[n], total: totals[id]?.[n] };
   if (n > 0) cart[id] = n;
   if (dir < 0) {
+    pieces[id]?.splice(n); totals[id]?.splice(n);
     const kept = { note: notes[id], weight: weights[id] }, name = data.recipes.find(r => r.id === id)?.name;
     if (n <= 0) { delete cart[id]; delete notes[id]; delete weights[id]; }
     showToast(n > 0 ? `Removed 1 ${name} · ${n} left` : `Removed ${name} from the order`, false, () => {
       cart[id] = (cart[id] || 0) + 1;
       if (n <= 0) { if (kept.note) notes[id] = kept.note; if (kept.weight) weights[id] = kept.weight; }
-      pieces[id] = crab.pieces; totals[id] = crab.total;
+      if (usesCrab(id)) { (pieces[id] ||= [])[cart[id] - 1] = crab.pieces; (totals[id] ||= [])[cart[id] - 1] = crab.total; }
       renderOrder();
     });
   }
@@ -2361,8 +2363,8 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) menuEl.addEvent
 document.getElementById('menu').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.weight) { weights[t.dataset.weight] = t.value; renderCartSummary(); }
-  if (t.dataset.pieces) { pieces[t.dataset.pieces] = t.value; renderCartSummary(); }
-  if (t.dataset.total) { totals[t.dataset.total] = t.value; renderCartSummary(); }
+  if (t.dataset.pieces) { (pieces[t.dataset.pieces] ||= [])[t.dataset.n] = t.value; renderCartSummary(); }
+  if (t.dataset.total) { (totals[t.dataset.total] ||= [])[t.dataset.n] = t.value; renderCartSummary(); }
 });
 
 // note pop-up for an item in the order
@@ -2422,16 +2424,16 @@ document.getElementById('finish').addEventListener('click', () => {
   if (!table) { showToast('Pick a table first', true); document.getElementById('floor').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const unweighed = data.recipes.find(r => byKg(r) && cart[r.id] && !(Number(weights[r.id]) > 0));
   if (unweighed) { showToast(`Enter the weight for ${unweighed.name}`, true); document.querySelector(`[data-weight="${unweighed.id}"]`)?.focus(); return; }
-  for (const r of data.recipes.filter(r => cart[r.id] && usesCrab(r.id))) {
-    const n = Number(pieces[r.id]), t = Number(totals[r.id]);
+  for (const r of data.recipes.filter(r => usesCrab(r.id))) for (const [i, c] of crabRows(r.id).entries()) {
+    const n = Number(c.pieces), t = Number(c.total);
     const bad = !(Number.isInteger(n) && n > 0 && n < 1000) ? ['pieces', 'number of crab pieces'] : !(t >= 0.01 && t < 1e6) ? ['total', 'total price'] : null;
-    if (bad) { showToast(`Enter the ${bad[1]} for ${r.name}`, true); document.querySelector(`[data-${bad[0]}="${r.id}"]`)?.focus(); return; }
+    if (bad) { showToast(`Enter the ${bad[1]} for ${r.name}${cart[r.id] > 1 ? ` (${i + 1} of ${cart[r.id]})` : ''}`, true); document.querySelector(`[data-${bad[0]}="${r.id}"][data-n="${i}"]`)?.focus(); return; }
   }
   const lines = data.recipes.filter(r => cart[r.id]);
   document.getElementById('readback-title').textContent = `Table ${table}`;
   document.getElementById('readback-body').innerHTML = `
     <p class="sentence">Send this to the kitchen for <strong>table ${table}</strong>?</p>
-    <div class="breakdown">${lines.map(r => `<div><span><strong>${cart[r.id]}×</strong> ${esc(r.name)}${byKg(r) ? ` · ${fmt(weights[r.id])} kg` : usesCrab(r.id) ? crabs(Number(pieces[r.id])) : ''}${notes[r.id]?.trim() ? `<span class="note" style="display:block">${esc(notes[r.id].trim())}</span>` : ''}</span><span>${peso(lineTotal(r))}</span></div>`).join('')}
+    <div class="breakdown">${lines.flatMap(r => usesCrab(r.id) ? crabRows(r.id).map(c => [r, 1, crabs(Number(c.pieces)), Number(c.total)]) : [[r, cart[r.id], byKg(r) ? ` · ${fmt(weights[r.id])} kg` : '', lineTotal(r)]]).map(([r, n, extra, sum]) => `<div><span><strong>${n}×</strong> ${esc(r.name)}${extra}${notes[r.id]?.trim() ? `<span class="note" style="display:block">${esc(notes[r.id].trim())}</span>` : ''}</span><span>${peso(sum)}</span></div>`).join('')}
       <div class="grand"><span>Total</span><span>${peso(lines.reduce((s, r) => s + lineTotal(r), 0))}</span></div></div>
     <button type="button" class="btn wide" id="send-order">Send to kitchen</button>
     <button type="button" class="btn wide quiet" id="edit-order">Change something</button>`;
@@ -2443,8 +2445,10 @@ readbackDlg.addEventListener('click', e => {
   else if (e.target.closest('#send-order')) placeOrder(e.target.closest('#send-order'));
 });
 async function placeOrder(btn) {
-  const items = Object.entries(cart).map(([recipe_id, qty]) => ({ recipe_id, qty, note: (notes[recipe_id] || '').trim(), weight: weights[recipe_id] || '',
-    ...(usesCrab(recipe_id) && { pieces: Number(pieces[recipe_id]), total: Number(totals[recipe_id]).toFixed(2) }) }));
+  const items = Object.entries(cart).flatMap(([recipe_id, qty]) => {
+    const it = { recipe_id, qty, note: (notes[recipe_id] || '').trim(), weight: weights[recipe_id] || '' };
+    return usesCrab(recipe_id) ? crabRows(recipe_id).map(c => ({ ...it, qty: 1, pieces: Number(c.pieces), total: Number(c.total).toFixed(2) })) : [it];
+  });
   const finish = document.getElementById('finish');
   btn.disabled = finish.disabled = true; btn.textContent = 'Sending…';
   try {
@@ -2498,8 +2502,8 @@ billsEl.addEventListener('click', async e => {
   }
   // the second tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
   const table_no = Number(v.dataset.table), recipe_id = v.dataset.recipe, price = Number(v.dataset.price), name = data.recipes.find(r => r.id === recipe_id)?.name || 'item';
-  // a crab dish goes back with its share of the crabs and its price; void_item takes the newest order at that price
-  const was = data.orders.filter(o => o.table_no === table_no && !o.paid_at).flatMap(o => o.order_items).find(i => i.recipe_id === recipe_id && Number(i.price) === price);
+  // a crab dish goes back with its share of the crabs and its price; void_item takes the newest order's last one at that price
+  const was = data.orders.filter(o => o.table_no === table_no && !o.paid_at).flatMap(o => [...o.order_items].sort((a, b) => b.line - a.line)).find(i => i.recipe_id === recipe_id && Number(i.price) === price);
   const usual = Number(data.items.find(it => it.recipe_id === recipe_id && it.ingredient_id === 'crab')?.qty);
   const crab = usual ? { pieces: Math.max(1, Math.round(was?.pieces ? was.pieces / was.qty : usual)), total: price.toFixed(2) } : {};
   v.disabled = true;
@@ -2958,7 +2962,7 @@ async function loadReport() {
       api(`bills?select=id,table_no,guests,seniors,gross,vat_removed,discount,service_charge,total,closed_at,payments(method,amount)&closed_at=gte.${from}&closed_at=lt.${to}&order=closed_at`).catch(none),
       api(`voids?select=*&created_at=gte.${from}&created_at=lt.${to}&order=created_at.desc`).catch(none),
       api(`day_closings?select=day,expected_cash,counted_cash,difference&day=gte.${month}&day=lt.${next}&order=day.desc`).catch(none),
-      api(`orders?select=order_items(recipe_id,qty,price),order_item_costs(recipe_id,unit_cost)&created_at=gte.${from}&created_at=lt.${to}&limit=10000`).catch(none),
+      api(`orders?select=order_items(recipe_id,line,qty,price),order_item_costs(recipe_id,line,unit_cost)&created_at=gte.${from}&created_at=lt.${to}&limit=10000`).catch(none),
       api(`purchases?select=ingredient_id,qty,total_cost,created_at&created_at=gte.${new Date(Date.now() - 90 * 864e5).toISOString()}&order=created_at.desc`).catch(none),
     ]);
     lastReport = r; prevReport = prev;
@@ -3115,7 +3119,7 @@ async function renderMonthExtras({ month, m0, bills, voids, closings, orders, bu
   // F81: each dish's portions, sales and gross profit (sales minus ingredient cost)
   if (!orders) document.getElementById('dishes').innerHTML = fail;
   else {
-    for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id)?.unit_cost ?? null;
+    for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id && c.line === it.line)?.unit_cost ?? null;
     const d = dishStats(orders, data.recipes, data.items, data.ingredients), sum = k => d.reduce((s, x) => s + x[k], 0);
     document.getElementById('dishes').innerHTML = !d.length ? empty('No dishes sold this month yet.') : dataTable(['Dish', 'Sold', 'Sales', 'Gross profit'],
       d.map(x => tr([esc(x.name), fmt(x.qty), peso(x.sales), `<span class="${x.profit < 0 ? 'loss' : ''}">${peso(x.profit)}</span>`])),

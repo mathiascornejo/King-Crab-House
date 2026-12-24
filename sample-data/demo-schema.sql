@@ -573,6 +573,11 @@ alter table order_items add column if not exists note text check (length(note) <
 -- crab dishes (recipes that use the ingredient 'crab'): crabs used by the whole line, typed in on the order.
 -- Empty on other dishes and on older orders, which used the recipe's amount.
 alter table order_items add column if not exists pieces int check (pieces >= 0);
+-- each crab dish on an order is its own line, with its own pieces and price; other dishes stay on line 1
+alter table order_items add column if not exists line int not null default 1;
+alter table order_items drop constraint if exists order_items_pkey, add primary key (order_id, recipe_id, line);
+alter table order_item_costs add column if not exists line int not null default 1;
+alter table order_item_costs drop constraint if exists order_item_costs_pkey, add primary key (order_id, recipe_id, line);
 -- how much of an ingredient an order line used
 create or replace function amount_used(ingredient_id text, per_dish numeric, qty int, pieces int) returns numeric language sql immutable as $$
   select case when ingredient_id = 'crab' and pieces is not null then pieces else per_dish * qty end
@@ -666,17 +671,17 @@ begin
     raise exception 'Enter the weight for market-price items';
   end if;
   insert into orders (table_no) values (place_order.table_no) returning id into new_id;
-  insert into order_items (order_id, recipe_id, qty, price, pieces, note)
-    select new_id, r.id, sum((x->>'qty')::int),
+  insert into order_items (order_id, recipe_id, line, qty, price, pieces, note)
+    select new_id, r.id, case when c.recipe_id is not null then e.n else 1 end, sum((x->>'qty')::int),
            case when c.recipe_id is not null then sum(nullif(x->>'total', '')::numeric) / sum((x->>'qty')::int)
                 when r.pricing = 'per_kg' then r.price * sum(nullif(x->>'weight', '')::numeric) / sum((x->>'qty')::int) else r.price end,
            case when c.recipe_id is not null then sum(nullif(x->>'pieces', '')::int) end,
            left(string_agg(nullif(trim(x->>'note'), ''), '; '), 120)
-    from jsonb_array_elements(items) x join recipes r on r.id = x->>'recipe_id'
+    from jsonb_array_elements(items) with ordinality e(x, n) join recipes r on r.id = x->>'recipe_id'
     left join recipe_ingredients c on c.recipe_id = r.id and c.ingredient_id = 'crab'
-    group by r.id, r.price, r.pricing, c.recipe_id;
-  insert into order_item_costs (order_id, recipe_id, unit_cost)
-    select new_id, oi.recipe_id,
+    group by r.id, r.price, r.pricing, c.recipe_id, case when c.recipe_id is not null then e.n else 1 end;
+  insert into order_item_costs (order_id, recipe_id, line, unit_cost)
+    select new_id, oi.recipe_id, oi.line,
            (select coalesce(sum(amount_used(ri.ingredient_id, ri.qty, oi.qty, oi.pieces) * c.cost), 0) / oi.qty from recipe_ingredients ri
             left join ingredient_costs c on c.ingredient_id = ri.ingredient_id where ri.recipe_id = oi.recipe_id)
     from order_items oi where oi.order_id = new_id;
@@ -770,19 +775,19 @@ begin
     raise exception 'Pick a reason';
   end if;
   -- half a centavo either way: a total split over several dishes has endless decimals
-  for r in select oi.order_id, oi.qty, oi.price, oi.pieces from orders o join order_items oi on oi.order_id = o.id
+  for r in select oi.order_id, oi.line, oi.qty, oi.price, oi.pieces from orders o join order_items oi on oi.order_id = o.id
            where o.table_no = void_item.table_no and o.paid_at is null and oi.recipe_id = void_item.recipe_id
              and (void_item.price is null or oi.price is null or abs(oi.price - void_item.price) < 0.005)
-           order by o.created_at desc loop
+           order by o.created_at desc, oi.line desc loop
     exit when left_to_void = 0;
     take := least(left_to_void, r.qty);
     -- shortcut: voiding part of a line gives back its even share of the crabs, rounded; ask for the count if that's ever off
     crabs := round(r.pieces::numeric * take / r.qty);
     if take = r.qty then
-      delete from order_items oi where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id;
-      delete from order_item_costs c where c.order_id = r.order_id and c.recipe_id = void_item.recipe_id;
+      delete from order_items oi where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id and oi.line = r.line;
+      delete from order_item_costs c where c.order_id = r.order_id and c.recipe_id = void_item.recipe_id and c.line = r.line;
     else
-      update order_items oi set qty = oi.qty - take, pieces = oi.pieces - crabs where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id;
+      update order_items oi set qty = oi.qty - take, pieces = oi.pieces - crabs where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id and oi.line = r.line;
     end if;
     update ingredients i set stock = i.stock + amount_used(ri.ingredient_id, ri.qty, take, crabs)
       from recipe_ingredients ri where ri.recipe_id = void_item.recipe_id and i.id = ri.ingredient_id;
@@ -995,7 +1000,7 @@ begin
     select oi.recipe_id, oi.qty, coalesce(c.unit_cost,
              (select coalesce(sum(ri.qty * ic.cost), 0) from recipe_ingredients ri left join ingredient_costs ic on ic.ingredient_id = ri.ingredient_id where ri.recipe_id = oi.recipe_id)) unit_cost
     from orders o join b on b.id = o.bill_id join order_items oi on oi.order_id = o.id
-    left join order_item_costs c on c.order_id = oi.order_id and c.recipe_id = oi.recipe_id),
+    left join order_item_costs c on c.order_id = oi.order_id and c.recipe_id = oi.recipe_id and c.line = oi.line),
   loss as (
     select a.ingredient_id, i.name, i.unit, a.reason, -a.change qty, -a.change * coalesce(a.old_cost, ic.cost, 0) value
     from stock_adjustments a join ingredients i on i.id = a.ingredient_id left join ingredient_costs ic on ic.ingredient_id = a.ingredient_id

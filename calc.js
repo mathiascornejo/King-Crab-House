@@ -34,7 +34,7 @@ function openBills(orders, recipes) {
       const line = bill.lines[`${i.recipe_id}@${price}`] ||= { recipe_id: i.recipe_id, name: menu[i.recipe_id]?.name || i.recipe_id, price, qty: 0, drink: menu[i.recipe_id]?.category === 'drinks' };
       line.qty += i.qty;
       if (i.pieces) line.pieces = (line.pieces || 0) + i.pieces;
-      if (i.note) (line.notes ||= []).push(i.note);
+      if (i.note && !line.notes?.includes(i.note)) (line.notes ||= []).push(i.note);
       bill.total += i.qty * price;
     }
   }
