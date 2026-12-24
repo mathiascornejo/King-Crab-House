@@ -65,6 +65,9 @@ const crabBill = openBills([
   { table_no: 1, created_at: '2026-10-02', order_items: [{ recipe_id: 'a', qty: 1, price: 1600, pieces: 2 }, { recipe_id: 'a', qty: 1, price: 2500, pieces: 4 }] }], [{ id: 'a', name: 'A', price: 9 }])[0];
 assert.deepStrictEqual(crabBill.lines.map(l => [l.qty, l.price, l.pieces]), [[3, 1600, 7], [1, 2500, 4]]);
 assert.strictEqual(crabBill.total, 7300);
+// each crab dish is its own line on the order; the note they share shows once
+assert.deepStrictEqual(openBills([{ table_no: 1, created_at: '2026-10-01', order_items: [{ recipe_id: 'a', qty: 1, price: 900, pieces: 2, note: 'Spicy' }, { recipe_id: 'a', qty: 1, price: 900, pieces: 3, note: 'Spicy' }] }],
+  [{ id: 'a', name: 'A' }])[0].lines.map(l => [l.qty, l.pieces, l.notes]), [[2, 5, ['Spicy']]]);
 // crab per dish as sold: 5 pieces over 2 dishes, plus an older order at the recipe's 2 → 7 / 3
 const asSold = crabAsSold([{ order_items: [{ recipe_id: 'a', qty: 2, pieces: 5 }] }, { order_items: [{ recipe_id: 'a', qty: 1, pieces: null }] }],
   [{ recipe_id: 'a', ingredient_id: 'crab', qty: 2 }, { recipe_id: 'a', ingredient_id: 'oil', qty: 7 }, { recipe_id: 'b', ingredient_id: 'crab', qty: 2 }]);
