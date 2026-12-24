@@ -1,6 +1,6 @@
 // Run: node calc.test.js
 const assert = require('assert');
-const { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError } = require('./calc.js');
+const { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError, crabAsSold } = require('./calc.js');
 
 const ingredients = [
   { id: 'crab', name: 'Crab', unit: 'pcs', stock: 7 },
@@ -56,10 +56,21 @@ assert.strictEqual(seniorItems(table.lines, 9), table.total);           // more 
 assert.strictEqual(seniorItems([{ price: 500, qty: 2, drink: false }], 1), 500); // a line of 2 counts as 2 dishes
 
 // bill: ₱1,120 with ₱280 of Senior/PWD items → 20% off them = 56 → 1,064 (no VAT: the restaurant is VAT-exempt)
-assert.deepStrictEqual(billTotals(1120, 280, 0), { gross: 1120, discount: 56, serviceCharge: 0, total: 1064 });
-assert.strictEqual(billTotals(1120, 280, 0.1).total, 1170.4);          // + 10% of 1,064
-assert.deepStrictEqual(billTotals(650, 0, 0), { gross: 650, discount: 0, serviceCharge: 0, total: 650 });
-assert.strictEqual(billTotals(1000, 333.33, 0).total, 933.33);         // discount 66.67 (rounded)
+assert.deepStrictEqual(billTotals(1120, 280), { gross: 1120, discount: 56, total: 1064 });
+assert.deepStrictEqual(billTotals(650, 0), { gross: 650, discount: 0, total: 650 });
+assert.strictEqual(billTotals(1000, 333.33).total, 933.33);         // discount 66.67 (rounded)
+// crab orders: the typed total is spread over the dishes; the same dish at another price stays its own line
+const crabBill = openBills([
+  { table_no: 1, created_at: '2026-10-01', order_items: [{ recipe_id: 'a', qty: 2, price: 1600, pieces: 5 }] },
+  { table_no: 1, created_at: '2026-10-02', order_items: [{ recipe_id: 'a', qty: 1, price: 1600, pieces: 2 }, { recipe_id: 'a', qty: 1, price: 2500, pieces: 4 }] }], [{ id: 'a', name: 'A', price: 9 }])[0];
+assert.deepStrictEqual(crabBill.lines.map(l => [l.qty, l.price, l.pieces]), [[3, 1600, 7], [1, 2500, 4]]);
+assert.strictEqual(crabBill.total, 7300);
+// crab per dish as sold: 5 pieces over 2 dishes, plus an older order at the recipe's 2 → 7 / 3
+const asSold = crabAsSold([{ order_items: [{ recipe_id: 'a', qty: 2, pieces: 5 }] }, { order_items: [{ recipe_id: 'a', qty: 1, pieces: null }] }],
+  [{ recipe_id: 'a', ingredient_id: 'crab', qty: 2 }, { recipe_id: 'a', ingredient_id: 'oil', qty: 7 }, { recipe_id: 'b', ingredient_id: 'crab', qty: 2 }]);
+assert.deepStrictEqual(asSold.map(i => i.qty), [7 / 3, 7, 2]);
+// a crab dish's margin comes from what it sold for, not its menu price
+assert.strictEqual(marginCoverage([{ id: 'a', name: 'A', price: 9 }], [{ recipe_id: 'a', ingredient_id: 'crab', qty: 2 }], [{ id: 'crab', cost: 250 }], [{ id: 'a', sales: 1000, profit: 400 }]).rows[0].margin, 0.4);
 
 // split adds up exactly
 assert.deepStrictEqual(splitEven(100, 3), [33.34, 33.33, 33.33]);
