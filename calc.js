@@ -33,6 +33,7 @@ function openBills(orders, recipes) {
       const price = Number(i.price ?? menu[i.recipe_id]?.price ?? 0);
       const line = bill.lines[`${i.recipe_id}@${price}`] ||= { recipe_id: i.recipe_id, name: menu[i.recipe_id]?.name || i.recipe_id, price, qty: 0, drink: menu[i.recipe_id]?.category === 'drinks' };
       line.qty += i.qty;
+      if (i.pieces) line.pieces = (line.pieces || 0) + i.pieces;
       if (i.note) (line.notes ||= []).push(i.note);
       bill.total += i.qty * price;
     }
@@ -67,12 +68,11 @@ function seniorItems(lines, seniors) {
   return top(false) + top(true);
 }
 
-// Bill with Senior/PWD and service charge — same formula as close_table() in the database.
+// Bill with Senior/PWD — same formula as close_table() in the database, which is sent a 0% service charge.
 // The restaurant is VAT-exempt, so the discount is simply 20% off the Senior/PWD items' menu prices (seniorItems).
-function billTotals(gross, seniorTotal, serviceRate) {
+function billTotals(gross, seniorTotal) {
   const discount = round2(seniorTotal * 0.20);
-  const serviceCharge = round2((gross - discount) * serviceRate);
-  return { gross, discount, serviceCharge, total: round2(gross - discount + serviceCharge) };
+  return { gross, discount, total: round2(gross - discount) };
 }
 
 // Split an amount into n parts that add up exactly to the centavo (earlier parts get the extra centavos).
@@ -91,6 +91,16 @@ function dishStats(orders, recipes, items, ingredients) {
     d.cost += i.qty * Number(i.unit_cost ?? recipeCost(i.recipe_id, items, ingredients));
   }
   return Object.values(byId).filter(d => d.qty).map(d => ({ ...d, profit: d.sales - d.cost })).sort((a, b) => b.profit - a.profit);
+}
+
+// Recipe lines with the crab per dish as really sold: orders record the pieces, older ones used the recipe's amount.
+function crabAsSold(orders, items) {
+  return items.map(it => {
+    if (it.ingredient_id !== 'crab') return it;
+    let dishes = 0, crabs = 0;
+    for (const o of orders) for (const i of o.order_items) if (i.recipe_id === it.recipe_id) { dishes += i.qty; crabs += i.pieces ?? i.qty * Number(it.qty); }
+    return dishes ? { ...it, qty: crabs / dishes } : it;
+  });
 }
 
 // Tomorrow's buy list: portions forecast per dish from the same weekday over past weeks (days with orders only)
@@ -175,7 +185,7 @@ function daysOfCover(ingredients, week, fallback, leadDays, target = 7, max = 60
   }).filter(Boolean).sort((a, b) => a.cover - b.cover);
 }
 // Margin % per menu item and how much of the menu has one. Fixed-price items use menu price − recipe cost;
-// per-kg items use what they actually sold for (stats from dishStats), since the menu price is per kg, not per portion.
+// per-kg and crab items use what they actually sold for (stats from dishStats), since the menu price isn't per portion.
 // Bottom = the lowest-margin quarter (at least one) of the items that have a margin.
 function marginCoverage(recipes, items, ingredients, stats) {
   const sold = Object.fromEntries(stats.map(s => [s.id, s]));
@@ -184,7 +194,7 @@ function marginCoverage(recipes, items, ingredients, stats) {
     const lines = items.filter(it => it.recipe_id === r.id);
     let margin = null;
     if (lines.length && lines.every(l => costed.has(l.ingredient_id))) {
-      if (r.pricing === 'per_kg') { const s = sold[r.id]; if (s?.sales > 0) margin = s.profit / s.sales; }
+      if (r.pricing === 'per_kg' || lines.some(l => l.ingredient_id === 'crab')) { const s = sold[r.id]; if (s?.sales > 0) margin = s.profit / s.sales; }
       else if (Number(r.price) > 0) margin = (Number(r.price) - recipeCost(r.id, items, ingredients)) / Number(r.price);
     }
     return { id: r.id, name: r.name, margin };
@@ -229,4 +239,4 @@ function salesByHour(orders, recipes) {
   }
   return grid;
 }
-if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError };
+if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError, crabAsSold };

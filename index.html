@@ -621,13 +621,14 @@
   .checkout-summary .cart-total { font-size:22px; }
   /* D53: a wider weight box with kg after it */
   .item-extra .weight { flex:0 1 200px; } .item-extra .unit { margin-left:8px; }
+  /* crab dishes: pieces and total price side by side, labels above */
+  .crab-order label { flex:1 1 0; min-width:0; font-size:13px; font-weight:400; color:var(--label2); } .crab-order .field { width:100%; margin-top:4px; }
   /* F3: Another round */
   .table-bill #another-round { display:block; margin-top:10px; height:44px; padding:0 16px; }
   /* D42: larger table numbers on phones (the plan is drawn smaller there) */
   @media (max-width:500px) { .tbl text { font-size:22px; } .tbl text.mins { font-size:13px; } .tbl text:has(+ .mins) { transform:translateY(-3px); } .tbl text.mins { transform:translateY(3px); } }
-  /* F11: the bill with service, under the total; D58: 28px total; D57 unit price; D56 minutes tag */
+  /* D58: 28px total; D57 unit price; D56 minutes tag */
   .bill footer strong { font-size:28px; }
-  .with-service { margin:-6px 0 12px; text-align:right; font-size:14px; color:var(--label2); }
   .bill .each { display:block; font-size:13px; color:var(--label2); }
   .mins-tag { font-size:12px; font-weight:700; padding:2px 6px; margin-left:6px; vertical-align:2px; background:color-mix(in srgb, var(--orange) 22%, var(--card)); color:var(--label); }
   .mins-tag.late { background:var(--red); color:var(--on-accent); }
@@ -995,10 +996,6 @@
         <li id="seniors-row" hidden><label for="pay-seniors">How many of them?</label><span class="editor"><input id="pay-seniors" name="seniors" type="number" min="0" step="1" inputmode="numeric" value="0"></span></li>
       </ul>
       <h2>Bill</h2>
-      <ul class="list">
-        <li><span id="svc-q">Service charge 10%</span><span class="editor" role="group" aria-labelledby="svc-q">
-          <button type="button" class="chip" data-svc="on" aria-pressed="true">On</button><button type="button" class="chip" data-svc="off" aria-pressed="false">Off</button></span></li>
-      </ul>
       <div class="breakdown" id="pay-breakdown"></div>
       <h2>Payment</h2>
       <button type="button" class="btn quiet" id="split-open">Split the bill</button>
@@ -1071,7 +1068,6 @@
 </dialog>
 <div popover="manual" class="done" id="done" role="status"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><span></span></div>
 <div popover class="help" id="help-profit"><strong>Money left after ingredients</strong>What you sold, minus what the ingredients in those dishes cost. Rent, wages and other bills aren't taken out yet.</div>
-<div popover class="help" id="help-service"><strong>Service charge</strong>An extra 10% added to every bill, on top of the menu prices.</div>
 <div popover class="help" id="help-forecast"><strong>Forecast</strong>A guess at what tomorrow needs, from the same day of the week in the last few weeks. Recent weeks count more.</div>
 <div popover class="help" id="help-cover"><strong>Days of cover</strong>Each square is a day from tomorrow, filled while the stock lasts at the usual pace. If a row ends on an underlined day, order now: deliveries take about 2 days.</div>
 <div popover class="help" id="help-breakeven"><strong>Break-even sales</strong>How much you need to sell this month to pay for all the month's expenses and stock losses. Anything above it is profit.</div>
@@ -1091,7 +1087,7 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js?v=5"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
+<script src="calc.js?v=6"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -1321,7 +1317,7 @@ async function load() {
     const [recipes, items, ingredients, orders] = await Promise.all([
       api('recipes?select=*&order=name'), api('recipe_ingredients?select=*'), api('ingredients?select=*,ingredient_costs(cost,estimated)&order=name'),
       // last 30 days for History, plus any older bill that is still open
-      api(`orders?select=*,order_items(recipe_id,qty,price,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
+      api(`orders?select=*,order_items(recipe_id,qty,price,pieces,note),order_item_costs(recipe_id,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
     // costs come from owner-only tables; for staff these embeds are simply empty
     for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
@@ -1375,8 +1371,11 @@ function tabCount(hash, n) {
 }
 // items deleted in Portions stay in data.recipes so past orders and bills still show their names
 const onMenu = () => data.recipes.filter(r => !r.archived_at);
-// recipe lines of dishes still on the menu, so forecasts ignore deleted dishes' past sales
-const menuItems = () => { const on = new Set(onMenu().map(r => r.id)); return data.items.filter(it => on.has(it.recipe_id)); };
+// recipe lines of dishes still on the menu, so forecasts ignore deleted dishes' past sales; crab as really sold
+const menuItems = () => { const on = new Set(onMenu().map(r => r.id)); return crabAsSold(data.orders, data.items.filter(it => on.has(it.recipe_id))); };
+// crab dishes are ordered with the crab pieces and a total price typed in, instead of the menu price
+const usesCrab = id => data.items.some(it => it.recipe_id === id && it.ingredient_id === 'crab');
+const crabs = n => n ? ` · ${n} ${n === 1 ? 'crab' : 'crabs'}` : '';
 const MENU_SECTIONS = [['crab', 'Crab'], ['platters', 'Platters'], ['drinks', 'Drinks']];
 const dayKey = d => new Date(d).toDateString();
 const dayLabel = k => k === dayKey(Date.now()) ? 'Today' : k === dayKey(Date.now() - 864e5) ? 'Yesterday'
@@ -1505,7 +1504,7 @@ function takingsHtml() {
   const paid = s.cash + s.gcash + s.card, key = m => `<i class="swatch ${m}" aria-hidden="true"></i>`;
   return `<h2>${icon('cash')}Today's takings</h2>${paid ? `<div class="split-bar" aria-hidden="true">${['cash', 'gcash', 'card'].map(m => s[m] ? `<i class="${m}" style="flex:${s[m]}"></i>` : '').join('')}</div>` : ''}<div class="breakdown">
       ${row(`${key('cash')}Cash`, peso(s.cash))}${row(`${key('gcash')}GCash`, peso(s.gcash))}${row(`${key('card')}Card`, peso(s.card))}
-      ${s.discount ? row('Senior/PWD discounts given', `−${peso(s.discount)}`) : ''}${s.voids ? row(`Voided · ${s.voids} ${s.voids === 1 ? 'dish' : 'dishes'}`, peso(s.voided)) : ''}${s.service ? row(`Service charge collected${q('service')}`, peso(s.service)) : ''}
+      ${s.discount ? row('Senior/PWD discounts given', `−${peso(s.discount)}`) : ''}${s.voids ? row(`Voided · ${s.voids} ${s.voids === 1 ? 'dish' : 'dishes'}`, peso(s.voided)) : ''}${s.service ? row(`Service charge collected`, peso(s.service)) : ''}
       ${row(`Total · ${s.bills} ${s.bills === 1 ? 'bill' : 'bills'} paid`, peso(s.total), 'grand')}</div>`;
 }
 // Running low: forecast days of cover under the reorder point (lead time + 1 safety day).
@@ -2110,13 +2109,13 @@ editForm.addEventListener('submit', async e => {
 });
 
 // --- ordering ---
-const cart = {}, notes = {}, weights = {}; // recipe_id -> qty / note text / total kg for per-kg items
+const cart = {}, notes = {}, weights = {}, pieces = {}, totals = {}; // recipe_id -> qty / note text / total kg for per-kg items / crabs and total price for crab dishes
 let table = null;
 // F2: the order being built stays on this device until it is sent, so a reload or a dropped connection doesn't lose it
 const DRAFT = 'order-draft';
 { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
-  if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); table = d.table; } }
-const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights }));
+  if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); Object.assign(pieces, d.pieces); Object.assign(totals, d.totals); table = d.table; } }
+const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights, pieces, totals }));
 
 // Floor plan: kitchen along the top, entrance at the bottom, 8 tables in two rows.
 // Odd tables are round 2-seaters, even tables are square 4-seaters.
@@ -2210,13 +2209,13 @@ function showToast(msg, err, undo) {
 function renderOrder() {
   // how many more of each meal fit once the cart's ingredients are set aside
   const used = {};
-  for (const it of data.items) used[it.ingredient_id] = (used[it.ingredient_id] || 0) + (cart[it.recipe_id] || 0) * Number(it.qty);
+  for (const it of data.items) used[it.ingredient_id] = (used[it.ingredient_id] || 0) + (it.ingredient_id === 'crab' && Number(pieces[it.recipe_id]) || (cart[it.recipe_id] || 0) * Number(it.qty));
   const left = computeServings(onMenu(), data.items, data.ingredients.map(i => ({ ...i, stock: Number(i.stock) - (used[i.id] || 0) })));
   const item = r => {
     const n = cart[r.id] || 0;
-    const perKg = r.pricing === 'per_kg', soldOut = isSoldOut(r);
+    const crab = usesCrab(r.id), perKg = byKg(r), soldOut = isSoldOut(r);
     const note = (notes[r.id] || '').trim();
-    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${pricePeso(r.price)}${perKg ? '/kg' : ''} · ${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
+    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${crab ? '' : `${pricePeso(r.price)}${perKg ? '/kg' : ''} · `}${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
       <span class="editor">
         <button type="button" class="step" data-id="${r.id}" data-dir="-1" aria-label="Remove one ${esc(r.name)}" ${n ? '' : 'disabled'}>−</button>
         <span class="qty ${n ? '' : 'zero'}" data-k="qty:${r.id}" aria-label="${n} in order">${n}</span>
@@ -2224,6 +2223,9 @@ function renderOrder() {
         <button type="button" class="step note-btn${note ? ' has-note' : ''}" data-note-for="${r.id}" aria-haspopup="dialog" aria-label="${note ? 'Edit' : 'Add'} note for ${esc(r.name)}" ${n ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 4h14v12H9l-4 4V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </span>${n && perKg ? `<span class="item-extra" data-k="extra:${r.id}" data-anim="enter">
         <input class="field weight" data-weight="${r.id}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Total weight" aria-label="Total weight in kg for ${esc(r.name)}" value="${weights[r.id] ?? ''}"><span class="unit">kg</span>
+      </span>` : ''}${n && crab ? `<span class="item-extra crab-order" data-k="extra:${r.id}" data-anim="enter">
+        <label>Crab pieces<input class="field" data-pieces="${r.id}" type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="Crab pieces for ${esc(r.name)}" value="${pieces[r.id] ?? ''}"></label>
+        <label>Total price ₱<input class="field" data-total="${r.id}" type="number" min="0" max="999999" step="0.01" inputmode="decimal" aria-label="Total price in pesos for ${esc(r.name)}" value="${totals[r.id] ?? ''}"></label>
       </span>` : ''}</li>`;
   };
   document.getElementById('menu').innerHTML = MENU_SECTIONS.map(([cat, title]) => {
@@ -2249,8 +2251,9 @@ document.getElementById('table-bill').addEventListener('click', async e => {
   renderOrder();
   showToast(added.length ? `Added ${added.map(r => r.name).join(', ')}` : 'Not enough stock for another round', !added.length);
 });
-// per-kg items are priced by the weight entered; fixed items by count
-const lineTotal = r => r.pricing === 'per_kg' ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
+// crab dishes cost the total typed in; per-kg items are priced by the weight entered; fixed items by count
+const byKg = r => r.pricing === 'per_kg' && !usesCrab(r.id);
+const lineTotal = r => usesCrab(r.id) ? (cart[r.id] ? Number(totals[r.id] || 0) : 0) : byKg(r) ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
 function renderCartSummary() {
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : '<span class="loss">Pick a table</span> · ')
@@ -2270,7 +2273,7 @@ function renderHistory() {
   document.getElementById('history-list').innerHTML = [...groups].map(([k, orders]) =>
     // F70: the day's sales at the prices on the orders
     `<h2>${icon('history')}<span>${dayLabel(k)}</span><span class="day-sum"><span>${orders.length} ${orders.length === 1 ? 'order' : 'orders'}</span><span>${peso(orders.reduce((s, o) => s + total(o), 0))}</span></span></h2>
-      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"${o.bill_id ? ` data-bill="${o.bill_id}"` : ''}><span class="tno"><span class="sr">Table </span>${o.table_no}</span><span class="what">${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
+      <ul class="list">${orders.map(o => `<li data-k="order:${o.id}" data-anim="enter"${o.bill_id ? ` data-bill="${o.bill_id}"` : ''}><span class="tno"><span class="sr">Table </span>${o.table_no}</span><span class="what">${o.order_items.map(i => `<strong>${i.qty}×</strong> ${esc(names[i.recipe_id] || i.recipe_id)}${crabs(i.pieces)}${i.note ? ` <span class="note">— ${esc(i.note)}</span>` : ''}`).join('<br>')}</span>
         <span class="when">${time(o.created_at)}${o.created_by ? `<br><span class="by">${esc(whoNow(o.created_by))}</span>` : ''}<br>${peso(total(o))}<br>${o.paid_at ? '<span class="paid-tag">Paid</span>' : '<span class="open-tag">Open</span>'}${o.bill_id ? `<br><button type="button" class="link-btn" aria-haspopup="dialog">Bill no. ${o.bill_id}</button>` : ''}</span></li>`).join('')}</ul>`).join('')
     || emptyHtml('No orders yet', 'Orders from the last 30 days show up here.', '<a class="btn" href="#order">Start an order</a>');
 }
@@ -2307,8 +2310,10 @@ async function whoName(id) {
 const menuEl = document.getElementById('menu');
 const stepBtn = (id, dir) => menuEl.querySelector(`.step[data-id="${id}"][data-dir="${dir}"]`);
 // every − offers Undo, which adds that one back (and its note and weight, if it was the last one)
+// changing the number of a crab dish clears its pieces and total price, so an old total can't be sent for a new count
 function bump(id, dir) {
-  const n = (cart[id] || 0) + dir;
+  const n = (cart[id] || 0) + dir, crab = { pieces: pieces[id], total: totals[id] };
+  delete pieces[id]; delete totals[id];
   if (n > 0) cart[id] = n;
   if (dir < 0) {
     const kept = { note: notes[id], weight: weights[id] }, name = data.recipes.find(r => r.id === id)?.name;
@@ -2316,6 +2321,7 @@ function bump(id, dir) {
     showToast(n > 0 ? `Removed 1 ${name} · ${n} left` : `Removed ${name} from the order`, false, () => {
       cart[id] = (cart[id] || 0) + 1;
       if (n <= 0) { if (kept.note) notes[id] = kept.note; if (kept.weight) weights[id] = kept.weight; }
+      pieces[id] = crab.pieces; totals[id] = crab.total;
       renderOrder();
     });
   }
@@ -2355,6 +2361,8 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) menuEl.addEvent
 document.getElementById('menu').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.weight) { weights[t.dataset.weight] = t.value; renderCartSummary(); }
+  if (t.dataset.pieces) { pieces[t.dataset.pieces] = t.value; renderCartSummary(); }
+  if (t.dataset.total) { totals[t.dataset.total] = t.value; renderCartSummary(); }
 });
 
 // note pop-up for an item in the order
@@ -2412,13 +2420,18 @@ noteDlg.addEventListener('click', e => { if (e.target === noteDlg) noteDlg.close
 const readbackDlg = document.getElementById('readback');
 document.getElementById('finish').addEventListener('click', () => {
   if (!table) { showToast('Pick a table first', true); document.getElementById('floor').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  const unweighed = data.recipes.find(r => r.pricing === 'per_kg' && cart[r.id] && !(Number(weights[r.id]) > 0));
+  const unweighed = data.recipes.find(r => byKg(r) && cart[r.id] && !(Number(weights[r.id]) > 0));
   if (unweighed) { showToast(`Enter the weight for ${unweighed.name}`, true); document.querySelector(`[data-weight="${unweighed.id}"]`)?.focus(); return; }
+  for (const r of data.recipes.filter(r => cart[r.id] && usesCrab(r.id))) {
+    const n = Number(pieces[r.id]), t = Number(totals[r.id]);
+    const bad = !(Number.isInteger(n) && n > 0 && n < 1000) ? ['pieces', 'number of crab pieces'] : !(t >= 0.01 && t < 1e6) ? ['total', 'total price'] : null;
+    if (bad) { showToast(`Enter the ${bad[1]} for ${r.name}`, true); document.querySelector(`[data-${bad[0]}="${r.id}"]`)?.focus(); return; }
+  }
   const lines = data.recipes.filter(r => cart[r.id]);
   document.getElementById('readback-title').textContent = `Table ${table}`;
   document.getElementById('readback-body').innerHTML = `
     <p class="sentence">Send this to the kitchen for <strong>table ${table}</strong>?</p>
-    <div class="breakdown">${lines.map(r => `<div><span><strong>${cart[r.id]}×</strong> ${esc(r.name)}${r.pricing === 'per_kg' ? ` · ${fmt(weights[r.id])} kg` : ''}${notes[r.id]?.trim() ? `<span class="note" style="display:block">${esc(notes[r.id].trim())}</span>` : ''}</span><span>${peso(lineTotal(r))}</span></div>`).join('')}
+    <div class="breakdown">${lines.map(r => `<div><span><strong>${cart[r.id]}×</strong> ${esc(r.name)}${byKg(r) ? ` · ${fmt(weights[r.id])} kg` : usesCrab(r.id) ? crabs(Number(pieces[r.id])) : ''}${notes[r.id]?.trim() ? `<span class="note" style="display:block">${esc(notes[r.id].trim())}</span>` : ''}</span><span>${peso(lineTotal(r))}</span></div>`).join('')}
       <div class="grand"><span>Total</span><span>${peso(lines.reduce((s, r) => s + lineTotal(r), 0))}</span></div></div>
     <button type="button" class="btn wide" id="send-order">Send to kitchen</button>
     <button type="button" class="btn wide quiet" id="edit-order">Change something</button>`;
@@ -2430,14 +2443,15 @@ readbackDlg.addEventListener('click', e => {
   else if (e.target.closest('#send-order')) placeOrder(e.target.closest('#send-order'));
 });
 async function placeOrder(btn) {
-  const items = Object.entries(cart).map(([recipe_id, qty]) => ({ recipe_id, qty, note: (notes[recipe_id] || '').trim(), weight: weights[recipe_id] || '' }));
+  const items = Object.entries(cart).map(([recipe_id, qty]) => ({ recipe_id, qty, note: (notes[recipe_id] || '').trim(), weight: weights[recipe_id] || '',
+    ...(usesCrab(recipe_id) && { pieces: Number(pieces[recipe_id]), total: Number(totals[recipe_id]).toFixed(2) }) }));
   const finish = document.getElementById('finish');
   btn.disabled = finish.disabled = true; btn.textContent = 'Sending…';
   try {
     await api('rpc/place_order', { method: 'POST', body: JSON.stringify({ table_no: table, items }) });
     await flyTo(readbackDlg, document.querySelector('.segmented a[href="#billing"]'));
     readbackDlg.close(); readbackDlg.getAnimations().forEach(a => a.cancel());
-    for (const o of [cart, notes, weights]) for (const k in o) delete o[k];
+    for (const o of [cart, notes, weights, pieces, totals]) for (const k in o) delete o[k];
     const n = items.reduce((a, i) => a + i.qty, 0);
     done(`Sent · table ${table}, ${n} ${n === 1 ? 'item' : 'items'}`);
     table = null; drawFloor();
@@ -2460,11 +2474,10 @@ function renderBills() {
   const fixed = id => data.recipes.find(r => r.id === id)?.pricing !== 'per_kg';
   billsEl.innerHTML = bills.map(b => `<article class="bill" data-table="${b.table_no}" data-swipe-label="Take payment">
       <header><h3>Table ${b.table_no} <span class="mins-tag${mins(b) >= 60 ? ' late' : ''}">${hm(mins(b))}</span></h3><span class="since">${b.orders} ${b.orders === 1 ? 'order' : 'orders'} · since ${time(b.since)}</span></header>
-      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}" data-anim="enter"><span class="line-name"><strong>${l.qty}×</strong> ${esc(l.name)}${l.qty > 1 && fixed(l.recipe_id) ? `<span class="each">${pricePeso(l.price)} each</span>` : ''}${l.notes ? `<span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
-        <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}">${peso(l.qty * l.price)}</span>
-        <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
+      <ul class="list">${b.lines.map(l => `<li data-k="line:${b.table_no}:${l.recipe_id}:${l.price}" data-anim="enter"><span class="line-name"><strong>${l.qty}×</strong> ${esc(l.name)}${crabs(l.pieces)}${l.qty > 1 && !l.pieces && fixed(l.recipe_id) ? `<span class="each">${pricePeso(l.price)} each</span>` : ''}${l.notes ? `<span class="note">${esc(l.notes.join('; '))}</span>` : ''}</span>
+        <span class="amt" data-k="amt:${b.table_no}:${l.recipe_id}:${l.price}">${peso(l.qty * l.price)}</span>
+        <button type="button" class="void" data-table="${b.table_no}" data-recipe="${l.recipe_id}" data-price="${l.price}" aria-label="Void one ${esc(l.name)}">−</button></li>`).join('')}</ul>
       <footer><span>Total</span><strong data-k="bill:${b.table_no}">${peso(b.total)}</strong></footer>
-      <p class="with-service">${peso(billTotals(b.total, 0, SERVICE_RATE).total)} with service</p>
       <div class="bill-actions"><button type="button" class="btn quiet add-items" data-table="${b.table_no}">Add items</button><button type="button" class="btn pay" data-table="${b.table_no}">Take payment</button></div>
     </article>`).join('') || emptyHtml('All tables are settled', 'New orders show up here by table.', '<a class="btn" href="#order">Start an order</a>');
   const all = bills.reduce((s, b) => s + b.total, 0);
@@ -2480,18 +2493,22 @@ billsEl.addEventListener('click', async e => {
   if (!v.classList.contains('confirm')) {
     if (!hasV5()) { v.classList.add('confirm'); v.textContent = 'Tap again to void'; return; } // F12
     // F13: the second tap is the reason
-    v.insertAdjacentHTML('afterend', `<span class="void-why" role="group" aria-label="Why void it?">${VOID_WHY.map(w => `<button type="button" class="void confirm" data-table="${v.dataset.table}" data-recipe="${v.dataset.recipe}" data-why="${w}">${w}</button>`).join('')}</span>`);
+    v.insertAdjacentHTML('afterend', `<span class="void-why" role="group" aria-label="Why void it?">${VOID_WHY.map(w => `<button type="button" class="void confirm" data-table="${v.dataset.table}" data-recipe="${v.dataset.recipe}" data-price="${v.dataset.price}" data-why="${w}">${w}</button>`).join('')}</span>`);
     const first = v.nextElementSibling.querySelector('button'); v.remove(); first.focus(); return;
   }
   // the second tap voids; Undo orders the item again for that table (its kitchen note isn't kept)
-  const table_no = Number(v.dataset.table), recipe_id = v.dataset.recipe, name = data.recipes.find(r => r.id === recipe_id)?.name || 'item';
+  const table_no = Number(v.dataset.table), recipe_id = v.dataset.recipe, price = Number(v.dataset.price), name = data.recipes.find(r => r.id === recipe_id)?.name || 'item';
+  // a crab dish goes back with its share of the crabs and its price; void_item takes the newest order at that price
+  const was = data.orders.filter(o => o.table_no === table_no && !o.paid_at).flatMap(o => o.order_items).find(i => i.recipe_id === recipe_id && Number(i.price) === price);
+  const usual = Number(data.items.find(it => it.recipe_id === recipe_id && it.ingredient_id === 'crab')?.qty);
+  const crab = usual ? { pieces: Math.max(1, Math.round(was?.pieces ? was.pieces / was.qty : usual)), total: price.toFixed(2) } : {};
   v.disabled = true;
   try {
-    await api('rpc/void_item', { method: 'POST', body: JSON.stringify({ table_no, recipe_id, qty: 1, ...(v.dataset.why && { reason: v.dataset.why }) }) });
+    await api('rpc/void_item', { method: 'POST', body: JSON.stringify({ table_no, recipe_id, qty: 1, price, ...(v.dataset.why && { reason: v.dataset.why }) }) });
     const li = v.closest('li');
     if (/^1×/.test(li.querySelector('.line-name').textContent)) await collapse(li);
     showToast(`Removed 1 ${name} from table ${table_no}`, false, async () => {
-      try { await api('rpc/place_order', { method: 'POST', body: JSON.stringify({ table_no, items: [{ recipe_id, qty: 1, note: '', weight: '' }] }) }); }
+      try { await api('rpc/place_order', { method: 'POST', body: JSON.stringify({ table_no, items: [{ recipe_id, qty: 1, note: '', weight: '', ...crab }] }) }); }
       catch { showToast(`Couldn't add ${name} back. Order it again from Order.`, true); }
       await load();
     });
@@ -2500,16 +2517,15 @@ billsEl.addEventListener('click', async e => {
 });
 
 const VOID_WHY = ['Wrong dish', 'Changed mind', 'Kitchen mistake'];
-// pay dialog: guests, Senior/PWD, service charge, split, method and change
+// pay dialog: guests, Senior/PWD, split, method and change
 const payDlg = document.getElementById('pay'), payForm = document.getElementById('pay-form');
-const SERVICE_RATE = 0.10;
 let payBill = null, payTotals = null;
 const METHODS = [['cash', 'Cash'], ['gcash', 'GCash'], ['card', 'Card']];
 function openPay(tableNo) {
   payBill = openBills(data.orders, data.recipes).find(b => b.table_no === tableNo);
   if (!payBill) return;
   document.getElementById('pay-title').textContent = `Table ${tableNo}`;
-  payForm.reset(); payForm.guests.value = 1; setSeniors(false); setSvc(true);
+  payForm.reset(); payForm.guests.value = 1; setSeniors(false);
   document.getElementById('split-row').hidden = true; document.getElementById('split-open').hidden = false;
   updatePay(true);
   payDlg.showModal();
@@ -2518,13 +2534,12 @@ function openPay(tableNo) {
 function updatePay(resplit) {
   const guests = Math.max(1, Math.floor(Number(payForm.guests.value) || 1));
   const seniors = Math.min(guests, Math.max(0, Math.floor(Number(payForm.seniors.value) || 0)));
-  payTotals = billTotals(payBill.total, seniorItems(payBill.lines, seniors), svcRate());
+  payTotals = billTotals(payBill.total, seniorItems(payBill.lines, seniors));
   for (const c of payForm.querySelectorAll('[data-guests]')) c.setAttribute('aria-pressed', Number(c.dataset.guests) === guests);
   const row = (label, val, cls = '') => `<div class="${cls}"><span>${label}</span><span>${val}</span></div>`;
   document.getElementById('pay-breakdown').innerHTML =
     row('Subtotal', peso(payTotals.gross))
     + (payTotals.discount ? row(`20% Senior/PWD discount · ${seniors}`, `−${peso(payTotals.discount)}`, 'sub-line') : '')
-    + (payTotals.serviceCharge ? row(`Service charge 10%${q('service')}`, peso(payTotals.serviceCharge)) : '')
     + row('Total', peso(payTotals.total), 'grand');
   if (resplit) {
     const n = Math.min(20, Math.max(1, Math.floor(Number(payForm.split.value) || 1)));
@@ -2567,9 +2582,6 @@ function updatePayParts() {
   // F24: Close bill stays greyed out until the payments add up and the cash covers each cash amount
   for (const b of payForm.querySelectorAll('[type="submit"]')) b.disabled = Math.abs(diff) >= 0.01 || short;
 }
-// F19: service charge on by default; off for takeout or when waived
-const svcRate = () => payForm.querySelector('[data-svc="on"]').getAttribute('aria-pressed') === 'true' ? SERVICE_RATE : 0;
-function setSvc(on) { for (const b of payForm.querySelectorAll('[data-svc]')) b.setAttribute('aria-pressed', (b.dataset.svc === 'on') === on); }
 payForm.addEventListener('input', e => {
   if (e.target.id === 'pay-guests-more') payForm.guests.value = Math.max(1, Math.floor(Number(e.target.value) || 1));
   // changing who's at the table or the split re-divides the amounts; editing an amount just re-checks the total
@@ -2588,8 +2600,6 @@ payForm.addEventListener('click', e => {
   if (c) { c.closest('.part').querySelector('[name="received"]').value = c.dataset.recv; updatePayParts(); }
   const g = e.target.closest('[data-guests]'); // F20
   if (g) { payForm.guests.value = g.dataset.guests; document.getElementById('pay-guests-more').value = ''; updatePay(true); }
-  const sv = e.target.closest('[data-svc]');
-  if (sv) { setSvc(sv.dataset.svc === 'on'); updatePay(true); }
   const m = e.target.closest('[data-method]'); // F18
   if (m) {
     const li = m.closest('.part'); li.querySelector('[name="method"]').value = m.dataset.method;
@@ -2618,7 +2628,7 @@ payForm.addEventListener('submit', async e => {
   const btn = submitButtons(payForm);
   btn.disabled = true;
   try {
-    const r = await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: svcRate(), payments }) });
+    const r = await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: 0, payments }) });
     payDlg.close();
     showReceipt(payBill, payTotals, payments, seniors, guests, r?.bill_id);
     done(`Paid · table ${payBill.table_no}`);
@@ -2631,7 +2641,7 @@ payForm.addEventListener('submit', async e => {
 const receiptDlg = document.getElementById('receipt');
 receiptDlg.querySelector('.cancel').addEventListener('click', () => receiptDlg.close());
 // past: { who, at } when opened from History; the bill is long paid, so there's no change to hand over
-// t.vatRemoved is only set on bills from before the restaurant counted as VAT-exempt
+// t.vatRemoved and t.serviceCharge are only set on old bills, from before the restaurant was VAT-exempt and stopped the service charge
 function showReceipt(bill, t, payments, seniors, guests, billId, past) {
   const NAMES = Object.fromEntries(METHODS);
   const change = payments.reduce((s, p) => s + (p.method === 'cash' ? Number(p.received) - Number(p.amount) : 0), 0);
@@ -2650,7 +2660,7 @@ function showReceipt(bill, t, payments, seniors, guests, billId, past) {
       ${past?.who ? row('Taken by', `${esc(past.who)} · ${new Date(past.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`, 'sub-line') : ''}</div>
     <h2>Bill</h2>
     <div class="breakdown">
-      ${bill.lines.map(l => row(`${l.qty}× ${esc(l.name)}`, peso(l.qty * l.price))).join('')}
+      ${bill.lines.map(l => row(`${l.qty}× ${esc(l.name)}${crabs(l.pieces)}`, peso(l.qty * l.price))).join('')}
       ${row('Subtotal', peso(t.gross))}
       ${t.vatRemoved ? row(`VAT exemption · ${seniors} Senior/PWD`, `−${peso(t.vatRemoved)}`) : ''}
       ${t.discount ? row(`20% Senior/PWD discount · ${seniors}`, `−${peso(t.discount)}`) : ''}
@@ -2668,11 +2678,11 @@ const openRecipes = new Set();
 const recipesEl = document.getElementById('recipes');
 const refreshAll = () => { renderMeals(); renderOrder(); renderRecipes(); };
 
-// markup = (price − cost) ÷ cost; per-kg prices aren't per portion, so no markup for those
+// markup = (price − cost) ÷ cost; per-kg prices aren't per portion and crab prices are typed on the order, so no markup for those
 function recipeSub(r) {
-  const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price), each = r.pricing !== 'per_kg' && cost > 0 && price > 0;
+  const cost = recipeCost(r.id, data.items, data.ingredients), price = Number(r.price), crab = usesCrab(r.id), each = !crab && r.pricing !== 'per_kg' && cost > 0 && price > 0;
   // D77: each figure is a column, lined up across dishes on a computer
-  return `<span class="col">Cost <span class="cost-val">${peso(cost)}</span></span><span class="col">Price ${pricePeso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}</span>`
+  return `<span class="col">Cost <span class="cost-val">${peso(cost)}</span></span><span class="col">${crab ? 'Priced per order' : `Price ${pricePeso(price)}${r.pricing === 'per_kg' ? '/kg' : ''}`}</span>`
     + (each ? `<span class="col">Markup <span class="${price >= cost ? 'gain' : 'loss'}">${Math.round((price - cost) / cost * 100)}%</span></span>`
       // F64: food cost as a share of the price; above 40% the dish is too cheap for what goes in it
       + `<span class="col">Food cost <span class="${cost / price > .4 ? 'loss' : ''}">${Math.round(cost / price * 100)}%</span></span>` : '');
@@ -2688,13 +2698,13 @@ function renderRecipes() {
     return `<details class="recipe" data-id="${r.id}" data-k="recipe:${r.id}" data-anim="enter" ${openRecipes.has(r.id) ? 'open' : ''}>
       <summary>${esc(r.name)}${lines.length ? '' : '<span class="none-tag">No ingredients</span>'}<span class="sub">${recipeSub(r)}</span></summary>
       <ul class="list">
-        <li><label for="p-${r.id}">Menu price</label>
+        ${usesCrab(r.id) ? '<li><span>Price</span><span class="unit" style="margin-left:auto">Typed in on each order</span></li>' : `<li><label for="p-${r.id}">Menu price</label>
           <span class="editor"><span class="peso">₱</span>
             <input id="p-${r.id}" class="price-input" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" value="${fmt(r.price)}">
             <select class="field pricing-input" aria-label="How ${esc(r.name)} is priced">
               <option value="fixed" ${r.pricing !== 'per_kg' ? 'selected' : ''}>each</option>
               <option value="per_kg" ${r.pricing === 'per_kg' ? 'selected' : ''}>per kg</option></select>
-            <span class="saved" aria-live="polite"></span></span></li>
+            <span class="saved" aria-live="polite"></span></span></li>`}
         ${lines.map(l => { const i = byId[l.ingredient_id]; return `
         <li><label for="q-${r.id}-${i.id}">${esc(i.name)}<span class="line-sub ing-cost" data-ing="${i.id}">${lineCost(l.qty, i)}</span></label>
           <span class="editor">
@@ -3043,7 +3053,7 @@ function renderReport(r, exps) {
   pnl.innerHTML = (p ? '<div class="pnl-cols"><span></span><span class="cols">vs last month</span><span><span class="cols">This month</span></span></div>' : '')
     + row(`Sales at menu prices · ${r.bills} ${r.bills === 1 ? 'bill' : 'bills'}`, peso(r.gross), '', r.gross, p?.gross)
     + (Number(r.discounts) ? row('Senior/PWD discounts', `−${peso(r.discounts)}`, 'sub-line', -r.discounts, -p?.discounts) : '')
-    + row('Service charge', peso(r.service_charge), 'sub-line', r.service_charge, p?.service_charge)
+    + (Number(r.service_charge) || Number(p?.service_charge) ? row('Service charge', peso(r.service_charge), 'sub-line', r.service_charge, p?.service_charge) : '')
     + row('Collected', peso(r.collected), 'grand', r.collected, p?.collected)
     + row('Ingredient cost of dishes sold', peso(-r.ingredient_cost), '', -r.ingredient_cost, -p?.ingredient_cost)
     + row('Stock losses', peso(-r.loss_value), '', -r.loss_value, -p?.loss_value)
@@ -3089,8 +3099,8 @@ async function renderMonthExtras({ month, m0, bills, voids, closings, orders, bu
       ${METHODS.map(([m, name]) => row(name, `${peso(by[m] || 0)} | <span class="pct">${total ? pct((by[m] || 0) / total) : '—'}</span>`)).join('')}
       ${row(`Average bill · ${bills.length} ${bills.length === 1 ? 'bill' : 'bills'}`, bills.length ? peso(total / bills.length) : '—')}
       ${row(`Average per guest · ${guests} ${guests === 1 ? 'guest' : 'guests'}`, guests ? peso(total / guests) : '—')}
-      ${row('Service charge collected', peso(svc))}
-      <div class="svc-split" data-svc="${svc}"><label for="svc-staff">Split between <input class="field" id="svc-staff" type="number" min="1" step="1" inputmode="numeric" value="${n}" aria-label="Number of staff sharing the service charge"> staff</label><span id="svc-share">${n ? `${peso(svc / n)} each` : '—'}</span></div></div>`;
+      ${svc ? `${row('Service charge collected', peso(svc))}
+      <div class="svc-split" data-svc="${svc}"><label for="svc-staff">Split between <input class="field" id="svc-staff" type="number" min="1" step="1" inputmode="numeric" value="${n}" aria-label="Number of staff sharing the service charge"> staff</label><span id="svc-share">${n ? `${peso(svc / n)} each` : '—'}</span></div>` : ''}</div>`;
   }
   // F83: sales (collected) for each day of the month
   if (!bills) document.getElementById('sales-days').innerHTML = fail;

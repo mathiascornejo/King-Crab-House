@@ -560,6 +560,13 @@ end $$;
 alter table recipes add column if not exists pricing text not null default 'fixed' check (pricing in ('fixed', 'per_kg'));
 grant update (pricing) on recipes to authenticated;  -- covered by the "owner edit menu price" policy
 alter table order_items add column if not exists note text check (length(note) <= 120);
+-- crab dishes (recipes that use the ingredient 'crab'): crabs used by the whole line, typed in on the order.
+-- Empty on other dishes and on older orders, which used the recipe's amount.
+alter table order_items add column if not exists pieces int check (pieces >= 0);
+-- how much of an ingredient an order line used
+create or replace function amount_used(ingredient_id text, per_dish numeric, qty int, pieces int) returns numeric language sql immutable as $$
+  select case when ingredient_id = 'crab' and pieces is not null then pieces else per_dish * qty end
+$$;
 alter table ingredients add column if not exists min_stock numeric not null default 0 check (min_stock >= 0);
 
 create table if not exists bills (
@@ -616,7 +623,8 @@ create policy "owner read payments" on payments for select to authenticated usin
 create policy "owner read voids" on voids for select to authenticated using (app_role() = 'owner');
 create policy "owner read closings" on day_closings for select to authenticated using (app_role() = 'owner');
 
--- place_order: optional note per item; per-kg items need the weight and are priced by it
+-- place_order: optional note per item; per-kg items need the weight and are priced by it;
+-- crab dishes need the crab pieces and the total price of the line, which replace the recipe's crabs and the menu price
 create or replace function place_order(table_no int, items jsonb) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare new_id bigint;
@@ -633,29 +641,39 @@ begin
   if exists (select 1 from jsonb_array_elements(items) x
              where (x->>'qty') !~ '^[0-9]{1,4}$' or (x->>'qty')::int < 1
                 or coalesce(x->>'weight', '') !~ '^([0-9]{1,3}(\.[0-9]{1,3})?)?$'
+                or coalesce(x->>'pieces', '') !~ '^[0-9]{0,3}$'
+                or coalesce(x->>'total', '') !~ '^([0-9]{1,6}(\.[0-9]{1,2})?)?$'
                 or not exists (select 1 from recipes r where r.id = x->>'recipe_id')) then
     raise exception 'Invalid order item';
   end if;
+  if exists (select 1 from jsonb_array_elements(items) x join recipe_ingredients ri on ri.recipe_id = x->>'recipe_id' and ri.ingredient_id = 'crab'
+             where coalesce(nullif(x->>'pieces', '')::int, 0) <= 0 or coalesce(nullif(x->>'total', '')::numeric, 0) <= 0) then
+    raise exception 'Enter the crab pieces and total price for crab dishes';
+  end if;
   if exists (select 1 from jsonb_array_elements(items) x join recipes r on r.id = x->>'recipe_id'
-             where r.pricing = 'per_kg' and coalesce(nullif(x->>'weight', '')::numeric, 0) <= 0) then
+             where r.pricing = 'per_kg' and coalesce(nullif(x->>'weight', '')::numeric, 0) <= 0
+               and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = r.id and ri.ingredient_id = 'crab')) then
     raise exception 'Enter the weight for market-price items';
   end if;
   insert into orders (table_no) values (place_order.table_no) returning id into new_id;
-  insert into order_items (order_id, recipe_id, qty, price, note)
+  insert into order_items (order_id, recipe_id, qty, price, pieces, note)
     select new_id, r.id, sum((x->>'qty')::int),
-           case when r.pricing = 'per_kg' then r.price * sum(nullif(x->>'weight', '')::numeric) / sum((x->>'qty')::int) else r.price end,
+           case when c.recipe_id is not null then sum(nullif(x->>'total', '')::numeric) / sum((x->>'qty')::int)
+                when r.pricing = 'per_kg' then r.price * sum(nullif(x->>'weight', '')::numeric) / sum((x->>'qty')::int) else r.price end,
+           case when c.recipe_id is not null then sum(nullif(x->>'pieces', '')::int) end,
            left(string_agg(nullif(trim(x->>'note'), ''), '; '), 120)
-    from jsonb_array_elements(items) x join recipes r on r.id = x->>'recipe_id' group by r.id, r.price, r.pricing;
+    from jsonb_array_elements(items) x join recipes r on r.id = x->>'recipe_id'
+    left join recipe_ingredients c on c.recipe_id = r.id and c.ingredient_id = 'crab'
+    group by r.id, r.price, r.pricing, c.recipe_id;
   insert into order_item_costs (order_id, recipe_id, unit_cost)
     select new_id, oi.recipe_id,
-           (select coalesce(sum(ri.qty * c.cost), 0) from recipe_ingredients ri
+           (select coalesce(sum(amount_used(ri.ingredient_id, ri.qty, oi.qty, oi.pieces) * c.cost), 0) / oi.qty from recipe_ingredients ri
             left join ingredient_costs c on c.ingredient_id = ri.ingredient_id where ri.recipe_id = oi.recipe_id)
     from order_items oi where oi.order_id = new_id;
   update ingredients i set stock = i.stock - need.amt
-  from (select ri.ingredient_id, sum(ri.qty * (x->>'qty')::int) amt
-        from jsonb_array_elements(items) x
-        join recipe_ingredients ri on ri.recipe_id = x->>'recipe_id'
-        group by ri.ingredient_id) need
+  from (select ri.ingredient_id, sum(amount_used(ri.ingredient_id, ri.qty, oi.qty, oi.pieces)) amt
+        from order_items oi join recipe_ingredients ri on ri.recipe_id = oi.recipe_id
+        where oi.order_id = new_id group by ri.ingredient_id) need
   where i.id = need.ingredient_id;
   return new_id;
 exception when check_violation then
@@ -724,10 +742,13 @@ end $$;
 revoke execute on function close_table(int, int, int, numeric, jsonb) from public, anon;
 grant execute on function close_table(int, int, int, numeric, jsonb) to authenticated;
 
--- void_item: take items off a table's open bill (newest first) and put their ingredients back in stock
-create or replace function void_item(table_no int, recipe_id text, qty int) returns int
+-- void_item: take items off a table's open bill (newest first) and put their ingredients back in stock.
+-- price picks the bill line, since the same crab dish can be on the bill at different prices.
+drop function if exists void_item(int, text, int);
+drop function if exists void_item(int, text, int, text);
+create or replace function void_item(table_no int, recipe_id text, qty int, reason text default null, price numeric default null) returns int
 language plpgsql security definer set search_path = public as $$
-declare left_to_void int := qty; take int; r record;
+declare left_to_void int := qty; take int; crabs int; r record;
 begin
   if app_role() not in ('owner', 'staff') then
     raise exception 'Not signed in';
@@ -735,32 +756,38 @@ begin
   if qty is null or qty < 1 then
     raise exception 'Nothing to void';
   end if;
-  if (select coalesce(sum(oi.qty), 0) from orders o join order_items oi on oi.order_id = o.id
-      where o.table_no = void_item.table_no and o.paid_at is null and oi.recipe_id = void_item.recipe_id) < qty then
-    raise exception 'That many are not on the bill';
+  if reason not in ('Wrong dish', 'Changed mind', 'Kitchen mistake') then
+    raise exception 'Pick a reason';
   end if;
-  for r in select oi.order_id, oi.qty, oi.price from orders o join order_items oi on oi.order_id = o.id
+  -- half a centavo either way: a total split over several dishes has endless decimals
+  for r in select oi.order_id, oi.qty, oi.price, oi.pieces from orders o join order_items oi on oi.order_id = o.id
            where o.table_no = void_item.table_no and o.paid_at is null and oi.recipe_id = void_item.recipe_id
+             and (void_item.price is null or oi.price is null or abs(oi.price - void_item.price) < 0.005)
            order by o.created_at desc loop
     exit when left_to_void = 0;
     take := least(left_to_void, r.qty);
+    -- shortcut: voiding part of a line gives back its even share of the crabs, rounded; ask for the count if that's ever off
+    crabs := round(r.pieces::numeric * take / r.qty);
     if take = r.qty then
       delete from order_items oi where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id;
       delete from order_item_costs c where c.order_id = r.order_id and c.recipe_id = void_item.recipe_id;
     else
-      update order_items oi set qty = oi.qty - take where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id;
+      update order_items oi set qty = oi.qty - take, pieces = oi.pieces - crabs where oi.order_id = r.order_id and oi.recipe_id = void_item.recipe_id;
     end if;
-    insert into voids (table_no, recipe_id, qty, price) values (void_item.table_no, void_item.recipe_id, take, r.price);
+    update ingredients i set stock = i.stock + amount_used(ri.ingredient_id, ri.qty, take, crabs)
+      from recipe_ingredients ri where ri.recipe_id = void_item.recipe_id and i.id = ri.ingredient_id;
+    insert into voids (table_no, recipe_id, qty, price, reason) values (void_item.table_no, void_item.recipe_id, take, r.price, void_item.reason);
     left_to_void := left_to_void - take;
   end loop;
-  update ingredients i set stock = i.stock + ri.qty * void_item.qty
-    from recipe_ingredients ri where ri.recipe_id = void_item.recipe_id and i.id = ri.ingredient_id;
+  if left_to_void > 0 then
+    raise exception 'That many are not on the bill'; -- undoes everything above
+  end if;
   delete from orders o where o.table_no = void_item.table_no and o.paid_at is null
     and not exists (select 1 from order_items oi where oi.order_id = o.id);
   return qty;
 end $$;
-revoke execute on function void_item(int, text, int) from public, anon;
-grant execute on function void_item(int, text, int) to authenticated;
+revoke execute on function void_item(int, text, int, text, numeric) from public, anon;
+grant execute on function void_item(int, text, int, text, numeric) to authenticated;
 
 -- edit_inventory now also sets the low-stock level (null = leave it)
 drop function if exists edit_inventory(text, numeric, numeric);
@@ -988,14 +1015,14 @@ begin
             where a.ingredient_id = i.id and a.reason in ('dead', 'waste') and a.change < 0
               and (a.created_at at time zone 'Asia/Manila')::date >= m0 and (a.created_at at time zone 'Asia/Manila')::date < m1
             group by 1) d),
-        'sold', (select coalesce(sum(oi.qty * ri.qty), 0) from orders o join order_items oi on oi.order_id = o.id
+        'sold', (select coalesce(sum(amount_used(ri.ingredient_id, ri.qty, oi.qty, oi.pieces)), 0) from orders o join order_items oi on oi.order_id = o.id
                  join recipe_ingredients ri on ri.recipe_id = oi.recipe_id and ri.ingredient_id = i.id
                  where (o.created_at at time zone 'Asia/Manila')::date >= m0 and (o.created_at at time zone 'Asia/Manila')::date < m1)
       ) order by i.name), '[]') from ingredients i where i.batch_tracked),
     -- saved forecasts for finished days this month, with what dishes ordered that day actually used
     'forecasts', (select coalesce(jsonb_agg(jsonb_build_object('day', f.day, 'ingredient_id', f.ingredient_id, 'ingredient', i.name, 'unit', i.unit,
         'model', f.model, 'staff', f.staff,
-        'actual', (select coalesce(sum(oi.qty * ri.qty), 0) from orders o join order_items oi on oi.order_id = o.id
+        'actual', (select coalesce(sum(amount_used(ri.ingredient_id, ri.qty, oi.qty, oi.pieces)), 0) from orders o join order_items oi on oi.order_id = o.id
                    join recipe_ingredients ri on ri.recipe_id = oi.recipe_id and ri.ingredient_id = f.ingredient_id
                    where (o.created_at at time zone 'Asia/Manila')::date = f.day)
       ) order by f.day), '[]') from forecasts f join ingredients i on i.id = f.ingredient_id
@@ -1167,27 +1194,8 @@ end $$;
 revoke execute on function move_table(int, int) from public, anon;
 grant execute on function move_table(int, int) to authenticated;
 
--- F13: why an item was voided. The 3-argument void_item stays as it was; this one voids through it, then notes the reason.
+-- F13: why an item was voided (void_item writes it)
 alter table voids add column if not exists reason text check (length(reason) <= 40);
-create or replace function void_item(table_no int, recipe_id text, qty int, reason text) returns int
-language plpgsql security definer set search_path = public as $$
-declare n int;
-begin
-  if app_role() not in ('owner', 'staff') then
-    raise exception 'Not signed in';
-  end if;
-  if reason is null or reason not in ('Wrong dish', 'Changed mind', 'Kitchen mistake') then
-    raise exception 'Pick a reason';
-  end if;
-  n := void_item(void_item.table_no, void_item.recipe_id, void_item.qty);
-  -- the rows just written: same transaction, so the same now()
-  update voids v set reason = void_item.reason
-    where v.created_at = now() and v.table_no = void_item.table_no and v.recipe_id = void_item.recipe_id
-      and v.reason is null and v.created_by is not distinct from auth.uid();
-  return n;
-end $$;
-revoke execute on function void_item(int, text, int, text) from public, anon;
-grant execute on function void_item(int, text, int, text) to authenticated;
 
 -- F47: an expense paid from the cash drawer comes off the cash expected when the day is closed.
 -- New 2-argument close_day; the 1-argument one stays as it was.
