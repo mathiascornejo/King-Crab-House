@@ -769,6 +769,44 @@
   .shop-name .ic { width:22px; height:22px; color:var(--label2); }
   /* F35, F33: the list's cost and Share */
   .shop-total { font-weight:600; align-items:center; }
+  /* /edit (edit.js): the date and time bar, the calendar pop-up and the log */
+  .demo-tag.real { color:var(--red-text); background:color-mix(in srgb, var(--red) 12%, transparent); }
+  a.signout { display:inline-flex; align-items:center; text-decoration:none; }
+  .edit-mode .floor-legend { display:none; }
+  .when { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
+  #when-bar { padding:16px 0; border-bottom:1px solid var(--label); }
+  .when-date { display:flex; align-items:center; gap:10px; height:48px; padding:0 16px; border:1.5px solid var(--label); background:none; color:var(--label); font:600 16px var(--font); cursor:pointer; white-space:nowrap; }
+  .when-date:hover { background:var(--fill); }
+  .when-date .ic { width:18px; height:18px; }
+  .when-time, .when-half { display:flex; align-items:center; gap:6px; }
+  .when-half { margin-left:8px; gap:0; } .when-half .chip { min-height:48px; padding:0 14px; font-weight:600; } .when-half .chip + .chip { border-left:0; }
+  .when .when-digit { width:40px; height:48px; padding:0; border:1.5px solid var(--sep); border-radius:0; background:var(--fill); color:var(--label); font:700 20px var(--font); text-align:center; font-variant-numeric:tabular-nums; }
+  .when .when-digit:focus { outline:none; border-color:var(--label); background:var(--card); }
+  .when .when-digit::placeholder { color:var(--sep); }
+  .when-date:focus-visible, .when-half .chip:focus-visible, .month-grid button:focus-visible { outline:2px solid var(--label); outline-offset:2px; position:relative; z-index:1; }
+  .when-note { flex-basis:100%; margin:0; font-size:14px; } .when-note:empty { display:none; }
+  .list li.when-row { flex-wrap:wrap; gap:8px 16px; padding-top:12px; padding-bottom:12px; } .when-row > span:first-child { flex-basis:100%; }
+  @media (max-width:500px) { #when-bar .when-date { width:100%; } }
+  #month-dlg { width:min(400px, 100%); }
+  .month-nav { display:flex; } .month-nav button { width:44px; font-size:26px; line-height:1; } .month-nav button:disabled { opacity:.25; cursor:default; }
+  .month-quick { display:flex; gap:8px; margin:12px 0; }
+  .month-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center; }
+  .month-grid span { padding:8px 0; font-size:12px; font-weight:700; color:var(--label2); }
+  .month-grid button { height:46px; border:0; background:none; color:var(--label); font:500 16px var(--font); font-variant-numeric:tabular-nums; cursor:pointer; }
+  .month-grid button:hover:not(:disabled) { background:var(--fill); }
+  .month-grid button[aria-current] { box-shadow:inset 0 0 0 1.5px var(--red); font-weight:700; }
+  .month-grid button[aria-pressed="true"] { background:var(--red); color:var(--on-accent); font-weight:700; }
+  .month-grid button:disabled { opacity:.3; cursor:default; }
+  #bill-edit { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:16px; padding:12px 16px; background:var(--fill); }
+  #bill-edit p { flex:1 1 220px; margin:0; font-size:15px; } #bill-edit .btn { margin:0; }
+  .log-sort, .log-pick { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .log-head { display:flex; justify-content:space-between; gap:12px; margin:24px 0 0; padding-bottom:8px; border-bottom:1px solid var(--label); font-size:16px; font-weight:700; } .log-head span + span { font-weight:400; font-size:14px; color:var(--label2); white-space:nowrap; }
+  .log-rows { margin:0; padding:0; list-style:none; font-variant-numeric:tabular-nums; }
+  .log-rows li { display:grid; grid-template-columns:120px 1fr auto 48px; align-items:center; gap:4px 12px; padding:8px 0; border-bottom:.5px solid var(--sep); }
+  .log-time { font-size:14px; color:var(--label2); } .log-what small { display:block; font-size:14px; color:var(--label2); } .log-size { font-weight:600; text-align:right; }
+  .log-rows .inv-btn { grid-area:auto; }
+  .log-empty { margin:24px 0; }
+  @media (max-width:500px) { .log-rows li { grid-template-columns:1fr auto 48px; } .log-time { grid-column:1; grid-row:1; } .log-what { grid-column:1; grid-row:2; } .log-size { grid-column:2; grid-row:1 / 3; max-width:130px; } .log-rows .inv-btn { grid-column:3; grid-row:1 / 3; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } .more::details-content { transition:none; } }
 </style>
 </head>
@@ -1093,7 +1131,8 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="calc.js?v=7"></script><!-- bump v when calc.js changes, so phones don't keep an old copy -->
+<script src="calc.js?v=8"></script><!-- bump v when calc.js or edit.js changes, so phones don't keep an old copy -->
+<script src="edit.js?v=1"></script>
 <script>
 // Supabase → Project Settings → API. The anon key is safe to put in a page (RLS limits it).
 const SUPABASE_URL = 'https://ndknssmzfabnhwnhkucm.supabase.co';
@@ -1101,16 +1140,19 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Test version: the same page opened with ?test reads and writes the sample data in the `demo` schema instead
-const DEMO = new URLSearchParams(location.search).has('test');
+// Edit version: opened with /edit on the end, for past orders and dated inventory changes (edit.js)
+const { demo: DEMO, edit: EDIT } = siteMode(location.search, location.hash);
 const headers = { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(DEMO ? { 'Accept-Profile': 'demo', 'Content-Profile': 'demo' } : {}) };
 if (DEMO) {
   document.title += ' · Test';
-  document.querySelector('.title-row h1').insertAdjacentHTML('beforeend', ' <span class="demo-tag">Test version · sample data</span>');
+  if (!EDIT) document.querySelector('.title-row h1').insertAdjacentHTML('beforeend', ' <span class="demo-tag">Test version · sample data</span>');
 }
+const EDIT_URL = `${location.pathname}?${DEMO ? 'test/' : ''}edit`;
+if (EDIT) { history.replaceState(null, '', EDIT_URL + location.hash.replace(/\/edit\/?$/i, '')); setupEdit(); }
 // every request carries the signed-in user's token; the database decides what owner/staff may do
 async function api(path, opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers: { ...headers, ...opts.headers, Authorization: `Bearer ${session?.access_token}` } });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers: { ...headers, ...(EDIT && logHeaders(path)), ...opts.headers, Authorization: `Bearer ${session?.access_token}` } });
   const t = await r.text();
   if (!r.ok) throw new Error(t || r.status);
   return t ? JSON.parse(t) : null;
@@ -1325,6 +1367,7 @@ async function load() {
       // last 30 days for History, plus any older bill that is still open
       api(`orders?select=*,order_items(recipe_id,line,qty,price,pieces,note),order_item_costs(recipe_id,line,unit_cost)&or=(created_at.gte."${since}",paid_at.is.null)&order=created_at.desc&limit=1000`),
     ]);
+    if (EDIT) orders.splice(0, Infinity, ...orders.filter(o => o.paid_at)); // open bills belong to today, so every table is free
     // costs come from owner-only tables; for staff these embeds are simply empty
     for (const i of ingredients) { i.cost = Number(i.ingredient_costs?.cost ?? 0); i.estimated = i.ingredient_costs?.estimated === true; }
     for (const o of orders) for (const it of o.order_items) it.unit_cost = o.order_item_costs?.find(c => c.recipe_id === it.recipe_id && c.line === it.line)?.unit_cost ?? null;
@@ -1376,7 +1419,7 @@ function tabCount(hash, n) {
   a.setAttribute('aria-label', `${a.textContent.replace(/\d+$/, '').trim()}${n ? `, ${n}` : ''}`);
 }
 // items deleted in Portions stay in data.recipes so past orders and bills still show their names
-const onMenu = () => data.recipes.filter(r => !r.archived_at);
+const onMenu = () => data.recipes.filter(r => !r.archived_at || billEdit?.prices[r.id] !== undefined);
 // ingredients deleted in Inventory stay in data.ingredients so past purchases still show their names; one that a dish on the menu uses is always listed
 const dishesWith = id => onMenu().filter(r => data.items.some(it => it.recipe_id === r.id && it.ingredient_id === id));
 const onShelf = () => data.ingredients.filter(i => !i.archived_at || dishesWith(i.id).length);
@@ -1390,7 +1433,7 @@ const dayKey = d => new Date(d).toDateString();
 const dayLabel = k => k === dayKey(Date.now()) ? 'Today' : k === dayKey(Date.now() - 864e5) ? 'Yesterday'
   : new Date(k).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 const todayISO = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local (Manila)
-const isSoldOut = r => r.sold_out_on === todayISO();
+const isSoldOut = r => !EDIT && r.sold_out_on === todayISO();
 const level = n => n === 0 ? 'out' : n < 5 ? 'low' : 'ok';
 const portions = n => `${n}<small>${n === 1 ? 'portion' : 'portions'}</small>`;
 let meals = [];
@@ -1769,7 +1812,7 @@ document.fonts.ready.then(() => moveInk(false));
 addEventListener('resize', () => moveInk(false));
 function showTab() {
   // staff take orders and payments; the owner sees everything
-  const allowed = role === 'owner' ? ['#dashboard', '#order', '#billing', '#history', '#inventory', '#portions', '#reports'] : ['#order', '#billing'];
+  const allowed = EDIT ? EDIT_TABS : role === 'owner' ? ['#dashboard', '#order', '#billing', '#history', '#inventory', '#portions', '#reports'] : ['#order', '#billing'];
   const tab = allowed.includes(location.hash) ? location.hash.slice(1) : allowed[0].slice(1);
   const apply = () => {
     for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== tab;
@@ -1781,8 +1824,9 @@ function showTab() {
   if (tab === 'reports' && shownTab !== 'reports') calFill = true;
   shownTab = tab;
   if (tab === 'reports' && role === 'owner') loadReport();
+  if (EDIT) { document.getElementById('when-bar').hidden = tab === 'log'; if (tab === 'log' && role === 'owner') loadLog(); }
 }
-addEventListener('hashchange', showTab);
+addEventListener('hashchange', () => !EDIT && siteMode('', location.hash).edit ? location.href = EDIT_URL : showTab()); // /edit typed after a tab's name
 showTab();
 
 // Ring = forecast days of cover ÷ the days a restock buys; red when it's time to reorder.
@@ -1828,6 +1872,7 @@ let invIng = null;
 const blendedCost = (ing, qty, total) => (Math.max(Number(ing.stock), 0) * ing.cost + total) / (Math.max(Number(ing.stock), 0) + qty);
 
 function openBuy(id) {
+  if (EDIT && !whenReady()) return;
   invIng = data.ingredients.find(i => i.id === id);
   document.getElementById('buy-recent').open = false; // starts closed every time
   const [perLabel, f] = per(invIng.unit);
@@ -1898,17 +1943,21 @@ const purchaseDlg = document.getElementById('purchase-dlg'), purchaseForm = docu
 document.getElementById('stock-history').addEventListener('click', e => {
   if (e.target.closest('#show-older')) { showOlder = true; return renderStockHistory(); }
   const p = stockHistory[e.target.closest('[data-n]')?.dataset.n];
-  if (!p) return;
+  if (p) openPurchase(p);
+});
+function openPurchase(p) {
   editingPurchase = p;
+  if (EDIT) purchaseWhen.set(p.created_at);
   const ing = data.ingredients.find(i => i.id === p.ingredient_id);
-  document.getElementById('purchase-sub').textContent = `${ing?.name || p.ingredient_id} · ${new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}`;
+  document.getElementById('purchase-sub').textContent = `${ing?.name || p.ingredient_id}${EDIT ? '' : ` · ${new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}`}`;
   document.getElementById('purchase-unit').textContent = ing?.unit || '';
   purchaseForm.qty.value = fmt(p.qty); purchaseForm.cost.value = fmt(p.total_cost);
   purchaseDlg.showModal(); purchaseForm.qty.focus(); purchaseForm.qty.select();
-});
+}
 // takes its amount back out of stock; Undo records the same purchase again (dated now)
 document.getElementById('purchase-delete').addEventListener('click', async e => {
   const btn = e.currentTarget, p = editingPurchase;
+  if (EDIT) return deletePurchase(btn, p);
   btn.disabled = true;
   try {
     const r = await api('rpc/delete_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: p.id }) });
@@ -1932,11 +1981,13 @@ purchaseForm.addEventListener('submit', async e => {
   e.preventDefault();
   const qty = Number(purchaseForm.qty.value), total = Number(purchaseForm.cost.value), btn = submitButtons(purchaseForm);
   if (!(qty > 0) || !(total >= 0) || purchaseForm.cost.value === '') return showToast('Amount must be above 0 and total paid 0 or more', true);
+  if (EDIT && !whenReady(purchaseWhen)) return;
   btn.disabled = true;
   try {
     // untouched fields send the exact stored value, so display rounding isn't saved as a change
-    const r = await api('rpc/edit_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: editingPurchase.id,
-      qty: qty === fmt(editingPurchase.qty) ? Number(editingPurchase.qty) : qty, total_cost: total === fmt(editingPurchase.total_cost) ? Number(editingPurchase.total_cost) : total }) });
+    const p = editingPurchase, exactQty = qty === fmt(p.qty) ? Number(p.qty) : qty, exactTotal = total === fmt(p.total_cost) ? Number(p.total_cost) : total;
+    if (EDIT) { await savePurchase(p, exactQty, exactTotal); purchaseDlg.close(); showToast('Purchase updated'); return await logChanged(); }
+    const r = await api('rpc/edit_purchase', { method: 'POST', body: JSON.stringify({ purchase_id: p.id, qty: exactQty, total_cost: exactTotal }) });
     const ing = data.ingredients.find(i => i.id === editingPurchase.ingredient_id);
     if (ing) Object.assign(ing, { stock: Number(r.stock), cost: Number(r.cost), estimated: false });
     purchaseDlg.close();
@@ -1962,7 +2013,7 @@ async function loadStockHistory() {
   } catch { document.getElementById('stock-history').innerHTML = '<li>Could not load purchases.</li>'; }
 }
 function renderStockHistory() {
-  const dayOf = p => new Date(p.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  const dayOf = p => new Date(p.created_at).toLocaleDateString([], { timeZone: EDIT ? 'Asia/Manila' : undefined, year: 'numeric', month: 'short', day: 'numeric' });
   const totals = {};
   for (const p of stockHistory) totals[dayOf(p)] = (totals[dayOf(p)] || 0) + Number(p.total_cost);
   let day = '', older = 0;
@@ -2016,6 +2067,7 @@ let editUnit = 'g'; // the unit the pop-up's price box is in
 // the average price per g / pc / mL; an untouched box keeps the exact saved price, not its rounded text
 const editCost = () => { const f = per(editUnit)[1], v = Number(editForm.price.value); return v === fmt(invIng.cost * f) ? Number(invIng.cost) : v / f; };
 function openEdit(id) {
+  if (EDIT && !whenReady()) return;
   invIng = data.ingredients.find(i => i.id === id);
   document.getElementById('edit-title').textContent = invIng.name;
   editForm.elements.name.value = invIng.name;
@@ -2069,6 +2121,7 @@ function updateCountPreview() {
   document.getElementById('count-preview').innerHTML = countChanges().map(c => `${esc(c.ing.name)} ${fmt(c.ing.stock)} → <strong>${fmt(c.v)} ${c.ing.unit}</strong>`).join('<br>') || 'No changes yet.';
 }
 document.getElementById('count-open').addEventListener('click', () => {
+  if (EDIT && !whenReady()) return;
   document.getElementById('count-list').innerHTML = onShelf().map(i => `<li><label for="c-${i.id}">${esc(i.name)}</label><span class="editor">
     <input id="c-${i.id}" type="number" min="0" step="any" inputmode="decimal" data-id="${i.id}" value="${fmt(i.stock)}"><span class="unit">${i.unit}</span></span></li>`).join('');
   updateCountPreview();
@@ -2162,10 +2215,10 @@ editForm.addEventListener('submit', async e => {
 const cart = {}, notes = {}, weights = {}, pieces = {}, totals = {}; // recipe_id -> qty / note text / total kg for per-kg items / a list with the crabs, and one with the price, of each crab dish
 let table = null;
 // F2: the order being built stays on this device until it is sent, so a reload or a dropped connection doesn't lose it
-const DRAFT = 'order-draft';
+const DRAFT = EDIT ? `order-draft-edit${DEMO ? '-test' : ''}` : 'order-draft';
 { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null');
   if (d) { Object.assign(cart, d.cart); Object.assign(notes, d.notes); Object.assign(weights, d.weights); Object.assign(pieces, d.crabPieces); Object.assign(totals, d.crabTotals); table = d.table; } }
-const saveDraft = () => localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights, crabPieces: pieces, crabTotals: totals }));
+const saveDraft = () => billEdit || localStorage.setItem(DRAFT, JSON.stringify({ table, cart, notes, weights, crabPieces: pieces, crabTotals: totals }));
 // what's typed for each crab dish of a kind in the order, one entry per dish
 const crabRows = id => Array.from({ length: cart[id] || 0 }, (_, i) => ({ pieces: pieces[id]?.[i] ?? '', total: totals[id]?.[i] ?? '' }));
 
@@ -2262,12 +2315,12 @@ function renderOrder() {
   // how many more of each meal fit once the cart's ingredients are set aside
   const used = {};
   for (const it of data.items) used[it.ingredient_id] = (used[it.ingredient_id] || 0) + (it.ingredient_id === 'crab' ? crabRows(it.recipe_id).reduce((s, c) => s + (Number(c.pieces) || Number(it.qty)), 0) : (cart[it.recipe_id] || 0) * Number(it.qty));
-  const left = computeServings(onMenu(), data.items, data.ingredients.map(i => ({ ...i, stock: Number(i.stock) - (used[i.id] || 0) })));
+  const left = computeServings(onMenu(), data.items, data.ingredients.map(i => ({ ...i, stock: Number(i.stock) + (billEdit?.back[i.id] || 0) - (used[i.id] || 0) })));
   const item = r => {
     const n = cart[r.id] || 0;
     const crab = usesCrab(r.id), perKg = byKg(r), soldOut = isSoldOut(r);
     const note = (notes[r.id] || '').trim();
-    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${crab ? '' : `${pricePeso(r.price)}${perKg ? '/kg' : ''} · `}${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
+    return `<li${soldOut || (r.servings === 0 && n === 0) ? ' class="dim"' : ''}><span class="line-name">${esc(r.name)}<span class="line-sub">${crab ? '' : `${pricePeso(priceOf(r))}${perKg ? '/kg' : ''} · `}${soldOut ? '<span class="soldout-tag">Sold out today</span>' : r.servings === 0 && n === 0 ? 'Out of stock' : r.servings <= 3 ? `<span class="only-left">${r.servings ? `Only ${r.servings} left` : 'None left'}</span>` : `${r.servings} more available`}${n && note ? `<span class="note">Note: ${esc(note)}</span>` : ''}</span></span>
       <span class="editor">
         <button type="button" class="step" data-id="${r.id}" data-dir="-1" aria-label="Remove one ${esc(r.name)}" ${n ? '' : 'disabled'}>−</button>
         <span class="qty ${n ? '' : 'zero'}" data-k="qty:${r.id}" aria-label="${n} in order">${n}</span>
@@ -2305,7 +2358,9 @@ document.getElementById('table-bill').addEventListener('click', async e => {
 });
 // crab dishes cost the totals typed in; per-kg items are priced by the weight entered; fixed items by count
 const byKg = r => r.pricing === 'per_kg' && !usesCrab(r.id);
-const lineTotal = r => usesCrab(r.id) ? crabRows(r.id).reduce((s, c) => s + Number(c.total), 0) : byKg(r) ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * Number(r.price);
+// a bill being edited keeps the prices it was sold at
+const priceOf = r => Number(billEdit?.prices[r.id] ?? r.price);
+const lineTotal = r => usesCrab(r.id) ? crabRows(r.id).reduce((s, c) => s + Number(c.total), 0) : byKg(r) ? Number(weights[r.id] || 0) * Number(r.price) : (cart[r.id] || 0) * priceOf(r);
 function renderCartSummary() {
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   document.getElementById('cart-summary').innerHTML = (table ? `<strong>Table ${table}</strong> · ` : '<span class="loss">Pick a table</span> · ')
@@ -2471,6 +2526,7 @@ noteDlg.addEventListener('click', e => { if (e.target === noteDlg) noteDlg.close
 // Finish Order reads the order back in plain words first; Send to kitchen places it.
 const readbackDlg = document.getElementById('readback');
 document.getElementById('finish').addEventListener('click', () => {
+  if (EDIT && !whenReady()) return;
   if (!table) { showToast('Pick a table first', true); document.getElementById('floor').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const unweighed = data.recipes.find(r => byKg(r) && cart[r.id] && !(Number(weights[r.id]) > 0));
   if (unweighed) { showToast(`Enter the weight for ${unweighed.name}`, true); document.querySelector(`[data-weight="${unweighed.id}"]`)?.focus(); return; }
@@ -2482,10 +2538,10 @@ document.getElementById('finish').addEventListener('click', () => {
   const lines = data.recipes.filter(r => cart[r.id]);
   document.getElementById('readback-title').textContent = `Table ${table}`;
   document.getElementById('readback-body').innerHTML = `
-    <p class="sentence">Send this to the kitchen for <strong>table ${table}</strong>?</p>
+    <p class="sentence">${EDIT ? `Save this order for <strong>table ${table}</strong> on <strong>${whenText(when.value())}</strong>?` : `Send this to the kitchen for <strong>table ${table}</strong>?`}</p>
     <div class="breakdown">${lines.flatMap(r => usesCrab(r.id) ? crabRows(r.id).map(c => [r, 1, crabs(Number(c.pieces)), Number(c.total)]) : [[r, cart[r.id], byKg(r) ? ` · ${fmt(weights[r.id])} kg` : '', lineTotal(r)]]).map(([r, n, extra, sum]) => `<div><span><strong>${n}×</strong> ${esc(r.name)}${extra}${notes[r.id]?.trim() ? `<span class="note" style="display:block">${esc(notes[r.id].trim())}</span>` : ''}</span><span>${peso(sum)}</span></div>`).join('')}
       <div class="grand"><span>Total</span><span>${peso(lines.reduce((s, r) => s + lineTotal(r), 0))}</span></div></div>
-    <button type="button" class="btn wide" id="send-order">Send to kitchen</button>
+    <button type="button" class="btn wide" id="send-order">${EDIT ? 'Go to payment' : 'Send to kitchen'}</button>
     <button type="button" class="btn wide quiet" id="edit-order">Change something</button>`;
   readbackDlg.showModal();
   document.getElementById('send-order').focus();
@@ -2499,6 +2555,7 @@ async function placeOrder(btn) {
     const it = { recipe_id, qty, note: (notes[recipe_id] || '').trim(), weight: weights[recipe_id] || '' };
     return usesCrab(recipe_id) ? crabRows(recipe_id).map(c => ({ ...it, qty: 1, pieces: Number(c.pieces), total: Number(c.total).toFixed(2) })) : [it];
   });
+  if (EDIT) { readbackDlg.close(); return payPast(items); }
   const finish = document.getElementById('finish');
   btn.disabled = finish.disabled = true; btn.textContent = 'Sending…';
   try {
@@ -2575,8 +2632,8 @@ const VOID_WHY = ['Wrong dish', 'Changed mind', 'Kitchen mistake'];
 const payDlg = document.getElementById('pay'), payForm = document.getElementById('pay-form');
 let payBill = null, payTotals = null;
 const METHODS = [['cash', 'Cash'], ['gcash', 'GCash'], ['card', 'Card']];
-function openPay(tableNo) {
-  payBill = openBills(data.orders, data.recipes).find(b => b.table_no === tableNo);
+function openPay(tableNo, bill = openBills(data.orders, data.recipes).find(b => b.table_no === tableNo)) {
+  payBill = bill;
   if (!payBill) return;
   document.getElementById('pay-title').textContent = `Table ${tableNo}`;
   payForm.reset(); payForm.guests.value = 1; setSeniors(false);
@@ -2682,13 +2739,15 @@ payForm.addEventListener('submit', async e => {
   const btn = submitButtons(payForm);
   btn.disabled = true;
   try {
-    const r = await api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: 0, payments }) });
+    const past = payBill.past, r = await (past ? savePast(payBill, guests, seniors, payments)
+      : api('rpc/close_table', { method: 'POST', body: JSON.stringify({ table_no: payBill.table_no, guests, seniors, service_rate: 0, payments }) }));
     payDlg.close();
-    showReceipt(payBill, payTotals, payments, seniors, guests, r?.bill_id);
-    done(`Paid · table ${payBill.table_no}`);
-  } catch (err) { showToast(/add up/.test(err.message) ? 'The bill changed — check the total and try again' : 'Could not close that bill', true); }
+    if (past) pastSaved(); else showReceipt(payBill, payTotals, payments, seniors, guests, r?.bill_id);
+    done(past ? `Saved · bill no. ${r.bill_id}` : `Paid · table ${payBill.table_no}`);
+  } catch (err) { showToast(payBill.past ? logError(err, 'Could not save that order') : /add up/.test(err.message) ? 'The bill changed — check the total and try again' : 'Could not close that bill', true); }
   finally { btn.disabled = false; }
   await load();
+  if (EDIT && shownTab === 'log') loadLog();
 });
 
 // summary shown after a bill is closed, with the change to hand back up front
@@ -2951,6 +3010,7 @@ async function startSession(session) {
     loginError.textContent = 'This account has no access yet. Ask the owner to set it up.';
     loginEl.hidden = false; await sb.auth.signOut(); return;
   }
+  if (EDIT && r !== 'owner') return location.replace(location.pathname + (DEMO ? '?test' : '')); // owner only
   userId = session.user.id; role = r;
   staggerNext = !loginEl.hidden; // just signed in here, not a remembered session
   if (staggerNext && !reduceMotion()) { loginEl.animate({ opacity: [1, 0] }, { duration: 375, fill: 'forwards' }); setTimeout(() => { loginEl.hidden = true; loginEl.getAnimations().forEach(a => a.cancel()); }, 375); }
@@ -2961,7 +3021,7 @@ async function startSession(session) {
   document.getElementById('open-palette').hidden = false;
   if (!/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector('#open-palette kbd').textContent = 'Ctrl K';
   document.getElementById('staff-link').hidden = role !== 'owner' || DEMO; // logins are shared; manage them in the main version
-  for (const a of document.querySelectorAll('.segmented a')) a.hidden = role !== 'owner' && !['#order', '#billing'].includes(a.hash);
+  for (const a of document.querySelectorAll('.segmented a')) a.hidden = EDIT ? !EDIT_TABS.includes(a.hash) : role !== 'owner' && !['#order', '#billing'].includes(a.hash);
   document.getElementById('add-ingredient-block').hidden = role !== 'owner';
   showTab();
   load();
@@ -3438,7 +3498,7 @@ function paletteItems() {
   } });
   if (role === 'owner') {
     for (const i of onShelf()) items.push({ icon: 'inventory', label: i.name, hint: `Add stock · ${amt(i.stock, i.unit)} now`, run: () => { go('#inventory'); openBuy(i.id); } });
-    items.push({ icon: 'cash', label: 'Close the day', hint: 'Count the cash drawer', run: () => { go('#dashboard'); openCloseDay(); } });
+    if (!EDIT) items.push({ icon: 'cash', label: 'Close the day', hint: 'Count the cash drawer', run: () => { go('#dashboard'); openCloseDay(); } });
   }
   return items;
 }

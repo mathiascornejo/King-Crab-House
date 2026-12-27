@@ -1295,6 +1295,298 @@ end $$;
 drop trigger if exists ingredients_check on ingredients;
 create trigger ingredients_check before update of unit, archived_at on ingredients for each row execute function check_ingredient();
 
+-- ===== v7: the /edit page (owner only): past orders, dated inventory changes, and a log that can be edited.
+create or replace function past_time(at timestamptz) returns timestamptz language plpgsql stable as $$
+begin
+  if at is null then
+    raise exception 'Pick the date and time';
+  end if;
+  if at > now() then
+    raise exception 'That time has not happened yet';
+  end if;
+  return at;
+end $$;
+-- When a record happened: now, or the time /edit sends with the request (X-Log-At). The date columns below use it,
+-- so add_purchase, edit_inventory and log_dead work for past days as they are.
+create or replace function log_time() returns timestamptz language plpgsql stable set search_path = demo as $$
+declare t text := nullif(current_setting('request.headers', true), '')::json ->> 'x-log-at';
+begin
+  if t is null then
+    return now();
+  end if;
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can log past records';
+  end if;
+  return past_time(t::timestamptz);
+end $$;
+alter table orders alter column created_at set default log_time();
+alter table purchases alter column created_at set default log_time();
+alter table stock_adjustments alter column created_at set default log_time();
+
+-- /edit checks the menu itself (log_save_bill): "sold out today" says nothing about a past day, and a bill being
+-- edited may hold a dish that has since left the menu.
+create or replace function reject_sold_out() returns trigger language plpgsql as $$
+begin
+  if current_setting('app.past_order', true) = 'on' then
+    return new;
+  end if;
+  if exists (select 1 from recipes r where r.id = new.recipe_id and r.archived_at is not null) then
+    raise exception 'is no longer on the menu: %', new.recipe_id;
+  end if;
+  if exists (select 1 from recipes r where r.id = new.recipe_id and r.sold_out_on = manila_today()) then
+    raise exception 'is sold out today: %', new.recipe_id;
+  end if;
+  return new;
+end $$;
+
+-- close_table's work, for a given set of orders: works out the bill and records the payments.
+-- old_bill: rewrite that bill instead of adding one. Not callable from the page.
+create or replace function close_orders(order_ids bigint[], table_no int, guests int, seniors int, service_rate numeric, payments jsonb, at timestamptz, old_bill bigint default null) returns jsonb
+language plpgsql security definer set search_path = demo as $$
+declare g numeric; ex numeric; disc numeric; svc numeric; tot numeric; paid numeric; bid bigint := old_bill;
+begin
+  if guests is null or guests < 1 or guests > 50 or seniors is null or seniors < 0 or seniors > guests then
+    raise exception 'Check the number of guests and Senior/PWD';
+  end if;
+  if service_rate is null or service_rate < 0 or service_rate > 0.2 then
+    raise exception 'Invalid service charge';
+  end if;
+  select sum(oi.qty * oi.price) into g from order_items oi where oi.order_id = any(order_ids);
+  if g is null then
+    raise exception 'No open bill for this table';
+  end if;
+  -- every unit on the bill, ranked by price within dishes and within drinks; the top `seniors` of each are discounted
+  select coalesce(sum(u.price), 0) into ex from (
+    select oi.price, row_number() over (partition by r.category = 'drinks' order by oi.price desc nulls last) n
+    from order_items oi join recipes r on r.id = oi.recipe_id cross join generate_series(1, oi.qty)
+    where oi.order_id = any(order_ids)) u
+  where u.n <= close_orders.seniors;
+  disc  := round(ex * 0.20, 2);
+  svc   := round((g - disc) * service_rate, 2);
+  tot   := round(g - disc + svc, 2);
+  if jsonb_typeof(payments) <> 'array' or jsonb_array_length(payments) not between 1 and 20 then
+    raise exception 'Add at least one payment';
+  end if;
+  if exists (select 1 from jsonb_array_elements(payments) p
+             where coalesce(p->>'method', '') not in ('cash', 'gcash', 'card')
+                or coalesce(p->>'amount', '') !~ '^[0-9]+(\.[0-9]{1,2})?$'
+                or (p->>'method' = 'cash' and coalesce(p->>'received', '') !~ '^[0-9]+(\.[0-9]{1,2})?$')) then
+    raise exception 'Invalid payment';
+  end if;
+  if exists (select 1 from jsonb_array_elements(payments) p
+             where p->>'method' = 'cash' and (p->>'received')::numeric < (p->>'amount')::numeric) then
+    raise exception 'Cash received is less than the amount';
+  end if;
+  select sum((p->>'amount')::numeric) into paid from jsonb_array_elements(payments) p;
+  if abs(paid - tot) > 0.05 then
+    raise exception 'Payments add up to % but the bill is %', paid, tot;
+  end if;
+  if old_bill is null then
+    insert into bills (table_no, guests, seniors, gross, discount, service_charge, total, closed_at)
+      values (close_orders.table_no, guests, seniors, g, disc, svc, tot, at) returning id into bid;
+  else
+    update bills b set table_no = close_orders.table_no, guests = close_orders.guests, seniors = close_orders.seniors,
+      gross = g, vat_removed = 0, discount = disc, service_charge = svc, total = tot, closed_at = at where b.id = old_bill;
+    delete from payments p where p.bill_id = old_bill;
+  end if;
+  insert into payments (bill_id, method, amount, received, change, created_at)
+    select bid, p->>'method', (p->>'amount')::numeric,
+           case when p->>'method' = 'cash' then (p->>'received')::numeric else (p->>'amount')::numeric end,
+           case when p->>'method' = 'cash' then (p->>'received')::numeric - (p->>'amount')::numeric else 0 end, at
+    from jsonb_array_elements(close_orders.payments) p;
+  update orders o set paid_at = at, bill_id = bid where o.id = any(order_ids);
+  return jsonb_build_object('bill_id', bid, 'gross', g, 'discount', disc, 'service_charge', svc, 'total', tot);
+end $$;
+revoke execute on function close_orders(bigint[], int, int, int, numeric, jsonb, timestamptz, bigint) from public, anon, authenticated;
+create or replace function close_table(table_no int, guests int, seniors int, service_rate numeric, payments jsonb) returns jsonb
+language plpgsql security definer set search_path = demo as $$
+begin
+  if app_role() not in ('owner', 'staff') then
+    raise exception 'Not signed in';
+  end if;
+  return close_orders(array(select o.id from orders o where o.table_no = close_table.table_no and o.paid_at is null),
+                      table_no, guests, seniors, service_rate, payments, now());
+end $$;
+
+-- puts everything a bill used back in stock. Not callable from the page.
+create or replace function restock_bill(bill_id bigint) returns void
+language sql security definer set search_path = demo as $$
+  update ingredients i set stock = i.stock + used.amt
+  from (select ri.ingredient_id, sum(amount_used(ri.ingredient_id, ri.qty, oi.qty, oi.pieces)) amt
+        from orders o join order_items oi on oi.order_id = o.id join recipe_ingredients ri on ri.recipe_id = oi.recipe_id
+        where o.bill_id = restock_bill.bill_id group by ri.ingredient_id) used
+  where i.id = used.ingredient_id
+$$;
+revoke execute on function restock_bill(bigint) from public, anon, authenticated;
+
+-- A past order and its payment in one go. With bill_id it replaces that bill: the old ingredients go back first, the
+-- bill keeps its number, and dishes that were already on it keep the price and cost they were sold at.
+create or replace function log_save_bill(at timestamptz, table_no int, items jsonb, guests int, seniors int, payments jsonb, bill_id bigint default null) returns jsonb
+language plpgsql security definer set search_path = demo as $$
+declare b bills; oid bigint; paid timestamptz := past_time(at); ordered timestamptz := at; who uuid := auth.uid(); old jsonb := '[]';
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can log past orders';
+  end if;
+  if bill_id is not null then
+    select * into b from bills where id = log_save_bill.bill_id for update;
+    if b.id is null then
+      raise exception 'Unknown bill';
+    end if;
+    select jsonb_agg(jsonb_build_object('recipe_id', oi.recipe_id, 'price', oi.price, 'cost', c.unit_cost,
+        'each', coalesce(oi.pieces::numeric / oi.qty, (select ri.qty from recipe_ingredients ri where ri.recipe_id = oi.recipe_id and ri.ingredient_id = 'crab'))) -- crabs per dish
+        order by oi.order_id, oi.line)
+      into old from orders o join order_items oi on oi.order_id = o.id
+      left join order_item_costs c on c.order_id = oi.order_id and c.recipe_id = oi.recipe_id and c.line = oi.line
+      where o.bill_id = b.id;
+    old := coalesce(old, '[]');
+    select coalesce(min(o.created_at), at), (array_agg(o.created_by order by o.id))[1] into ordered, who from orders o where o.bill_id = b.id;
+    -- the page only knows the minute: if that wasn't changed, keep the exact order and payment times
+    if date_trunc('minute', at) = date_trunc('minute', b.closed_at) then
+      paid := b.closed_at;
+    else
+      ordered := at;
+    end if;
+    perform restock_bill(b.id);
+    delete from orders o where o.bill_id = b.id;
+  end if;
+  if exists (select 1 from jsonb_array_elements(items) x join recipes r on r.id = x->>'recipe_id' where r.archived_at is not null
+             and not exists (select 1 from jsonb_array_elements(old) k where k->>'recipe_id' = r.id)) then
+    raise exception 'A dish is no longer on the menu';
+  end if;
+  perform set_config('app.past_order', 'on', true);
+  oid := place_order(table_no, items);
+  perform set_config('app.past_order', '', true);
+  update orders o set created_at = ordered, created_by = who where o.id = oid;
+  update order_items oi set price = (select (x->>'price')::numeric from jsonb_array_elements(old) with ordinality e(x, n)
+                                     where x->>'recipe_id' = oi.recipe_id and x->>'price' is not null order by n limit 1)
+    where oi.order_id = oid and oi.pieces is null  -- crab dishes have their price typed in
+      and exists (select 1 from recipes r where r.id = oi.recipe_id and r.pricing = 'fixed')
+      and exists (select 1 from jsonb_array_elements(old) k where k->>'recipe_id' = oi.recipe_id and k->>'price' is not null);
+  update order_item_costs c set unit_cost = coalesce((select (x->>'cost')::numeric from jsonb_array_elements(old) with ordinality e(x, n)
+      where x->>'recipe_id' = c.recipe_id and (x->>'each')::numeric is not distinct from oi.pieces::numeric / oi.qty and x->>'cost' is not null order by n limit 1), c.unit_cost)
+    from order_items oi where c.order_id = oid and oi.order_id = oid and oi.recipe_id = c.recipe_id and oi.line = c.line;
+  return close_orders(array[oid], table_no, guests, seniors, 0, payments, paid, b.id);
+end $$;
+revoke execute on function log_save_bill(timestamptz, int, jsonb, int, int, jsonb, bigint) from public, anon;
+grant execute on function log_save_bill(timestamptz, int, jsonb, int, int, jsonb, bigint) to authenticated;
+
+create or replace function log_delete_bill(bill_id bigint) returns void
+language plpgsql security definer set search_path = demo as $$
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can delete bills';
+  end if;
+  perform 1 from bills b where b.id = log_delete_bill.bill_id for update;
+  if not found then
+    raise exception 'Unknown bill';
+  end if;
+  perform restock_bill(log_delete_bill.bill_id);
+  delete from orders o where o.bill_id = log_delete_bill.bill_id;
+  delete from bills b where b.id = log_delete_bill.bill_id; -- its payments go with it
+end $$;
+revoke execute on function log_delete_bill(bigint) from public, anon;
+grant execute on function log_delete_bill(bigint) to authenticated;
+
+-- Purchases: edit_purchase and delete_purchase do the stock and price work; the correction row they add is taken out
+-- again, since in the log the record itself changes.
+create or replace function log_edit_purchase(purchase_id bigint, qty numeric, total_cost numeric, at timestamptz) returns void
+language plpgsql security definer set search_path = demo as $$
+declare p purchases;
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can edit purchases';
+  end if;
+  perform past_time(at);
+  select * into p from purchases where id = log_edit_purchase.purchase_id for update;
+  if p.id is null then
+    raise exception 'Unknown purchase';
+  end if;
+  if qty is distinct from p.qty or total_cost is distinct from p.total_cost then
+    perform edit_purchase(p.id, qty, total_cost);
+    delete from stock_adjustments a where a.id = (select max(m.id) from stock_adjustments m where m.purchase_id = p.id and m.reason = 'miscount');
+  end if;
+  update purchases set created_at = at where id = p.id;
+end $$;
+revoke execute on function log_edit_purchase(bigint, numeric, numeric, timestamptz) from public, anon;
+grant execute on function log_edit_purchase(bigint, numeric, numeric, timestamptz) to authenticated;
+
+create or replace function log_delete_purchase(purchase_id bigint) returns void
+language plpgsql security definer set search_path = demo as $$
+declare p purchases;
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can delete purchases';
+  end if;
+  select * into p from purchases where id = log_delete_purchase.purchase_id for update;
+  if p.id is null then
+    raise exception 'Unknown purchase';
+  end if;
+  delete from stock_adjustments a where a.purchase_id = p.id and a.reason = 'miscount'; -- earlier corrections of this purchase
+  perform delete_purchase(p.id);
+  delete from stock_adjustments a where a.id = (select max(m.id) from stock_adjustments m where m.ingredient_id = p.ingredient_id);
+end $$;
+revoke execute on function log_delete_purchase(bigint) from public, anon;
+grant execute on function log_delete_purchase(bigint) to authenticated;
+
+-- Stock changes (counts, prices, waste, dead crab). The price in use only follows if this change is the one that set it.
+create or replace function log_edit_change(change_id bigint, change numeric, new_cost numeric, at timestamptz) returns void
+language plpgsql security definer set search_path = demo as $$
+declare a stock_adjustments; left_over numeric;
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can edit the log';
+  end if;
+  perform past_time(at);
+  select * into a from stock_adjustments where id = log_edit_change.change_id for update;
+  if a.id is null then
+    raise exception 'Unknown stock change';
+  end if;
+  if a.purchase_id is not null and a.reason = 'miscount' then
+    raise exception 'Edit the purchase instead';
+  end if;
+  if change is null or sign(change) <> sign(a.change) or new_cost < 0 then
+    raise exception 'Enter an amount above 0';
+  end if;
+  select i.stock + log_edit_change.change - a.change into left_over from ingredients i where i.id = a.ingredient_id for update;
+  if left_over < 0 then
+    raise exception 'That would leave less than 0 in stock';
+  end if;
+  update ingredients i set stock = left_over where i.id = a.ingredient_id;
+  update ingredient_costs c set cost = log_edit_change.new_cost
+    where c.ingredient_id = a.ingredient_id and c.cost = a.new_cost and a.new_cost is distinct from a.old_cost and log_edit_change.new_cost is not null;
+  update stock_adjustments s set change = log_edit_change.change, new_stock = greatest(0, a.new_stock + log_edit_change.change - a.change),
+    new_cost = coalesce(log_edit_change.new_cost, a.new_cost), created_at = at where s.id = a.id;
+end $$;
+revoke execute on function log_edit_change(bigint, numeric, numeric, timestamptz) from public, anon;
+grant execute on function log_edit_change(bigint, numeric, numeric, timestamptz) to authenticated;
+
+create or replace function log_delete_change(change_id bigint) returns void
+language plpgsql security definer set search_path = demo as $$
+declare a stock_adjustments; left_over numeric;
+begin
+  if app_role() <> 'owner' then
+    raise exception 'Only the owner can edit the log';
+  end if;
+  select * into a from stock_adjustments where id = log_delete_change.change_id for update;
+  if a.id is null then
+    raise exception 'Unknown stock change';
+  end if;
+  if a.purchase_id is not null and a.reason = 'miscount' then
+    raise exception 'Edit the purchase instead';
+  end if;
+  select i.stock - a.change into left_over from ingredients i where i.id = a.ingredient_id for update;
+  if left_over < 0 then
+    raise exception 'That would leave less than 0 in stock';
+  end if;
+  update ingredients i set stock = left_over where i.id = a.ingredient_id;
+  update ingredient_costs c set cost = a.old_cost
+    where c.ingredient_id = a.ingredient_id and c.cost = a.new_cost and a.old_cost is not null and a.new_cost is distinct from a.old_cost;
+  delete from stock_adjustments s where s.id = a.id;
+end $$;
+revoke execute on function log_delete_change(bigint) from public, anon;
+grant execute on function log_delete_change(bigint) to authenticated;
+
 
 -- the current menu, recipes and costs instead of supabase.sql's starter menu
 delete from demo.recipe_ingredients; delete from demo.ingredient_costs; delete from demo.recipes; delete from demo.ingredients;
