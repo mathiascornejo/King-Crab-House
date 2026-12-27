@@ -1,6 +1,6 @@
 // Run: node calc.test.js
 const assert = require('assert');
-const { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError, crabAsSold } = require('./calc.js');
+const { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError, crabAsSold, siteMode, logTime, whenParts, addDays, addMonths, monthGrid, logGroups } = require('./calc.js');
 
 const ingredients = [
   { id: 'crab', name: 'Crab', unit: 'pcs', stock: 7 },
@@ -164,4 +164,29 @@ const fe = forecastError([
 assert.strictEqual(fe.length, 1);
 assert.deepStrictEqual([fe[0].model.days, fe[0].model.avg, fe[0].model.bias], [2, 0.05, 0]);
 assert.deepStrictEqual([fe[0].staff.days, fe[0].staff.avg, fe[0].staff.bias], [1, 0.25, 0.25]);
+
+// /edit: which data an address opens. Anything starting with ?test must never open the real data.
+for (const [search, hash, demo, edit] of [
+  ['', '', false, false], ['', '#order', false, false], ['?test', '', true, false], ['?test=', '', true, false],
+  ['?edit', '', false, true], ['?test/edit', '', true, true], ['?test/edit/', '', true, true], ['?test%2Fedit', '', true, true],
+  ['?test&edit', '', true, true], ['?TEST/EDIT', '', true, true], ['?test', '#order/edit', true, true], ['', '#order/edit', false, true],
+  ['?test/edti', '', true, false], ['?credit', '', false, false],
+]) assert.deepStrictEqual(siteMode(search, hash), { demo, edit }, search + hash);
+// typed time ↔ timestamp, in Philippine time
+assert.strictEqual(logTime('2026-12-24', '0730', true), '2026-12-24T19:30:00+08:00');
+assert.strictEqual(logTime('2026-12-24', '1200', false), '2026-12-24T00:00:00+08:00'); // 12 AM is midnight
+assert.strictEqual(logTime('2026-12-24', '1205', true), '2026-12-24T12:05:00+08:00');  // 12 PM is noon
+for (const bad of [['2026-12-24', '0030', true], ['2026-12-24', '1300', true], ['2026-12-24', '0760', true], ['2026-12-24', '073', true], [null, '0730', true], ['2026-12-24', '0730', null]])
+  assert.strictEqual(logTime(...bad), null, String(bad));
+assert.deepStrictEqual(whenParts('2026-12-23T16:05:00Z'), { day: '2026-12-24', digits: '1205', pm: false }); // already the 24th in Manila
+for (const [d, t, pm] of [['2026-01-01', '1200', false], ['2024-02-29', '1159', true], ['2026-06-30', '0100', true]])
+  assert.deepStrictEqual(whenParts(logTime(d, t, pm)), { day: d, digits: t, pm });
+assert.strictEqual(addDays('2026-12-31', 1), '2027-01-01');
+assert.strictEqual(addMonths('2026-01', -1), '2025-12');
+assert.strictEqual(monthGrid('2026-12').length, 2 + 31); // December 1, 2026 is a Tuesday
+assert.deepStrictEqual(monthGrid('2026-02').slice(-1), ['2026-02-28']);
+// log headings
+const logA = { at: '2026-12-01T10:00:00+08:00', tags: [['Drinks', 'Coke'], ['Crab', 'Crab Rice'], ['Drinks', 'Coke']] }, logB = { at: '2026-12-02T10:00:00+08:00', tags: [['Ingredients', 'Egg']] };
+assert.deepStrictEqual(logGroups([logA, logB], false).map(g => [g.name, g.entries.length]), [['2026-12-02', 1], ['2026-12-01', 1]]);
+assert.deepStrictEqual(logGroups([logB, logA], true, ['Crab', 'Drinks', 'Ingredients']).map(g => [g.name, g.entries.length]), [['Crab Rice', 1], ['Coke', 1], ['Egg', 1]]);
 console.log('ok');

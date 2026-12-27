@@ -239,4 +239,44 @@ function salesByHour(orders, recipes) {
   }
   return grid;
 }
-if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError, crabAsSold };
+
+// --- /edit ---
+// Which version an address opens: ?test (sample data), /edit (past records), both as ?test/edit, or typed after a tab's #name.
+function siteMode(search, hash = '') {
+  const s = search.replace(/%2f/gi, '/');
+  return { demo: /[?&]test/i.test(s), edit: /[?&/]edit\/?(?=$|[&=])/i.test(s) || /\/edit\/?$/i.test(hash) };
+}
+// '2026-12-24', '0730', true (PM) → '2026-12-24T19:30:00+08:00'; null if anything is missing or isn't a time.
+// Always Philippine time (+08:00, no daylight saving), whatever the device is set to.
+function logTime(day, digits, pm) {
+  const h = Number(digits.slice(0, 2)), m = Number(digits.slice(2));
+  if (!day || !/^\d{4}$/.test(digits) || pm === null || h < 1 || h > 12 || m > 59) return null;
+  return `${day}T${String(h % 12 + (pm ? 12 : 0)).padStart(2, '0')}:${digits.slice(2)}:00+08:00`;
+}
+// the other way round, for any timestamp
+function whenParts(at) {
+  const iso = new Date(new Date(at).getTime() + 8 * 36e5).toISOString(), h = Number(iso.slice(11, 13));
+  return { day: iso.slice(0, 10), digits: String(h % 12 || 12).padStart(2, '0') + iso.slice(14, 16), pm: h >= 12 };
+}
+// 'YYYY-MM-DD' moved by some days, or 'YYYY-MM' by some months
+const addDays = (day, n) => new Date(Date.parse(`${day}T00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const addMonths = (month, n) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 7);
+// a month's days for the calendar, with a null for each empty square before the 1st (weeks start on Sunday)
+function monthGrid(month) {
+  const first = `${month}-01`, days = [];
+  for (let d = first; d.startsWith(month); d = addDays(d, 1)) days.push(d);
+  return [...Array(new Date(`${first}T00:00Z`).getUTCDay()).fill(null), ...days];
+}
+// The log under its headings, newest first. Entries are { at, tags: [[section, name], ...] }; sections gives their order.
+// By item, an entry shows once under each of its names.
+function logGroups(entries, byItem, sections) {
+  const groups = new Map(), sorted = [...entries].sort((a, b) => new Date(b.at) - new Date(a.at));
+  for (const e of sorted) for (const [section, name] of byItem ? e.tags : [['', whenParts(e.at).day]]) {
+    const k = `${section}|${name}`;
+    if (!groups.has(k)) groups.set(k, { section, name, entries: [] });
+    const g = groups.get(k); if (!g.entries.includes(e)) g.entries.push(e);
+  }
+  const list = [...groups.values()];
+  return byItem ? list.sort((a, b) => sections.indexOf(a.section) - sections.indexOf(b.section) || a.name.localeCompare(b.name)) : list;
+}
+if (typeof module !== 'undefined') module.exports = { computeServings, recipeCost, openBills, dailyTotals, seniorItems, billTotals, splitEven, dishStats, forecastBuy, batchesOnHand, salesByHour, dailyUse, weekForecast, daysOfCover, marginCoverage, forecastError, crabAsSold, siteMode, logTime, whenParts, addDays, addMonths, monthGrid, logGroups };
